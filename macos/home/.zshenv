@@ -12,6 +12,7 @@ export LANG='ko_KR.UTF-8'
 export GOOGLE_API_KEY=""      # Gemini CLI 용
 export ANTHROPIC_API_KEY=""   # Claude Code 용
 export OPENAI_API_KEY=""      # 기타 도구용
+export GOOGLE_WORKSPACE_CLI_KEYRING_BACKEND=file
 
 # --- 경로 설정 (PATH) ---
 export PATH="$HOME/bin:$HOME/.local/bin:$PATH"

@@ -71,24 +71,26 @@ alt-shift-k = 'move up'
 alt-shift-l = 'move right'
 
 # 워크스페이스 전환
-alt-1 = 'workspace code'
-alt-2 = 'workspace note'
-alt-3 = 'workspace docs'
-alt-4 = 'workspace schedule'
-alt-5 = 'workspace reading'
-alt-6 = 'workspace video'
-alt-7 = 'workspace music'
-alt-8 = 'workspace vm'
+alt-1 = 'workspace 1.work'
+alt-2 = 'workspace 2.note'
+alt-3 = 'workspace 3.code'
+alt-4 = 'workspace 4.research'
+alt-5 = 'workspace 5.develop'
+alt-6 = 'workspace 6.book'
+alt-7 = 'workspace 7.prod'
+alt-8 = 'workspace 8.etc'
+alt-9 = 'workspace 9.media'
 
 # 창 이동 (to workspace)
-alt-shift-1 = 'move-node-to-workspace code'
-alt-shift-2 = 'move-node-to-workspace note'
-alt-shift-3 = 'move-node-to-workspace docs'
-alt-shift-4 = 'move-node-to-workspace schedule'
-alt-shift-5 = 'move-node-to-workspace reading'
-alt-shift-6 = 'move-node-to-workspace video'
-alt-shift-7 = 'move-node-to-workspace music'
-alt-shift-8 = 'move-node-to-workspace vm'
+alt-shift-1 = 'move-node-to-workspace 1.work'
+alt-shift-2 = 'move-node-to-workspace 2.note'
+alt-shift-3 = 'move-node-to-workspace 3.code'
+alt-shift-4 = 'move-node-to-workspace 4.research'
+alt-shift-5 = 'move-node-to-workspace 5.develop'
+alt-shift-6 = 'move-node-to-workspace 6.book'
+alt-shift-7 = 'move-node-to-workspace 7.prod'
+alt-shift-8 = 'move-node-to-workspace 8.etc'
+alt-shift-9 = 'move-node-to-workspace 9.media'
 
 # 기타
 alt-tab = 'workspace-back-and-forth'
@@ -131,66 +133,73 @@ check-further-callbacks = true
 run = 'split opposite'
 
 # Workspace Assignment rules
-[[on-window-detected]]
-if.app-id = "com.mitchellh.ghostty"
-run = ['move-node-to-workspace code']
+# [[on-window-detected]]
+# if.app-id = "com.mitchellh.ghostty"
+# run = ['move-node-to-workspace 1.work']
 
-[[on-window-detected]]
-if.app-id = "com.microsoft.VSCode"
-run = ['move-node-to-workspace code']
+# [[on-window-detected]]
+# if.app-id = "com.microsoft.VSCode"
+# run = ['move-node-to-workspace 3.code']
 
+# --------------------------------------------#
 [[on-window-detected]]
 if.app-id = "md.obsidian"
-run = ['move-node-to-workspace note']
+run = ['move-node-to-workspace 2.note']
 
+# --------------------------------------------#
 [[on-window-detected]]
 if.app-id = "org.zotero.zotero"
-run = ['move-node-to-workspace docs']
+run = ['move-node-to-workspace 4.research']
 
 [[on-window-detected]]
 if.app-id = "com.devon-technologies.think"
-run = ['move-node-to-workspace docs']
+run = ['move-node-to-workspace 4.research']
 
-[[on-window-detected]]
-if.app-id = "com.brave.Browser"
-run = ['move-node-to-workspace video']
-
-[[on-window-detected]]
-if.app-id = "com.pikcloud.pikpak.mac"
-run = ['move-node-to-workspace video']
-
-[[on-window-detected]]
-if.app-id = "com.TickTick.task.mac"
-run = ['move-node-to-workspace schedule']
-
-[[on-window-detected]]
-if.app-id = "com.apple.iCal"
-run = ['move-node-to-workspace schedule']
-
-[[on-window-detected]]
-if.app-id = "com.apple.reminders"
-run = ['move-node-to-workspace schedule']
-
+# --------------------------------------------#
 [[on-window-detected]]
 if.app-id = "com.ridi.books"
-run = ['move-node-to-workspace reading']
+run = ['move-node-to-workspace 6.book']
 
 [[on-window-detected]]
 if.app-id = "kr.co.millie.MillieShelf"
-run = ['move-node-to-workspace reading']
+run = ['move-node-to-workspace 6.book']
+
+# --------------------------------------------#
+[[on-window-detected]]
+if.app-id = "com.vmware.fusion"
+run = ['move-node-to-workspace 8.etc']
+
+# --------------------------------------------#
+[[on-window-detected]]
+if.app-id = "com.brave.Browser"
+run = ['move-node-to-workspace 9.media']
 
 [[on-window-detected]]
-if.app-id = "com.apple.mail"
-run = ['move-node-to-workspace schedule']
+if.app-id = "com.pikcloud.pikpak.mac"
+run = ['move-node-to-workspace 9.media']
 
 [[on-window-detected]]
 if.app-id = "com.apple.Music"
-run = ['move-node-to-workspace music']
+run = ['move-node-to-workspace 9.media']
+
+# --------------------------------------------#
+[[on-window-detected]]
+if.app-id = "com.TickTick.task.mac"
+run = ['move-node-to-workspace 7.prod']
 
 [[on-window-detected]]
-if.app-id = "com.vmware.fusion"
-run = ['move-node-to-workspace vm']
+if.app-id = "com.apple.iCal"
+run = ['move-node-to-workspace 7.prod']
 
+[[on-window-detected]]
+if.app-id = "com.apple.reminders"
+run = ['move-node-to-workspace 7.prod']
+
+[[on-window-detected]]
+if.app-id = "com.apple.mail"
+run = ['move-node-to-workspace 7.prod']
+
+# --------------------------------------------#
 # Floating window rules
 [[on-window-detected]]
 if.app-id = "com.apple.Passwords"
