@@ -28,6 +28,9 @@ Antigravity의 기존 `~/.gemini/antigravity/mcp_config.json`은 위 전역 경�
 [출처 기록](../../macos/agents/.agents/mcp/sources.json)이 소유한다.
 `auth_file`은 사전 조건 검사 참조이며 인증 내용을 설정으로 복사하지 않는다.
 홈 변수는 배포 도구가 실제 경로로 해석하고 셸 인자는 홈 경로를 인용한다.
+`target_overrides`는 지정한 앱의 `command`·`args`만 대체한다. Zotero는
+Antigravity에서만 [호환 스크립트](../../scripts/mcp-legacy-stdio)를 거치고,
+Codex·Claude는 기존 바이너리를 직접 실행한다. 스크립트에는 Python 3가 필요하다.
 
 인증 파일은 Git 밖에 유지하고 `0600`으로 제한한다. `npx`, DEVONthink 앱 및
 계정 접근 권한, 기존 Zotero 바이너리가 필요하다. 이번 전환에서 외부 서버를
@@ -59,7 +62,8 @@ Antigravity 관리 파일은 `macos`에서 `stow -t ~ agents`의 배포 대상�
 후속 실제 앱 검증은 [2026-10-05 앱 로딩 기록](../handoffs/2026-10-05-agent-app-validation.md)을
 참조한다. Codex 새 CLI app-server와 Claude Code는 세 서버의 도구 발견에 성공했다.
 Antigravity는 DEVONthink·Raindrop에 성공했고, Zotero의 `server/discover` 초기 요청
-호환성 오류가 재현됐다. 아래는 최초 설정·SDK 검증 당시의 기록이다.
+호환성 오류가 재현됐다. 2026-10-06에는 아래 호환 처리를 적용해 Antigravity에서도
+35개 도구 발견에 성공했다. 아래 목록은 최초 설정·SDK 검증 당시의 기록이다.
 
 - TOML·JSON 구문 검사 및 세 에이전트의 실행 설정 일치 검사 통과.
 - Codex는 `/private/tmp`에서 `mcp get`으로 두 서버를 활성 전역 서버로 해석했다.
@@ -83,6 +87,27 @@ Codex 앱은 MCP 설정의 Restart, Antigravity는 MCP 관리 화면의 Refresh�
 - [Codex MCP 공식 문서](https://developers.openai.com/codex/mcp)
 - [Antigravity MCP 공식 문서](https://antigravity.google/docs/mcp)
 - [전체 동기화 계획](../plans/2026-10-05-macos-agent-sync.md)
+
+## Antigravity 전용 Zotero 호환 처리 — 2026-10-06
+
+- 기존 Zotero 0.4.0은 첫 요청이 `initialize`이면 성공하지만 `server/discover`이면
+  응답 없이 종료 코드 1로 끝났다. 같은 바이너리로 두 요청을 재현했다.
+- 호환 스크립트는 초기화 전 `server/discover` 요청에만 JSON-RPC `-32601`을
+  응답하고 서버로 전달하지 않는다. 이후 `initialize`와 모든 메시지는 그대로
+  중계한다. 최신 프로토콜을 구현하는 것이 아니라 기존 초기화로의 전환을 돕는다.
+  이는 [MCP stdio 호환 절차](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/stdio#backward-compatibility)를 따른다.
+- `servers.json`의 `zotero.target_overrides.antigravity`에만 적용했다.
+  `sync-agents plan`은 Zotero/Antigravity만 `change`, 다른 8개 항목은 `equal`;
+  실제 적용은 `changed_configs: ["antigravity"]`였다. 기존 바이너리는 보존했다.
+- 실제 Antigravity 앱의 Settings → Customizations → Refresh MCP servers 후
+  Zotero 오류가 사라지고 `35 tools enabled`를 확인했다. DEVONthink 29개,
+  Raindrop 17개도 유지됐다. 라이브러리 데이터 조회·수정은 하지 않았다.
+- 동기화·호환 스크립트·SDK 회귀 테스트 22개 통과. `sync-agents check`는 9개 항목
+  모두 `equal`. 이전 적용 계획은 stale로 거부되므로 재적용에는 새 계획이 필요하다.
+- 적용 백업: `~/.local/state/sync-agents/backups/fad4c87135244d718f0e2b323ce47aa2/`.
+  복구 시에는 `servers.json`의 해당 override도 제거하고
+  `uv run --script scripts/sync-agents restore --backup <백업 경로>`를 실행한다.
+  복구 도구는 적용 후 사용자가 바꾼 설정과 충돌하면 중단한다.
 
 ## 정본 전환·배포 도구 검증 — 2026-10-05
 

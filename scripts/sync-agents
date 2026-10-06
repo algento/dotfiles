@@ -147,7 +147,7 @@ class Sync:
                     or any(v is not None and not isinstance(v, str) for k, v in record.items() if k != "local_modifications")
                     or (record.get("local_modifications") is not None and type(record["local_modifications"]) is not bool)):
                 raise SyncError(f"invalid source metadata: {name}")
-            allowed = {"transport", "command", "args", "enabled", "targets", "auth_file"}
+            allowed = {"transport", "command", "args", "enabled", "targets", "auth_file", "target_overrides"}
             if (not isinstance(server, dict) or set(server) - allowed
                     or server.get("transport") != "stdio"
                     or not isinstance(server.get("command"), str) or not server["command"]
@@ -158,6 +158,14 @@ class Sync:
                     or not all(isinstance(x, str) and x in TARGETS for x in server["targets"])
                     or len(set(server["targets"])) != len(server["targets"])):
                 raise SyncError(f"unsupported definition: {name}")
+            overrides = server.get("target_overrides", {})
+            if (not isinstance(overrides, dict) or set(overrides) - set(server["targets"])
+                    or any(not isinstance(v, dict) or set(v) != {"command", "args"}
+                           or not isinstance(v["command"], str) or not v["command"]
+                           or not isinstance(v["args"], list)
+                           or not all(isinstance(x, str) for x in v["args"])
+                           for v in overrides.values())):
+                raise SyncError(f"invalid target override: {name}")
             if not server["enabled"]:
                 continue
             def expand(value, shell=False):
@@ -166,15 +174,15 @@ class Sync:
                 if "${" in value:
                     raise SyncError(f"unsupported variable: {name}")
                 return value
-            command = expand(server["command"])
-            args = [expand(x, shell=(command == "bash" and i > 0 and server["args"][i-1] == "-c"))
-                    for i, x in enumerate(server["args"])]
-            definition = {"command": command, "args": args}
             for agent in server["targets"]:
-                desired[agent][name] = definition
-            executable = Path(command) if "/" in command else shutil.which(command)
-            present = bool(executable and Path(executable).is_file() and os.access(executable, os.X_OK))
-            prerequisites.append({"server": name, "kind": "executable", "present": present})
+                selected = overrides.get(agent, server)
+                command = expand(selected["command"])
+                args = [expand(x, shell=(command == "bash" and i > 0 and selected["args"][i-1] == "-c"))
+                        for i, x in enumerate(selected["args"])]
+                desired[agent][name] = {"command": command, "args": args}
+                executable = Path(command) if "/" in command else shutil.which(command)
+                present = bool(executable and Path(executable).is_file() and os.access(executable, os.X_OK))
+                prerequisites.append({"server": name, "agent": agent, "kind": "executable", "present": present})
             if "auth_file" in server:
                 if not isinstance(server["auth_file"], str):
                     raise SyncError(f"invalid auth reference: {name}")

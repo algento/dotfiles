@@ -1,0 +1,89 @@
+#!/usr/bin/env python3
+"""Answer pre-initialize discovery probes, then relay a legacy stdio server.
+
+Use only with legacy servers that exit on server/discover. This does not
+implement the modern MCP lifecycle; the client must fall back to initialize.
+"""
+import json
+import os
+import signal
+import subprocess
+import sys
+import threading
+
+
+def main():
+    if len(sys.argv) < 2:
+        print("usage: mcp-legacy-stdio SERVER [ARGS ...]", file=sys.stderr)
+        return 2
+    child = subprocess.Popen(sys.argv[1:], stdin=subprocess.PIPE,
+                             stdout=subprocess.PIPE, stderr=None)
+    output_lock = threading.Lock()
+
+    def emit(raw):
+        with output_lock:
+            sys.stdout.buffer.write(raw)
+            sys.stdout.buffer.flush()
+
+    def input_pump():
+        initialized = False
+        def lines():
+            pending = b""
+            while True:
+                chunk = os.read(0, 65536)
+                if not chunk:
+                    if pending:
+                        yield pending
+                    return
+                pending += chunk
+                while b"\n" in pending:
+                    line, pending = pending.split(b"\n", 1)
+                    yield line + b"\n"
+        try:
+            for raw in lines():
+                try:
+                    message = json.loads(raw)
+                except (ValueError, UnicodeDecodeError):
+                    message = None
+                if isinstance(message, dict):
+                    if (not initialized and message.get("method") == "server/discover"
+                            and "id" in message):
+                        emit((json.dumps({"jsonrpc": "2.0", "id": message["id"],
+                              "error": {"code": -32601,
+                                        "message": "Legacy server: use initialize"}})
+                              + "\n").encode())
+                        continue
+                    if message.get("method") == "initialize":
+                        initialized = True
+                child.stdin.write(raw)
+                child.stdin.flush()
+        except (BrokenPipeError, OSError):
+            pass
+        finally:
+            try:
+                child.stdin.close()
+            except OSError:
+                pass
+
+    def stop(signum, frame):
+        child.terminate()
+        raise SystemExit(128 + signum)
+
+    signal.signal(signal.SIGTERM, stop)
+    threading.Thread(target=input_pump, daemon=True).start()
+    try:
+        for raw in child.stdout:
+            emit(raw)
+        return child.wait()
+    finally:
+        if child.poll() is None:
+            child.terminate()
+            try:
+                child.wait(timeout=3)
+            except subprocess.TimeoutExpired:
+                child.kill()
+                child.wait()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

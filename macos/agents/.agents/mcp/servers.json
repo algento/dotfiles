@@ -34,6 +34,12 @@
       "transport": "stdio",
       "command": "${HOME}/.cargo/bin/zotero-mcp",
       "args": [],
+      "target_overrides": {
+        "antigravity": {
+          "command": "${HOME}/Github/docs/dotfiles/scripts/mcp-legacy-stdio",
+          "args": ["${HOME}/.cargo/bin/zotero-mcp"]
+        }
+      },
       "enabled": true,
       "targets": [
         "codex",

@@ -2,7 +2,10 @@
   "mcpServers": {
     "devonthink": {
       "command": "npx",
-      "args": ["-y", "mcp-server-devonthink"]
+      "args": [
+        "-y",
+        "mcp-server-devonthink"
+      ]
     },
     "raindrop": {
       "command": "bash",
@@ -12,7 +15,10 @@
       ]
     },
     "zotero": {
-      "command": "/Users/sejong/.cargo/bin/zotero-mcp"
+      "command": "/Users/sejong/Github/docs/dotfiles/scripts/mcp-legacy-stdio",
+      "args": [
+        "/Users/sejong/.cargo/bin/zotero-mcp"
+      ]
     }
   }
 }

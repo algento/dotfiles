@@ -83,6 +83,31 @@ class SyncTests(unittest.TestCase):
         self.assertFalse(self.sync.directory.exists())
         self.assertEqual(before, {a: m.snapshot(p) for a, p in self.paths.items()})
 
+    def test_target_override_changes_only_antigravity_and_restores(self):
+        self.apply()
+        before = {a: p.read_bytes() for a, p in self.paths.items()}
+        self.data['servers']['shared']['target_overrides'] = {
+            'antigravity': {'command': '/bin/sh', 'args': ['-c', 'true']}}
+        self.manifest.write_bytes(m.encode(self.data))
+        result = self.apply()
+        self.assertEqual(result['changed_configs'], ['antigravity'])
+        for a in ('codex', 'claude'):
+            self.assertEqual(before[a], self.paths[a].read_bytes())
+        self.assertEqual(self.apply(), {'status': 'unchanged'})
+        self.sync.restore(result['backup'])
+        self.assertEqual(before, {a: p.read_bytes() for a, p in self.paths.items()})
+
+    def test_target_override_validation(self):
+        for overrides in ({'unknown': {'command': '/bin/sh', 'args': []}},
+                          {'antigravity': {'command': '', 'args': []}},
+                          {'antigravity': {'command': '/bin/sh', 'args': 'bad'}},
+                          {'antigravity': {'command': '/bin/sh', 'args': [], 'env': {}}}):
+            with self.subTest(overrides=overrides):
+                self.data['servers']['shared']['target_overrides'] = overrides
+                self.manifest.write_bytes(m.encode(self.data))
+                with self.assertRaisesRegex(m.SyncError, 'invalid target override'):
+                    self.plan()
+
     def test_stale_config_manifest_sources_state_and_link(self):
         for kind in ('config', 'manifest', 'sources', 'state', 'link'):
             with self.subTest(kind=kind):
