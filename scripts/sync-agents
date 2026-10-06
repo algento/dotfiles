@@ -197,9 +197,10 @@ class Sync:
         if self.state_path.is_symlink():
             raise SyncError("management state must not be a symlink")
         if not self.state_path.exists():
-            return {"schema_version": 1, "managed": {agent: {} for agent in TARGETS}}
+            return {"schema_version": 1, "managed": {agent: {} for agent in TARGETS}, "managed_skills": []}
         value = load_json(self.state_path)
-        if (not isinstance(value, dict) or set(value) != {"schema_version", "managed"}
+        allowed = {"schema_version", "managed", "managed_skills"}
+        if (not isinstance(value, dict) or not (set(value) <= allowed and {"schema_version", "managed"} <= set(value))
                 or value["schema_version"] != 1 or not isinstance(value["managed"], dict)
                 or set(value["managed"]) != set(TARGETS)):
             raise SyncError("invalid management state")
@@ -212,6 +213,11 @@ class Sync:
                         or not isinstance(server["args"], list)
                         or not all(isinstance(x, str) for x in server["args"])):
                     raise SyncError("invalid management state")
+        if "managed_skills" in value:
+            if not isinstance(value["managed_skills"], list) or not all(isinstance(x, str) for x in value["managed_skills"]):
+                raise SyncError("invalid management state")
+        else:
+            value["managed_skills"] = []
         return value
 
     def pending(self):
@@ -273,6 +279,58 @@ class Sync:
                                else "different-link" if path.is_symlink() else "unlinked")
             plan["targets"].append({"agent": agent, "before": before, "after_hash": digest(output) if output else None,
                                     "changed": changed, "actions": actions, "managed": desired[agent], "link_status": link_status})
+        skills_dir = self.home / ".agents/skills"
+        claude_skills_dir = self.home / ".claude/skills"
+        if skills_dir.is_dir():
+            desired_skills = sorted(p.name for p in skills_dir.iterdir()
+                                    if (p.is_dir() or p.is_symlink()) and not p.name.startswith("."))
+            previous_skills = sorted(state.get("managed_skills", []))
+            skill_actions = []
+            all_skill_names = sorted(set(desired_skills) | set(previous_skills))
+            for name in all_skill_names:
+                target = claude_skills_dir / name
+                expected = f"../../.agents/skills/{name}"
+                target_resolved = (skills_dir / name).resolve(strict=False)
+                if name in desired_skills:
+                    if not target.exists() and not target.is_symlink():
+                        action = "add"
+                    elif target.is_symlink():
+                        try:
+                            rel_target = os.readlink(target)
+                        except OSError:
+                            rel_target = None
+                        if rel_target == expected or target.resolve(strict=False) == target_resolved:
+                            action = "equal" if name in previous_skills else "adopt"
+                        else:
+                            action = "conflict"
+                    else:
+                        action = "conflict"
+                else:
+                    if not target.exists() and not target.is_symlink():
+                        action = "forget"
+                    elif target.is_symlink():
+                        try:
+                            rel_target = os.readlink(target)
+                        except OSError:
+                            rel_target = None
+                        if rel_target == expected or target.resolve(strict=False) == target_resolved:
+                            action = "remove"
+                        else:
+                            action = "conflict"
+                    else:
+                        action = "conflict"
+                skill_actions.append({"skill": name, "action": action})
+            unmanaged_skills = []
+            if claude_skills_dir.is_dir():
+                for item in sorted(claude_skills_dir.iterdir()):
+                    if item.name.startswith("."):
+                        continue
+                    if item.name not in all_skill_names:
+                        unmanaged_skills.append(item.name)
+            skills_changed = any(x["action"] in {"add", "remove"} for x in skill_actions)
+            plan["skills"] = {"agent": "claude", "changed": skills_changed,
+                              "actions": skill_actions, "unmanaged": unmanaged_skills,
+                              "managed": desired_skills}
         return plan, rendered
 
     @contextlib.contextmanager
@@ -294,16 +352,26 @@ class Sync:
                 raise SyncError("plan is stale or modified; generate a new plan")
             if any(x["action"] == "conflict" for t in plan["targets"] for x in t["actions"]):
                 raise SyncError("conflicting user configuration; nothing applied")
+            if plan.get("skills") and any(x["action"] == "conflict" for x in plan["skills"]["actions"]):
+                raise SyncError("conflicting skill configuration; nothing applied")
             if any(not x["present"] or x.get("private") is False for x in plan["prerequisites"]):
                 raise SyncError("missing prerequisite or non-private auth file; nothing applied")
             state = self.state()
             final = {"schema_version": 1, "managed": {t["agent"]: t["managed"] for t in plan["targets"]}}
-            if state == final and not any(t["changed"] for t in plan["targets"]):
+            if plan.get("skills"):
+                final["managed_skills"] = plan["skills"]["managed"]
+            else:
+                final["managed_skills"] = state.get("managed_skills", [])
+            skills_changed = bool(plan.get("skills") and plan["skills"]["changed"])
+            skills_state_changed = bool(plan.get("skills") and state.get("managed_skills") != plan["skills"]["managed"])
+            if state == final and not any(t["changed"] for t in plan["targets"]) and not skills_changed and not skills_state_changed:
                 return {"status": "unchanged"}
             # Preflight every destination before creating backups or changing any configuration.
             for t in plan["targets"]:
                 if t["changed"] and not Path(t["before"]["resolved"]).parent.is_dir():
                     raise SyncError(f"missing config parent: {t['agent']}")
+            if skills_changed and not (self.home / ".claude").is_dir():
+                raise SyncError("missing config parent: claude")
             backups = self.directory / "backups"
             private_dir(backups)
             backup = backups / uuid.uuid4().hex
@@ -314,12 +382,17 @@ class Sync:
             journal = {"schema_version": 1, "home": str(self.home), "status": "pending",
                        "state_before": state_before, "state_hashes": [state_before["hash"]],
                        "targets": plan["targets"], "completed": []}
+            if plan.get("skills"):
+                journal["skills"] = plan["skills"]
             next_state = copy.deepcopy(state)
             for t in plan["targets"]:
                 next_state["managed"][t["agent"]] = t["managed"]
                 journal["state_hashes"].append(digest(encode(next_state)))
                 if t["changed"] and t["before"]["hash"] is not None:
                     atomic_write(backup / (t["agent"] + ".before"), Path(t["before"]["resolved"]).read_bytes())
+            if plan.get("skills"):
+                next_state["managed_skills"] = plan["skills"]["managed"]
+                journal["state_hashes"].append(digest(encode(next_state)))
             journal_path = backup / "journal.json"
             atomic_write(journal_path, encode(journal))
             try:
@@ -337,13 +410,31 @@ class Sync:
                     expected_state = snapshot(self.state_path)
                     journal["completed"].append(t["agent"])
                     atomic_write(journal_path, encode(journal))
+                if plan.get("skills"):
+                    claude_skills = self.home / ".claude/skills"
+                    if plan["skills"]["changed"]:
+                        claude_skills.mkdir(parents=True, exist_ok=True)
+                        for act in plan["skills"]["actions"]:
+                            target = claude_skills / act["skill"]
+                            if act["action"] == "add":
+                                target.symlink_to(f"../../.agents/skills/{act['skill']}")
+                            elif act["action"] == "remove":
+                                target.unlink(missing_ok=True)
+                    state["managed_skills"] = plan["skills"]["managed"]
+                    atomic_write(self.state_path, encode(state))
+                    expected_state = snapshot(self.state_path)
+                    journal["completed"].append("skills")
+                    atomic_write(journal_path, encode(journal))
                 journal["status"] = "complete"
                 atomic_write(journal_path, encode(journal))
             except Exception:
                 journal["status"] = "failed"
                 atomic_write(journal_path, encode(journal))
                 raise SyncError(f"partial apply; restore with --backup {backup}") from None
-            return {"status": "applied", "backup": str(backup), "changed_configs": [t["agent"] for t in plan["targets"] if t["changed"]]}
+            res = {"status": "applied", "backup": str(backup), "changed_configs": [t["agent"] for t in plan["targets"] if t["changed"]]}
+            if plan.get("skills") and plan["skills"]["changed"]:
+                res["changed_skills"] = [x["skill"] for x in plan["skills"]["actions"] if x["action"] in {"add", "remove"}]
+            return res
 
     def restore(self, backup):
         with self.lock():
@@ -395,6 +486,14 @@ class Sync:
                     path.unlink(missing_ok=True)
                 else:
                     atomic_write(path, raw, t["before"]["mode"])
+            if journal.get("skills") and journal["skills"].get("changed"):
+                claude_skills = self.home / ".claude/skills"
+                for act in journal["skills"]["actions"]:
+                    target = claude_skills / act["skill"]
+                    if act["action"] == "add":
+                        target.unlink(missing_ok=True)
+                    elif act["action"] == "remove":
+                        target.symlink_to(f"../../.agents/skills/{act['skill']}")
             if state_raw is None:
                 self.state_path.unlink(missing_ok=True)
             else:
@@ -426,10 +525,16 @@ def main(argv=None):
                 fd = os.open(args.output, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
                 with os.fdopen(fd, "wb") as stream:
                     stream.write(encode(plan))
-            print(json.dumps({"targets": [{"agent": t["agent"], "changed": t["changed"], "actions": t["actions"], "link_status": t["link_status"]} for t in plan["targets"]],
-                              "prerequisites": plan["prerequisites"], "connection": "unverified"}, ensure_ascii=False, indent=2))
+            out = {"targets": [{"agent": t["agent"], "changed": t["changed"], "actions": t["actions"], "link_status": t["link_status"]} for t in plan["targets"]]}
+            if plan.get("skills"):
+                out["skills"] = {"agent": "claude", "changed": plan["skills"]["changed"],
+                                 "actions": plan["skills"]["actions"], "unmanaged": plan["skills"]["unmanaged"]}
+            out["prerequisites"] = plan["prerequisites"]
+            out["connection"] = "unverified"
+            print(json.dumps(out, ensure_ascii=False, indent=2))
             issues = (any(x["action"] != "equal" for t in plan["targets"] for x in t["actions"])
-                      or any(t["link_status"] not in {"managed-link", "not-required"} for t in plan["targets"]))
+                      or any(t["link_status"] not in {"managed-link", "not-required"} for t in plan["targets"])
+                      or (bool(plan.get("skills")) and any(x["action"] != "equal" for x in plan["skills"]["actions"])))
             missing = any(not x["present"] or x.get("private") is False for x in plan["prerequisites"])
             return 1 if args.command == "check" and (issues or missing) else 0
         result = sync.apply(load_json(args.plan)) if args.command == "apply" else sync.restore(args.backup)

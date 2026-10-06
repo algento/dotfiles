@@ -311,5 +311,113 @@ class SyncTests(unittest.TestCase):
         self.assertEqual(originals, {a: p.read_bytes() for a, p in self.paths.items()})
 
 
+class SkillSyncTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory(prefix='sync-skills-test-')
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.home = self.root / "home"
+        self.home.mkdir()
+        self.manifest = self.root / 'servers.json'
+        self.sources = self.root / 'sources.json'
+        data = {'schema_version': 1, 'servers': {
+            'shared': {'transport': 'stdio', 'command': '/bin/bash', 'args': ['-c', 'true'],
+                       'enabled': True, 'targets': list(m.TARGETS)}}}
+        self.manifest.write_bytes(m.encode(data))
+        self.sources.write_bytes(m.encode({'schema_version': 1, 'servers': {'shared': {'source': 'fixture'}}}))
+        for a, (r, _) in m.TARGETS.items():
+            p = self.home / r
+            p.parent.mkdir(parents=True, exist_ok=True)
+            if a == 'codex':
+                p.write_text('[mcp_servers.shared]\ncommand = "/bin/bash"\nargs = ["-c", "true"]\n')
+            else:
+                p.write_bytes(m.encode({'mcpServers': {'shared': {'command': '/bin/bash', 'args': ['-c', 'true']}}}))
+        self.skills_dir = self.home / '.agents/skills'
+        self.skills_dir.mkdir(parents=True)
+        self.claude_skills = self.home / '.claude/skills'
+        self.claude_skills.mkdir(parents=True)
+        self.sync = m.Sync(self.home, self.manifest, self.sources)
+
+    def plan(self):
+        return self.sync.build()[0]
+
+    def apply(self):
+        return self.sync.apply(self.plan())
+
+    def test_skill_adopt_and_idempotence(self):
+        (self.skills_dir / 'skill-a').mkdir()
+        (self.claude_skills / 'skill-a').symlink_to('../../.agents/skills/skill-a')
+
+        plan = self.plan()
+        self.assertIn('skills', plan)
+        self.assertEqual(plan['skills']['actions'], [{'skill': 'skill-a', 'action': 'adopt'}])
+        self.assertFalse(plan['skills']['changed'])
+
+        result = self.apply()
+        self.assertEqual(result.get('status'), 'applied')
+
+        plan2 = self.plan()
+        self.assertEqual(plan2['skills']['actions'], [{'skill': 'skill-a', 'action': 'equal'}])
+        self.assertEqual(self.apply(), {'status': 'unchanged'})
+
+    def test_skill_add_and_remove(self):
+        (self.skills_dir / 'skill-a').mkdir()
+        plan = self.plan()
+        self.assertEqual(plan['skills']['actions'], [{'skill': 'skill-a', 'action': 'add'}])
+        self.assertTrue(plan['skills']['changed'])
+
+        result = self.apply()
+        self.assertEqual(result.get('changed_skills'), ['skill-a'])
+        link = self.claude_skills / 'skill-a'
+        self.assertTrue(link.is_symlink())
+        self.assertEqual(os.readlink(link), '../../.agents/skills/skill-a')
+
+        (self.skills_dir / 'skill-a').rmdir()
+        plan2 = self.plan()
+        self.assertEqual(plan2['skills']['actions'], [{'skill': 'skill-a', 'action': 'remove'}])
+
+        result2 = self.apply()
+        self.assertEqual(result2.get('changed_skills'), ['skill-a'])
+        self.assertFalse(link.exists())
+        self.assertFalse(link.is_symlink())
+
+    def test_skill_conflict_on_dir_or_wrong_target(self):
+        (self.skills_dir / 'skill-a').mkdir()
+        (self.claude_skills / 'skill-a').mkdir()
+        plan = self.plan()
+        self.assertEqual(plan['skills']['actions'], [{'skill': 'skill-a', 'action': 'conflict'}])
+        with self.assertRaisesRegex(m.SyncError, 'conflicting skill configuration'):
+            self.apply()
+
+        (self.claude_skills / 'skill-a').rmdir()
+        (self.claude_skills / 'skill-a').symlink_to('/other/path')
+        plan = self.plan()
+        self.assertEqual(plan['skills']['actions'], [{'skill': 'skill-a', 'action': 'conflict'}])
+        with self.assertRaisesRegex(m.SyncError, 'conflicting skill configuration'):
+            self.apply()
+
+    def test_skill_unmanaged_preservation(self):
+        (self.skills_dir / 'skill-a').mkdir()
+        (self.claude_skills / 'synced').mkdir()
+        (self.claude_skills / 'custom-skill').write_text('content')
+
+        plan = self.plan()
+        self.assertEqual(plan['skills']['unmanaged'], ['custom-skill', 'synced'])
+        self.apply()
+
+        self.assertTrue((self.claude_skills / 'synced').is_dir())
+        self.assertTrue((self.claude_skills / 'custom-skill').is_file())
+
+    def test_skill_restore(self):
+        (self.skills_dir / 'skill-a').mkdir()
+        result = self.apply()
+        link = self.claude_skills / 'skill-a'
+        self.assertTrue(link.is_symlink())
+
+        self.sync.restore(result['backup'])
+        self.assertFalse(link.exists())
+        self.assertFalse(link.is_symlink())
+
+
 if __name__ == '__main__':
     unittest.main()
