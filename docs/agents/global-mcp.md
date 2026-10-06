@@ -46,6 +46,14 @@ Antigravity 관리 파일은 `macos`에서 `stow -t ~ agents`의 배포 대상�
 빈 원본의 이번 백업: `/private/tmp/sejong-antigravity-mcp-before-global-20261005.json`.
 앱이 atomic write로 심링크를 실파일로 바꾸면 파일을 비교한 뒤 재연결한다.
 
+### Stow 링크 충돌 수정 — 2026-10-06
+
+- 기존 전역 MCP 링크는 올바른 관리 파일을 가리키지만 절대 경로였다. Stow 2.4.1은 절대 링크를 관리 링크로 인정하지 않아 재배포를 중단했다.
+- 실제 충돌을 두 번 재현했다. 임시 최소 재현에서도 기본 제외 규칙과 새 제외 규칙 모두 실패했고, 같은 파일을 가리키는 상대 링크로 바꿨을 때만 성공했다.
+- `~/.gemini/config/mcp_config.json`을 `../../Github/docs/dotfiles/macos/agents/.gemini/config/mcp_config.json` 상대 링크로 전환했다. MCP JSON과 기존 `~/.gemini/antigravity/mcp_config.json` 참조는 보존했다.
+- `stow --simulate --restow --verbose=1 --dir macos --target "$HOME" agents`는 종료 코드 0으로 통과했다. `uv run --script scripts/sync-agents check`도 종료 코드 0, 9개 항목 `equal`, Codex·Antigravity `managed-link`였다.
+- `sync-agents`는 링크의 최종 대상을 검사하므로 절대 링크도 정상으로 판정한다. Stow 배포 검증은 별도로 수행한다. 이번 수정은 앱 연결 검증이 아니며 Antigravity–Zotero 초기 요청 호환성 문제는 남아 있다.
+
 ## 검증
 
 후속 실제 앱 검증은 [2026-10-05 앱 로딩 기록](../handoffs/2026-10-05-agent-app-validation.md)을
