@@ -9,6 +9,9 @@ macos/agents/.gemini/google_accounts.json
 macos/agents/.claude/.credentials.json
 macos/agents/.claude/.credentials*
 
+# Hook trust decisions belong to each machine, not the Stow package.
+macos/agents/.gemini/trusted_hooks.json
+
 # Local environment configuration & logs (sensitive keys)
 .zshenv.local
 *.local

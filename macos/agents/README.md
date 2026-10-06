@@ -39,7 +39,6 @@ cd ~/Github/docs/dotfiles/macos && stow -t ~ agents
 | `.codex/config.toml` | Codex CLI 설정 |
 | `.gemini/settings.json` | Gemini/Antigravity 설정 |
 | `.gemini/config/mcp_config.json` | Antigravity 전역 DEVONthink·Raindrop·Zotero MCP |
-| `.gemini/trusted_hooks.json` | Gemini 신뢰 훅 목록 |
 | `.agents/skills/` | 공유 스킬 원본. Codex·Antigravity는 전체 경로 참조, Claude는 개별 스킬 링크 |
 | `.agents/.skill-lock.json` | 스킬 잠금 메타 |
 | `.agents/mcp/servers.json`, `sources.json` | 공통 MCP 실행 정의·출처 기록 |
@@ -57,6 +56,10 @@ dotfiles 물리 원본이며, `raindrop-devonthink`는 `sejong-wiki` 로컬에�
 Hermes와 스킬 링크 자동화는 아직 지원하지 않는다.
 
 ## 제외 (절대 커밋 금지 — `.gitignore` 안전망 등록)
+
+- `~/.gemini/trusted_hooks.json`은 머신별 훅 신뢰 기록이다. Git과 Stow 배포에서 제외하고 로컬 실파일로 유지한다.
+- 기존 심링크를 전환할 때는 내용을 보존한 로컬 실파일로 먼저 바꾼다. `~/.gemini/config/hooks.json`의 훅 정의는 이 제외 대상에 포함하지 않는다.
+- 패키지의 `.stow-local-ignore`는 기존 Stow 기본 제외 항목과 훅 신뢰 기록 제외를 함께 유지한다.
 
 - `~/.codex/auth.json`, `*.sqlite*` (인증·로컬 DB)
 - `~/.gemini/oauth_creds.json`, `google_accounts.json` (OAuth 자격증명)
