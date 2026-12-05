@@ -522,6 +522,8 @@
     "opencode",
     "warp",
     "zed",
-    "claude-code"
+    "claude-code",
+    "pi",
+    "hermes-agent"
   ]
 }

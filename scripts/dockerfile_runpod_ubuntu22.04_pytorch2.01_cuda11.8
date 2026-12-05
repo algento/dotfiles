@@ -1,0 +1,75 @@
+# 베이스 이미지
+FROM runpod/pytorch:2.1.0-py3.10-cuda11.8.0-devel-ubuntu22.04
+
+# 환경 변수 설정 (Non-interactive)
+ENV DEBIAN_FRONTEND=noninteractive
+ENV TERM=xterm-256color
+ENV SHELL=/bin/zsh
+
+# 1. 필수 패키지 및 의존성 설치
+RUN apt-get update && apt-get install -y \
+    zsh tmux wget curl file unzip git build-essential xclip \
+    ffmpegthumbnailer 7zip imagemagick jq poppler-utils fd-find ripgrep fzf zoxide && \
+    rm -rf /var/lib/apt/lists/*
+
+# 2. Nerd Font 설치 (MesloLGS NF - P10k 권장 폰트)
+RUN mkdir -p /usr/share/fonts/truetype/nerdfonts && \
+    cd /usr/share/fonts/truetype/nerdfonts && \
+    wget https://github.com/romkatv/dotfiles-public/raw/master/.local/share/fonts/NerdFonts/MesloLGS%20NF%20Regular.ttf && \
+    wget https://github.com/romkatv/dotfiles-public/raw/master/.local/share/fonts/NerdFonts/MesloLGS%20NF%20Bold.ttf && \
+    wget https://github.com/romkatv/dotfiles-public/raw/master/.local/share/fonts/NerdFonts/MesloLGS%20NF%20Italic.ttf && \
+    wget https://github.com/romkatv/dotfiles-public/raw/master/.local/share/fonts/NerdFonts/MesloLGS%20NF%20Bold%20Italic.ttf && \
+    fc-cache -fv
+
+# 3. TUI 도구 설치 (Lazygit, Lazydocker, Yazi)
+# 정적 바이너리를 받아오는 것이 가장 빠르고 깔끔함.
+# 참고: https://gist.github.com/ivanskodje/f345ac522c72ba53ffade230c81b1e21
+
+# 3-1. Lazygit
+RUN LAZYGIT_VERSION=$(curl -s "https://api.github.com/repos/jesseduffield/lazygit/releases/latest" | grep -Po '"tag_name": "v\K[^"]*') && \
+    curl -Lo lazygit.tar.gz "https://github.com/jesseduffield/lazygit/releases/latest/download/lazygit_$(curl -s "https://api.github.com/repos/jesseduffield/lazygit/releases/latest" | grep -Po '"tag_name": "v\K[^"]*')_Linux_x86_64.tar.gz" && \
+    tar -xf lazygit.tar.gz && \
+    install -Dm 755 lazygit -t /usr/local/bin && \
+    rm lazygit.tar.gz lazygit
+
+# 3-2. Lazydocker
+# 최신 버전 태그 추출 (API 활용으로 더 정확하게 변경)
+RUN LAZYDOCKER_VERSION=$(curl -L -s -H 'Accept: application/json' https://github.com/jesseduffield/lazydocker/releases/latest | sed -e 's/.*"tag_name":"\([^"]*\)".*/\1/') && \
+    GITHUB_FILE="lazydocker_${LAZYDOCKER_VERSION//v/}_$(uname -s)_x86_64.tar.gz" && \
+    GITHUB_URL="https://github.com/jesseduffield/lazydocker/releases/download/${LAZYDOCKER_VERSION}/${GITHUB_FILE}" &&\
+    # 로컬 바이너리 설치 및 업데이트
+    curl -L -o lazydocker.tar.gz $GITHUB_URL && \
+    tar xzvf lazydocker.tar.gz lazydocker && \
+    install -Dm 755 lazydocker -t /usr/local/bin && \
+    rm lazydocker lazydocker.tar.gz
+
+# 3-3. Yazi
+# x86_64-unknown-linux-musl 버전을 사용하여 의존성 문제를 최소화.
+RUN YAZI_VERSION=$(curl -s https://api.github.com/repos/sxyazi/yazi/releases/latest | grep '"tag_name":' | sed -E 's/.*"([^"]+)".*/\1/') && \
+    curl -Lo yazi.zip "https://github.com/sxyazi/yazi/releases/download/${YAZI_VERSION}/yazi-x86_64-unknown-linux-musl.zip" && \
+    unzip yazi.zip && \
+    mv yazi-x86_64-unknown-linux-musl/yazi /usr/local/bin/ && \
+    mv yazi-x86_64-unknown-linux-musl/ya /usr/local/bin/ && \
+    rm -rf yazi.zip yazi-x86_64-unknown-linux-musl
+
+# 3-4. Neovim 0.11 (Nightly/Latest) 설치
+RUN curl -LO https://github.com/neovim/neovim/releases/download/nightly/nvim-linux-x86_64.tar.gz && \
+    tar xzf nvim-linux-x86_64.tar.gz -C /opt && \
+    ln -s /opt/nvim-linux-x86_64/bin/nvim /usr/local/bin/nvim && \
+    rm nvim-linux-x86_64.tar.gz
+
+# 4. Zsh & Oh-my-zsh & P10k 설정 (선택 사항: 빌드 시점에 포함)
+RUN sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" "" --unattended && \
+    git clone --depth=1 https://github.com/romkatv/powerlevel10k.git ${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}/themes/powerlevel10k && \
+    # zsh-autosuggestions & syntax-highlighting 추가
+    git clone https://github.com/zsh-users/zsh-autosuggestions ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-autosuggestion && \
+    git clone https://github.com/zsh-users/zsh-syntax-highlighting.git ${ZSH_CUSTOM:-~/.oh-my-zsh/custom}/plugins/zsh-syntax-highlighting
+
+RUN sed -i 's/ZSH_THEME="robbyrussell"/ZSH_THEME="powerlevel10k\/powerlevel10k"/' ~/.zshrc
+
+# 작업 디렉토리
+WORKDIR /workspace
+
+# 시스템 기본 쉘을 zsh로 강제 변경
+# CMD ["/bin/zsh"]
+RUN chsh -s $(which zsh)
