@@ -1,22 +1,26 @@
 *.DS_Store
 **.DS_Store
 
-# Agent secrets — never commit (safety net for macos/agents/ stow package)
-macos/agents/.codex/auth.json
-macos/agents/.codex/*.sqlite*
-macos/agents/.gemini/oauth_creds.json
-macos/agents/.gemini/google_accounts.json
-macos/agents/.claude/.credentials.json
-macos/agents/.claude/.credentials*
+# Agent secrets — never commit (safety net for platform-configs/macos/agents/ stow package)
+platform-configs/macos/agents/.codex/auth.json
+platform-configs/macos/agents/.codex/*.sqlite*
+platform-configs/macos/agents/.gemini/oauth_creds.json
+platform-configs/macos/agents/.gemini/google_accounts.json
+platform-configs/macos/agents/.claude/.credentials.json
+platform-configs/macos/agents/.claude/.credentials*
 
 # Hook trust decisions belong to each machine, not the Stow package.
-macos/agents/.gemini/trusted_hooks.json
+platform-configs/macos/agents/.gemini/trusted_hooks.json
 
 # Agent config files mixed with local runtime state (managed via sync-agents).
-macos/agents/.codex/config.toml
-macos/agents/.claude/settings.json
+platform-configs/macos/agents/.codex/config.toml
+platform-configs/macos/agents/.claude/settings.json
 
 # Local environment configuration & logs (sensitive keys)
 .zshenv.local
 *.local
 *.log
+
+# Python tool and test caches
+__pycache__/
+*.py[cod]
