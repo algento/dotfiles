@@ -1,3 +1,5 @@
+> 이력 문서입니다. 본문은 당시 기록이며 현재 상태를 뜻하지 않습니다. [현재 문서 안내](../../../README.md)를 확인하세요.
+
 # macOS 에이전트 설정 동기화 계획
 
 - 상태: 현황 조사 및 범위 합의 완료. 공유 스킬 1차 정리 적용, 전체 동기화는 미완료.
@@ -216,10 +218,9 @@ Hermes는 `edith` 전용 설정과 공통 경로 참조로 구성하며 기존 �
 
 ## 근거와 재확인 위치
 
-- [에이전트 설정 README](../../macos/agents/README.md)
-- [공유 스킬](../../macos/agents/.agents/skills/)
-- [Codex 관리 설정](../../macos/agents/.codex/config.toml)
-- [Claude 관리 설정](../../macos/agents/.claude/settings.json)
+- [에이전트 설정 README](../../../../platform-configs/macos/agents/README.md)
+- [공유 스킬](../../../../platform-configs/macos/agents/.agents/skills)
+- [Codex·Claude 관리 설정 정본](../../../../platform-configs/macos/agents/.agents/settings/manifest.json) — 이후 로컬 실파일과 관리 키 병합 방식으로 전환했다.
 - 로컬 확인 파일: `~/.claude.json`, `~/.codex/hooks.json`,
   `~/.gemini/config/mcp_config.json`, `~/.gemini/config/hooks.json`,
   `~/.hermes/config.yaml`, `~/.hermes/active_profile`,

@@ -1,3 +1,5 @@
+> 이력 문서입니다. 본문은 당시 기록이며 현재 상태를 뜻하지 않습니다. [현재 문서 안내](../../../README.md)를 확인하세요.
+
 # 세션 기록 — 전역 스킬·MCP 관리
 
 - 날짜: 2026-10-05
@@ -33,8 +35,8 @@ Zotero 글로벌 전환·DEVONthink 로컬 분리를 적용했다.
 | 문서·파일 | 역할 |
 | :--- | :--- |
 | [전역 관리 방안](../agents/global-management.md) | 관리 구조·배포 계약·사용법·복구 절차의 정본 |
-| [공통 MCP 명세](../../macos/agents/.agents/mcp/servers.json) | 실행 정의·대상·활성 여부·인증 경로 참조 |
-| [MCP 출처 기록](../../macos/agents/.agents/mcp/sources.json) | 설치 방식·관측 버전·원본 확인 한계 |
+| [공통 MCP 명세](../../../../platform-configs/macos/agents/.agents/mcp/servers.json) | 실행 정의·대상·활성 여부·인증 경로 참조 |
+| [MCP 출처 기록](../../../../platform-configs/macos/agents/.agents/mcp/sources.json) | 설치 방식·관측 버전·원본 확인 한계 |
 | [전역 MCP 적용 기록](../agents/global-mcp.md) | 실제 적용 경로·검증 결과·로컬 복구 기록 |
 | [공유 스킬 관리](../agents/shared-skills.md) | 스킬 출처·설치·제외·업데이트·복구 안내 |
 | [전체 동기화 계획](../plans/2026-10-05-macos-agent-sync.md) | 전체 단계와 완료 기준·미완료 범위 |
@@ -58,7 +60,7 @@ Zotero MCP는 직접 제작 서버로 분류하지 않았다. 외부 코드의 �
 ### 공통 정본과 배포 도구 구현
 
 - `servers.json`과 `sources.json`을 만들고 기존 세 설정과 같은 실행 정의를 기록했다.
-- [배포 도구](../../scripts/sync-agents)에 `check·plan·apply·restore`를 구현했다.
+- [배포 도구](../../../../scripts/sync-agents)에 `check·plan·apply·restore`를 구현했다.
 - 관리 항목 병합, Codex 주석·사용자 설정 보존, 계획 변경 감지, 관리 상태·백업,
   부분 실패 기록·복구와 반복 적용을 구현했다. 동작 계약은 관리 방안을 따른다.
 - 임시 홈 통합 테스트와 SDK 응답 모델 회귀 테스트, 명시적 연결 검증 스크립트를 추가했다.

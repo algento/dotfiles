@@ -1,0 +1,62 @@
+# macOS
+
+설정은 `platform-configs/macos/`, 설치는 `scripts/install.sh`와 설치 모듈을 기준으로 정리했습니다.
+설치 표는 저장소의 설치 선언입니다. 현재 Mac의 전체 설치 목록을 새로 실측한 결과는 아닙니다.
+
+## Platform config
+
+| 설정 | 원본 — `platform-configs/macos/` 기준 | 적용 위치·방법 | 주요 구성 |
+| :--- | :--- | :--- | :--- |
+| 셸 | `home/.zshrc`, `.zshenv`, `.bashrc`, `.p10k.zsh`, `.fzf.*` | 홈의 같은 이름으로 Stow 연결 | Oh My Zsh·Powerlevel10k, Git·fzf·VS Code·자동완성·구문 강조 플러그인, zoxide 초기화 |
+| Git·tmux | `home/.gitconfig`, `.gitignore`, `.tmux.conf` | 홈에 Stow 연결 | Git 사용자 설정·제외 규칙·tmux 설정 |
+| 편집·포맷 | `home/.vimrc`, `.editorconfig`, `.gdbinit`, `.cmake-format.yaml` | 홈에 Stow 연결 | Vim·EditorConfig·GDB·CMake 포맷 설정 |
+| Neovim | `nvim/.config/nvim/` | `~/.config/nvim/`에 Stow 연결 | Neovim 사용자 설정·플러그인 구성 |
+| 창·키보드 | `aerospace/.config/aerospace/`, `karabiner/.config/karabiner/` | 해당 `~/.config/` 폴더에 연결 | AeroSpace 창 관리·Karabiner 키보드 설정 |
+| 터미널 | `ghostty/.config/ghostty/`, `kitty/.config/kitty/` | 해당 `~/.config/` 폴더에 연결 | 터미널 표시·입력 설정 |
+| CLI·미디어 | `bat`, `lazygit`, `lazydocker`, `yazi`, `mpv` 패키지 | 각 `~/.config/<도구>/`에 연결 | bat 테마와 각 도구 설정 |
+| 문서 검사 | `vale/.vale.ini` | `~/.vale.ini`에 연결 | Vale 검사 설정 |
+| 에이전트 | `agents/` | Stow와 `sync-agents` 병합 | 공용 스킬·MCP·사용자 설정. Codex·Claude 런타임 설정은 로컬 실파일 유지 |
+| 설치 목록 | `home/.Brewfile`, `Brewfile.common`, `Brewfile.vscode` | 홈 연결 및 설치 모듈에서 원본 읽기 | GUI 앱·공용 CLI·VS Code 확장 선언 |
+| macOS 시스템 | `scripts/modules/macos_defaults.sh` — 플랫폼 폴더 밖 | `--macos` 설치 단계에서 `defaults write` | Dock 자동 숨김, Finder 확장자·숨김 파일·경로바·상태바 표시, 키 반복 `1/15`, 탭 클릭, PNG 스크린샷을 `~/Pictures/Screenshots`에 저장 |
+
+```bash
+# 설정만 연결: 전체 선택의 충돌을 먼저 검사합니다.
+bash scripts/setup.sh platform macos --dry-run
+bash scripts/setup.sh platform macos
+# 일부 패키지만 연결
+bash scripts/setup.sh platform macos --package home --package nvim
+```
+
+에이전트의 관리 키 병합·백업은 [에이전트 설정 관리](../agents/global-management.md)를 따릅니다.
+Stow 연결만으로 앱 설치나 MCP 서버 연결이 완료되지는 않습니다.
+
+**설정과 설치의 차이:** 현재 `.zshrc`에는 `~/miniforge3`의 Conda 초기화가 남아 있지만,
+설치 모듈은 pyenv·uv를 구성합니다. 기존 원본의 불일치이며 이번 문서 작업에서 설정 파일은
+수정하지 않았습니다. 2026-12-05의 실제 홈 Stow 시뮬레이션·관리 항목 95개 일치는 확인했지만,
+이는 셸 초기화와 모든 앱의 정상 실행을 보장하는 검사는 아닙니다.
+
+## Install
+
+| 설치 대상 | 설치 방법·버전 | 선언·실행 위치 | 적용 조건 |
+| :--- | :--- | :--- | :--- |
+| Homebrew | 없으면 공식 설치 스크립트 실행 | `modules/brew.sh` | `--macos` |
+| 개발 CLI | `brew bundle`: Git·tmux·Stow, C/C++ 도구, 검색·파일·컨테이너·언어 도구 등 | [Brewfile.common](../../platform-configs/macos/home/Brewfile.common) | `.Brewfile`이 포함 |
+| GUI 앱·폰트 | `brew bundle`: AeroSpace·Ghostty·Karabiner·VS Code·Docker Desktop·에이전트 앱·연구 도구·폰트 등 | [.Brewfile](../../platform-configs/macos/home/.Brewfile) | `--macos` |
+| App Store 앱 | `.Brewfile`의 `mas` 항목으로 설치 | `.Brewfile` | 로그인·설치 가능 여부에 따라 결과 확인 |
+| VS Code 확장 | Brewfile의 `vscode` 목록 | [Brewfile.vscode](../../platform-configs/macos/home/Brewfile.vscode) | `.Brewfile`이 포함 |
+| 셸 테마·플러그인 | Oh My Zsh 설치, Powerlevel10k·자동완성·구문 강조·fzf-git 저장소 준비 | `modules/core.sh` | `--core`, 기존 폴더는 건너뜀 |
+| Neovim | Homebrew로 bob 준비 후 `bob install/use 0.12.0` | `modules/core.sh` | `--core` |
+| Python | pyenv 설치 후 Python `3.11.11`을 글로벌로 선택, uv 설치 | `modules/python.sh` | `--python` |
+| Rust | rustup 설치 후 `stable`을 기본 툴체인으로 선택 | `modules/rust.sh` | `--rust` |
+
+대표 항목만 표에 묶었습니다. 전체 패키지·확장 목록은 위 Brewfile 원본이 기준입니다.
+
+```bash
+bash scripts/install.sh --macos --core --python --rust --dry-run
+bash scripts/install.sh --macos --core --python --rust
+```
+
+`--macos`는 설치와 함께 Stow 연결·시스템 환경설정도 적용합니다. 이번 문서 개정에서
+패키지 설치·OS 설정 변경은 재실행하지 않았습니다. 앱별 `app-configs` 복사는 별도입니다.
+
+[플랫폼 목록](README.md) · [원본 폴더](../../platform-configs/macos/)
