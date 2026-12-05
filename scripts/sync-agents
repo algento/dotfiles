@@ -28,7 +28,7 @@ TARGETS = {"codex": (".codex/config.toml", "mcp_servers"),
            "antigravity": (".gemini/config/mcp_config.json", "mcpServers")}
 SETTINGS_TARGETS = {"codex": (".codex/config.toml", "toml", {"mcp_servers"}),
                     "claude": (".claude/settings.json", "json", {"mcpServers"})}
-MANAGED_LINKS = {"antigravity": ROOT / "macos/agents/.gemini/config/mcp_config.json"}
+MANAGED_LINKS = {"antigravity": ROOT / "platform-configs/macos/agents/.gemini/config/mcp_config.json"}
 
 
 class SyncError(Exception):
@@ -760,8 +760,8 @@ class Sync:
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--home", type=Path, default=Path.home())
-    parser.add_argument("--manifest", type=Path, default=ROOT / "macos/agents/.agents/mcp/servers.json")
-    parser.add_argument("--sources", type=Path, default=ROOT / "macos/agents/.agents/mcp/sources.json")
+    parser.add_argument("--manifest", type=Path, default=ROOT / "platform-configs/macos/agents/.agents/mcp/servers.json")
+    parser.add_argument("--sources", type=Path, default=ROOT / "platform-configs/macos/agents/.agents/mcp/sources.json")
     parser.add_argument("--settings", type=Path, default=None)
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("check")
@@ -769,7 +769,7 @@ def main(argv=None):
     sub.add_parser("apply").add_argument("--plan", type=Path, required=True)
     sub.add_parser("restore").add_argument("--backup", type=Path, required=True)
     args = parser.parse_args(argv)
-    default_settings = ROOT / "macos/agents/.agents/settings/manifest.json"
+    default_settings = ROOT / "platform-configs/macos/agents/.agents/settings/manifest.json"
     settings_path = args.settings if args.settings is not None else (default_settings if default_settings.exists() else None)
     sync = Sync(args.home, args.manifest, args.sources, settings_manifest=settings_path)
     try:

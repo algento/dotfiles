@@ -16,13 +16,13 @@ log_info "GNU Stow를 활용하여 설정 파일들의 심볼릭 링크 배선�
 # Determine Stow source directory based on OS
 STOW_SOURCE_DIR=""
 if [ "$OS_TYPE" = "macOS" ]; then
-    STOW_SOURCE_DIR="$(cd "$SCRIPT_DIR/../macos" && pwd)"
+    STOW_SOURCE_DIR="$(cd "$SCRIPT_DIR/../platform-configs/macos" && pwd)"
 elif [ "$OS_TYPE" = "Ubuntu" ]; then
-    # default to the ubuntu-arm-2404 config folder under linux
-    if [ -d "$SCRIPT_DIR/../linux/ubuntu-arm-2404" ]; then
-        STOW_SOURCE_DIR="$(cd "$SCRIPT_DIR/../linux/ubuntu-arm-2404" && pwd)"
+    # Ubuntu configuration package in the platform-specific tree
+    if [ -d "$SCRIPT_DIR/../platform-configs/ubuntu-arm-2404" ]; then
+        STOW_SOURCE_DIR="$(cd "$SCRIPT_DIR/../platform-configs/ubuntu-arm-2404" && pwd)"
     else
-        STOW_SOURCE_DIR="$(cd "$SCRIPT_DIR/../linux" && pwd)"
+        error_exit "Ubuntu Stow source directory is missing: $SCRIPT_DIR/../platform-configs/ubuntu-arm-2404"
     fi
 else
     error_exit "지원되지 않는 OS 환경입니다: ${OS_TYPE}. Stow 링크 배선을 중단합니다."
