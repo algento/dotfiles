@@ -18,3 +18,7 @@ _darcs
 
 # Local approval state is not a portable hook definition.
 ^/\.gemini/trusted_hooks\.json$
+
+# Managed locally as real files; sync-agents merges portable keys from .agents/settings/manifest.json.
+^/\.codex/config\.toml$
+^/\.claude/settings\.json$

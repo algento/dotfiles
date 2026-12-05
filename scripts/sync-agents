@@ -26,8 +26,9 @@ ROOT = Path(__file__).resolve().parent.parent
 TARGETS = {"codex": (".codex/config.toml", "mcp_servers"),
            "claude": (".claude.json", "mcpServers"),
            "antigravity": (".gemini/config/mcp_config.json", "mcpServers")}
-MANAGED_LINKS = {"codex": ROOT / "macos/agents/.codex/config.toml",
-                 "antigravity": ROOT / "macos/agents/.gemini/config/mcp_config.json"}
+SETTINGS_TARGETS = {"codex": (".codex/config.toml", "toml", {"mcp_servers"}),
+                    "claude": (".claude/settings.json", "json", {"mcpServers"})}
+MANAGED_LINKS = {"antigravity": ROOT / "macos/agents/.gemini/config/mcp_config.json"}
 
 
 class SyncError(Exception):
@@ -103,26 +104,162 @@ def normalized(server):
     return result
 
 
-def parse(raw, agent):
+def unwrap_value(value):
+    if hasattr(value, "unwrap"):
+        value = value.unwrap()
+    if isinstance(value, dict):
+        return {k: unwrap_value(v) for k, v in value.items()}
+    if isinstance(value, list):
+        return [unwrap_value(v) for v in value]
+    return value
+
+
+def exact_equal(left, right):
+    if type(left) is not type(right):
+        return False
+    if isinstance(left, dict):
+        return set(left) == set(right) and all(exact_equal(left[k], right[k]) for k in left)
+    if isinstance(left, list):
+        return len(left) == len(right) and all(exact_equal(a, b) for a, b in zip(left, right))
+    return left == right
+
+
+def parse_document(raw, fmt, label):
     try:
-        value = tomlkit.parse(raw.decode()) if agent == "codex" else json.loads(raw, object_pairs_hook=unique_object)
+        value = tomlkit.parse(raw.decode()) if fmt == "toml" else json.loads(raw, object_pairs_hook=unique_object)
         if not isinstance(value, dict):
-            raise ValueError()
-        key = TARGETS[agent][1]
-        if key in value and not isinstance(value[key], dict):
             raise ValueError()
         return value
     except (ValueError, TypeError, UnicodeError, tomlkit.exceptions.ParseError):
-        raise SyncError(f"invalid {agent} configuration (contents omitted)") from None
+        raise SyncError(f"invalid {label} configuration (contents omitted)") from None
+
+
+def parse(raw, agent):
+    value = parse_document(raw, "toml" if agent == "codex" else "json", agent)
+    key = TARGETS[agent][1]
+    if key in value and not isinstance(value[key], dict):
+        raise SyncError(f"invalid {agent} configuration (contents omitted)")
+    return value
+
+
+def empty_managed_settings():
+    return {agent: {"keys": {}, "tables": {}} for agent in SETTINGS_TARGETS}
+
+
+def validate_settings_mapping(mapping, reserved, label):
+    if not isinstance(mapping, dict) or set(mapping) - {"keys", "tables"}:
+        raise SyncError(f"invalid {label}")
+    keys = mapping.get("keys", {})
+    tables = mapping.get("tables", {})
+    if not isinstance(keys, dict) or not isinstance(tables, dict):
+        raise SyncError(f"invalid {label}")
+    if any(not isinstance(k, str) or not k for k in keys) or any(not isinstance(t, str) or not t for t in tables):
+        raise SyncError(f"invalid {label}")
+    if (set(keys) | set(tables)) & reserved:
+        raise SyncError(f"reserved settings key in {label}")
+    if set(keys) & set(tables):
+        raise SyncError(f"overlapping keys and tables in {label}")
+    for table_name, entries in tables.items():
+        if not isinstance(entries, dict) or any(not isinstance(k, str) or not k for k in entries):
+            raise SyncError(f"invalid table in {label}: {table_name}")
+    return {"keys": copy.deepcopy(keys), "tables": copy.deepcopy(tables)}
+
+
+def set_doc_value(container, key, value, fmt):
+    copied = copy.deepcopy(value)
+    container[key] = tomlkit.item(copied) if fmt == "toml" else copied
+
+
+def merge_settings_into_doc(doc, fmt, desired, previous):
+    actions = []
+    for key in sorted(set(desired["keys"]) | set(previous["keys"])):
+        has_actual = key in doc
+        actual = unwrap_value(doc[key]) if has_actual else None
+        has_wanted = key in desired["keys"]
+        wanted = desired["keys"].get(key)
+        has_prior = key in previous["keys"]
+        prior = previous["keys"].get(key)
+        if has_wanted:
+            if has_actual and exact_equal(actual, wanted):
+                action = "equal" if (has_prior and exact_equal(prior, wanted)) else "adopt"
+            elif has_actual and (not has_prior or not exact_equal(actual, prior)):
+                action = "conflict"
+            else:
+                action = "add" if not has_actual else "change"
+                set_doc_value(doc, key, wanted, fmt)
+        else:
+            if not has_actual:
+                action = "forget"
+            elif not has_prior or not exact_equal(actual, prior):
+                action = "conflict"
+            else:
+                action = "remove"
+                del doc[key]
+        actions.append({"key": key, "action": action})
+    for table_name in sorted(set(desired["tables"]) | set(previous["tables"])):
+        wanted_entries = desired["tables"].get(table_name, {})
+        prior_entries = previous["tables"].get(table_name, {})
+        has_table = table_name in doc
+        if has_table and not isinstance(doc[table_name], dict):
+            for subkey in sorted(set(wanted_entries) | set(prior_entries)):
+                actions.append({"key": f"{table_name}.{subkey}", "action": "conflict"})
+            continue
+        actual_table = doc.get(table_name, {})
+        for subkey in sorted(set(wanted_entries) | set(prior_entries)):
+            has_actual = subkey in actual_table
+            actual = unwrap_value(actual_table[subkey]) if has_actual else None
+            has_wanted = subkey in wanted_entries
+            wanted = wanted_entries.get(subkey)
+            has_prior = subkey in prior_entries
+            prior = prior_entries.get(subkey)
+            if has_wanted:
+                if has_actual and exact_equal(actual, wanted):
+                    action = "equal" if (has_prior and exact_equal(prior, wanted)) else "adopt"
+                elif has_actual and (not has_prior or not exact_equal(actual, prior)):
+                    action = "conflict"
+                else:
+                    action = "add" if not has_actual else "change"
+                    if table_name not in doc:
+                        doc[table_name] = tomlkit.table() if fmt == "toml" else {}
+                    set_doc_value(doc[table_name], subkey, wanted, fmt)
+            else:
+                if not has_actual:
+                    action = "forget"
+                elif not has_prior or not exact_equal(actual, prior):
+                    action = "conflict"
+                else:
+                    action = "remove"
+                    del doc[table_name][subkey]
+                    if not doc[table_name]:
+                        del doc[table_name]
+            actions.append({"key": f"{table_name}.{subkey}", "action": action})
+    changed = any(x["action"] in {"add", "change", "remove"} for x in actions)
+    return actions, changed
 
 
 class Sync:
-    def __init__(self, home, manifest, sources):
+    def __init__(self, home, manifest, sources, settings_manifest=None):
         self.home = Path(home).absolute()
         self.manifest = Path(manifest).absolute()
         self.sources = Path(sources).absolute()
+        self.settings_manifest = Path(settings_manifest).absolute() if settings_manifest is not None else None
         self.directory = self.home / ".local/state/sync-agents"
         self.state_path = self.directory / "state.json"
+
+    def settings_definitions(self):
+        desired = empty_managed_settings()
+        if self.settings_manifest is None:
+            return desired, False
+        data = load_json(self.settings_manifest)
+        if (not isinstance(data, dict) or set(data) != {"schema_version", "targets"}
+                or data["schema_version"] != 1 or not isinstance(data["targets"], dict)):
+            raise SyncError("unsupported settings manifest schema")
+        if set(data["targets"]) - set(SETTINGS_TARGETS):
+            raise SyncError("unsupported settings target")
+        for agent, spec in data["targets"].items():
+            reserved = SETTINGS_TARGETS[agent][2]
+            desired[agent] = validate_settings_mapping(spec, reserved, f"settings manifest ({agent})")
+        return desired, True
 
     def definitions(self):
         data = load_json(self.manifest)
@@ -197,9 +334,10 @@ class Sync:
         if self.state_path.is_symlink():
             raise SyncError("management state must not be a symlink")
         if not self.state_path.exists():
-            return {"schema_version": 1, "managed": {agent: {} for agent in TARGETS}, "managed_skills": []}
+            return {"schema_version": 1, "managed": {agent: {} for agent in TARGETS},
+                    "managed_skills": [], "managed_settings": empty_managed_settings()}
         value = load_json(self.state_path)
-        allowed = {"schema_version", "managed", "managed_skills"}
+        allowed = {"schema_version", "managed", "managed_skills", "managed_settings"}
         if (not isinstance(value, dict) or not (set(value) <= allowed and {"schema_version", "managed"} <= set(value))
                 or value["schema_version"] != 1 or not isinstance(value["managed"], dict)
                 or set(value["managed"]) != set(TARGETS)):
@@ -218,6 +356,17 @@ class Sync:
                 raise SyncError("invalid management state")
         else:
             value["managed_skills"] = []
+        if "managed_settings" in value:
+            if (not isinstance(value["managed_settings"], dict)
+                    or set(value["managed_settings"]) != set(SETTINGS_TARGETS)):
+                raise SyncError("invalid management state")
+            normalized_settings = {}
+            for agent, spec in value["managed_settings"].items():
+                normalized_settings[agent] = validate_settings_mapping(
+                    spec, SETTINGS_TARGETS[agent][2], f"management state ({agent})")
+            value["managed_settings"] = normalized_settings
+        else:
+            value["managed_settings"] = empty_managed_settings()
         return value
 
     def pending(self):
@@ -231,11 +380,20 @@ class Sync:
     def build(self):
         self.pending()
         desired, prerequisites = self.definitions()
+        desired_settings, has_settings_manifest = self.settings_definitions()
         state = self.state()
+        has_previous_settings = any(
+            spec["keys"] or spec["tables"] for spec in state["managed_settings"].values())
+        settings_active = has_settings_manifest or has_previous_settings
+        input_paths = [self.manifest, self.sources, self.state_path]
+        if self.settings_manifest is not None:
+            input_paths.append(self.settings_manifest)
         plan = {"schema_version": 1, "home": str(self.home),
-                "inputs": [snapshot(p) for p in (self.manifest, self.sources, self.state_path)],
+                "inputs": [snapshot(p) for p in input_paths],
                 "prerequisites": prerequisites, "targets": [], "connection": "unverified"}
         rendered = {}
+        rendered_settings = {}
+        codex_settings_entry = None
         for agent, (relative, key) in TARGETS.items():
             path = self.home / relative
             before = snapshot(path)
@@ -268,7 +426,16 @@ class Sync:
                         action = "remove"
                         del doc[key][name]
                 actions.append({"server": name, "action": action})
-            changed = any(x["action"] in {"add", "change", "remove"} for x in actions)
+            mcp_changed = any(x["action"] in {"add", "change", "remove"} for x in actions)
+            settings_changed = False
+            if agent == "codex" and settings_active:
+                s_actions, settings_changed = merge_settings_into_doc(
+                    doc, "toml", desired_settings["codex"], state["managed_settings"]["codex"])
+                codex_settings_entry = {
+                    "agent": "codex", "shared_with_mcp": True,
+                    "changed": settings_changed, "actions": s_actions,
+                    "managed": desired_settings["codex"]}
+            changed = mcp_changed or settings_changed
             output = (tomlkit.dumps(doc).encode() if agent == "codex" else encode(doc)) if changed else raw
             if output:
                 parse(output, agent)
@@ -279,6 +446,27 @@ class Sync:
                                else "different-link" if path.is_symlink() else "unlinked")
             plan["targets"].append({"agent": agent, "before": before, "after_hash": digest(output) if output else None,
                                     "changed": changed, "actions": actions, "managed": desired[agent], "link_status": link_status})
+        if settings_active:
+            settings_targets = []
+            if codex_settings_entry is not None:
+                settings_targets.append(codex_settings_entry)
+            c_rel, c_fmt, _ = SETTINGS_TARGETS["claude"]
+            c_path = self.home / c_rel
+            c_before = snapshot(c_path)
+            c_raw = c_path.read_bytes() if c_path.exists() else b""
+            c_doc = parse_document(c_raw, c_fmt, "claude settings") if c_path.exists() else {}
+            c_actions, c_changed = merge_settings_into_doc(
+                c_doc, c_fmt, desired_settings["claude"], state["managed_settings"]["claude"])
+            c_output = encode(c_doc) if c_changed else c_raw
+            if c_output:
+                parse_document(c_output, c_fmt, "claude settings")
+            rendered_settings["claude"] = c_output
+            settings_targets.append({
+                "agent": "claude", "shared_with_mcp": False,
+                "before": c_before, "after_hash": digest(c_output) if c_output else None,
+                "changed": c_changed, "actions": c_actions,
+                "managed": desired_settings["claude"]})
+            plan["settings"] = {"targets": settings_targets}
         skills_dir = self.home / ".agents/skills"
         claude_skills_dir = self.home / ".claude/skills"
         if skills_dir.is_dir():
@@ -331,7 +519,7 @@ class Sync:
             plan["skills"] = {"agent": "claude", "changed": skills_changed,
                               "actions": skill_actions, "unmanaged": unmanaged_skills,
                               "managed": desired_skills}
-        return plan, rendered
+        return plan, (rendered, rendered_settings)
 
     @contextlib.contextmanager
     def lock(self):
@@ -347,29 +535,39 @@ class Sync:
 
     def apply(self, approved):
         with self.lock():
-            plan, rendered = self.build()
+            plan, (rendered, rendered_settings) = self.build()
             if approved != plan:
                 raise SyncError("plan is stale or modified; generate a new plan")
             if any(x["action"] == "conflict" for t in plan["targets"] for x in t["actions"]):
                 raise SyncError("conflicting user configuration; nothing applied")
+            if plan.get("settings") and any(x["action"] == "conflict" for s in plan["settings"]["targets"] for x in s["actions"]):
+                raise SyncError("conflicting settings configuration; nothing applied")
             if plan.get("skills") and any(x["action"] == "conflict" for x in plan["skills"]["actions"]):
                 raise SyncError("conflicting skill configuration; nothing applied")
             if any(not x["present"] or x.get("private") is False for x in plan["prerequisites"]):
                 raise SyncError("missing prerequisite or non-private auth file; nothing applied")
             state = self.state()
-            final = {"schema_version": 1, "managed": {t["agent"]: t["managed"] for t in plan["targets"]}}
-            if plan.get("skills"):
-                final["managed_skills"] = plan["skills"]["managed"]
-            else:
-                final["managed_skills"] = state.get("managed_skills", [])
+            final = {"schema_version": 1, "managed": {t["agent"]: t["managed"] for t in plan["targets"]},
+                     "managed_skills": plan["skills"]["managed"] if plan.get("skills") else state.get("managed_skills", []),
+                     "managed_settings": copy.deepcopy(state["managed_settings"])}
+            settings_by_agent = {}
+            if plan.get("settings"):
+                for st in plan["settings"]["targets"]:
+                    settings_by_agent[st["agent"]] = st
+                    final["managed_settings"][st["agent"]] = st["managed"]
+            standalone_settings = [st for st in settings_by_agent.values() if not st["shared_with_mcp"]]
             skills_changed = bool(plan.get("skills") and plan["skills"]["changed"])
-            skills_state_changed = bool(plan.get("skills") and state.get("managed_skills") != plan["skills"]["managed"])
-            if state == final and not any(t["changed"] for t in plan["targets"]) and not skills_changed and not skills_state_changed:
+            settings_file_changed = any(st["changed"] for st in standalone_settings)
+            if (state == final and not any(t["changed"] for t in plan["targets"])
+                    and not settings_file_changed and not skills_changed):
                 return {"status": "unchanged"}
             # Preflight every destination before creating backups or changing any configuration.
             for t in plan["targets"]:
                 if t["changed"] and not Path(t["before"]["resolved"]).parent.is_dir():
                     raise SyncError(f"missing config parent: {t['agent']}")
+            for st in standalone_settings:
+                if st["changed"] and not Path(st["before"]["resolved"]).parent.is_dir():
+                    raise SyncError(f"missing config parent: {st['agent']} settings")
             if skills_changed and not (self.home / ".claude").is_dir():
                 raise SyncError("missing config parent: claude")
             backups = self.directory / "backups"
@@ -382,14 +580,23 @@ class Sync:
             journal = {"schema_version": 1, "home": str(self.home), "status": "pending",
                        "state_before": state_before, "state_hashes": [state_before["hash"]],
                        "targets": plan["targets"], "completed": []}
+            if plan.get("settings"):
+                journal["settings"] = plan["settings"]
             if plan.get("skills"):
                 journal["skills"] = plan["skills"]
             next_state = copy.deepcopy(state)
             for t in plan["targets"]:
                 next_state["managed"][t["agent"]] = t["managed"]
+                if t["agent"] in settings_by_agent and settings_by_agent[t["agent"]]["shared_with_mcp"]:
+                    next_state["managed_settings"][t["agent"]] = settings_by_agent[t["agent"]]["managed"]
                 journal["state_hashes"].append(digest(encode(next_state)))
                 if t["changed"] and t["before"]["hash"] is not None:
                     atomic_write(backup / (t["agent"] + ".before"), Path(t["before"]["resolved"]).read_bytes())
+            for st in standalone_settings:
+                next_state["managed_settings"][st["agent"]] = st["managed"]
+                journal["state_hashes"].append(digest(encode(next_state)))
+                if st["changed"] and st["before"]["hash"] is not None:
+                    atomic_write(backup / (st["agent"] + "-settings.before"), Path(st["before"]["resolved"]).read_bytes())
             if plan.get("skills"):
                 next_state["managed_skills"] = plan["skills"]["managed"]
                 journal["state_hashes"].append(digest(encode(next_state)))
@@ -397,8 +604,13 @@ class Sync:
             atomic_write(journal_path, encode(journal))
             try:
                 expected_state = snapshot(self.state_path)
+                fixed_inputs = [self.manifest, self.sources]
+                expected_fixed = plan["inputs"][:2]
+                if self.settings_manifest is not None:
+                    fixed_inputs.append(self.settings_manifest)
+                    expected_fixed = expected_fixed + [plan["inputs"][3]]
                 for t in plan["targets"]:
-                    if ([snapshot(p) for p in (self.manifest, self.sources)] != plan["inputs"][:2]
+                    if ([snapshot(p) for p in fixed_inputs] != expected_fixed
                             or snapshot(self.state_path) != expected_state):
                         raise SyncError("manifest, sources or state changed during apply")
                     if snapshot(Path(t["before"]["path"])) != t["before"]:
@@ -406,9 +618,24 @@ class Sync:
                     if t["changed"]:
                         atomic_write(Path(t["before"]["resolved"]), rendered[t["agent"]], t["before"]["mode"] or 0o600)
                     state["managed"][t["agent"]] = t["managed"]
+                    if t["agent"] in settings_by_agent and settings_by_agent[t["agent"]]["shared_with_mcp"]:
+                        state["managed_settings"][t["agent"]] = settings_by_agent[t["agent"]]["managed"]
                     atomic_write(self.state_path, encode(state))
                     expected_state = snapshot(self.state_path)
                     journal["completed"].append(t["agent"])
+                    atomic_write(journal_path, encode(journal))
+                for st in standalone_settings:
+                    if ([snapshot(p) for p in fixed_inputs] != expected_fixed
+                            or snapshot(self.state_path) != expected_state):
+                        raise SyncError("manifest, sources or state changed during apply")
+                    if snapshot(Path(st["before"]["path"])) != st["before"]:
+                        raise SyncError(f"configuration changed during apply: {st['agent']} settings")
+                    if st["changed"]:
+                        atomic_write(Path(st["before"]["resolved"]), rendered_settings[st["agent"]], st["before"]["mode"] or 0o600)
+                    state["managed_settings"][st["agent"]] = st["managed"]
+                    atomic_write(self.state_path, encode(state))
+                    expected_state = snapshot(self.state_path)
+                    journal["completed"].append(f"settings:{st['agent']}")
                     atomic_write(journal_path, encode(journal))
                 if plan.get("skills"):
                     claude_skills = self.home / ".claude/skills"
@@ -432,6 +659,10 @@ class Sync:
                 atomic_write(journal_path, encode(journal))
                 raise SyncError(f"partial apply; restore with --backup {backup}") from None
             res = {"status": "applied", "backup": str(backup), "changed_configs": [t["agent"] for t in plan["targets"] if t["changed"]]}
+            if plan.get("settings"):
+                changed_settings = [st["agent"] for st in plan["settings"]["targets"] if st["changed"]]
+                if changed_settings:
+                    res["changed_settings"] = changed_settings
             if plan.get("skills") and plan["skills"]["changed"]:
                 res["changed_skills"] = [x["skill"] for x in plan["skills"]["actions"] if x["action"] in {"add", "remove"}]
             return res
@@ -475,6 +706,29 @@ class Sync:
                     restore_files.append((t, raw))
                 elif t["changed"]:
                     restore_files.append((t, None))
+            if journal.get("settings"):
+                for st in journal["settings"].get("targets", []):
+                    if st.get("shared_with_mcp"):
+                        continue
+                    agent = st["agent"]
+                    if agent not in SETTINGS_TARGETS:
+                        raise SyncError("invalid settings backup target")
+                    before = st["before"]
+                    rel, fmt, _ = SETTINGS_TARGETS[agent]
+                    if before["path"] != str(self.home / rel):
+                        raise SyncError("invalid settings backup path")
+                    current = snapshot(Path(before["path"]))
+                    if (current["resolved"] != before["resolved"] or current["link"] != before["link"]
+                            or current["hash"] not in {before["hash"], st["after_hash"]}):
+                        raise SyncError(f"configuration changed since backup: {agent} settings")
+                    if st["changed"] and before["hash"] is not None:
+                        raw = (backup / (agent + "-settings.before")).read_bytes()
+                        if digest(raw) != before["hash"]:
+                            raise SyncError("backup content hash mismatch")
+                        parse_document(raw, fmt, f"{agent} settings")
+                        restore_files.append((st, raw))
+                    elif st["changed"]:
+                        restore_files.append((st, None))
             state_raw = (backup / "state.before").read_bytes() if before_state["hash"] else None
             if state_raw is not None and digest(state_raw) != before_state["hash"]:
                 raise SyncError("state backup hash mismatch")
@@ -508,13 +762,16 @@ def main(argv=None):
     parser.add_argument("--home", type=Path, default=Path.home())
     parser.add_argument("--manifest", type=Path, default=ROOT / "macos/agents/.agents/mcp/servers.json")
     parser.add_argument("--sources", type=Path, default=ROOT / "macos/agents/.agents/mcp/sources.json")
+    parser.add_argument("--settings", type=Path, default=None)
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("check")
     sub.add_parser("plan").add_argument("--output", type=Path, required=True)
     sub.add_parser("apply").add_argument("--plan", type=Path, required=True)
     sub.add_parser("restore").add_argument("--backup", type=Path, required=True)
     args = parser.parse_args(argv)
-    sync = Sync(args.home, args.manifest, args.sources)
+    default_settings = ROOT / "macos/agents/.agents/settings/manifest.json"
+    settings_path = args.settings if args.settings is not None else (default_settings if default_settings.exists() else None)
+    sync = Sync(args.home, args.manifest, args.sources, settings_manifest=settings_path)
     try:
         if args.command in {"check", "plan"}:
             plan, _ = sync.build()
@@ -526,6 +783,10 @@ def main(argv=None):
                 with os.fdopen(fd, "wb") as stream:
                     stream.write(encode(plan))
             out = {"targets": [{"agent": t["agent"], "changed": t["changed"], "actions": t["actions"], "link_status": t["link_status"]} for t in plan["targets"]]}
+            if plan.get("settings"):
+                out["settings"] = {"targets": [
+                    {"agent": st["agent"], "changed": st["changed"], "actions": st["actions"]}
+                    for st in plan["settings"]["targets"]]}
             if plan.get("skills"):
                 out["skills"] = {"agent": "claude", "changed": plan["skills"]["changed"],
                                  "actions": plan["skills"]["actions"], "unmanaged": plan["skills"]["unmanaged"]}
@@ -534,6 +795,7 @@ def main(argv=None):
             print(json.dumps(out, ensure_ascii=False, indent=2))
             issues = (any(x["action"] != "equal" for t in plan["targets"] for x in t["actions"])
                       or any(t["link_status"] not in {"managed-link", "not-required"} for t in plan["targets"])
+                      or (bool(plan.get("settings")) and any(x["action"] != "equal" for st in plan["settings"]["targets"] for x in st["actions"]))
                       or (bool(plan.get("skills")) and any(x["action"] != "equal" for x in plan["skills"]["actions"])))
             missing = any(not x["present"] or x.get("private") is False for x in plan["prerequisites"])
             return 1 if args.command == "check" and (issues or missing) else 0

@@ -19,6 +19,7 @@
 | [스킬 설치 기록](../../macos/agents/.agents/.skill-lock.json) | 외부 스킬 출처·설치 경로·해시·갱신 시각 |
 | [MCP 공통 명세](../../macos/agents/.agents/mcp/servers.json) | 서버 실행 정의·적용 대상·인증 경로 참조 |
 | [MCP 출처 기록](../../macos/agents/.agents/mcp/sources.json) | 출처·설치 방식·관측 버전·확인 한계 |
+| [사용자 설정 정본](../../macos/agents/.agents/settings/manifest.json) | Codex·Claude의 이식 가능 사용자 설정(`keys`·`tables`) |
 | [전역 MCP 설정](global-mcp.md) | 현재 적용 경로·복구 안내·실제 검증 결과 |
 | [전체 동기화 계획](../plans/2026-10-05-macos-agent-sync.md) | 단계별 진행 상태·완료 기준, Hermes와 이벤트·훅 작업 |
 | [인수인계](../handoffs/2026-10-05-agent-sync.md) | 다음 세션이 읽을 문서와 남은 작업 |
@@ -46,12 +47,14 @@ DEVONthink·Raindrop·Zotero는 Codex·Claude·Antigravity에 전역 등록되�
 macos/agents/.agents/
 ├── skills/                  # 기존 공통 스킬 경로
 ├── .skill-lock.json         # 기존 스킬 출처·설치 기록
-└── mcp/
-    ├── servers.json         # MCP 공통 명세
-    └── sources.json         # 서버 출처·설치 버전·재현 정보
+├── mcp/
+│   ├── servers.json         # MCP 공통 명세
+│   └── sources.json         # 서버 출처·설치 버전·재현 정보
+└── settings/
+    └── manifest.json        # Codex·Claude 이식 가능 사용자 설정 정본
 
 scripts/
-└── sync-agents              # MCP 검사·미리보기·배포 진입점
+└── sync-agents              # MCP·스킬·관리 설정 검사·미리보기·배포 진입점
 ```
 
 `servers.json`은 실행 정의와 적용 대상을, `sources.json`은 설치·업데이트 근거를
@@ -96,8 +99,8 @@ Claude는 스킬별 연결을 유지해 에이전트 전용 스킬과 공존시�
 
 | 에이전트 | 배포 대상 | 처리 방식 |
 | :--- | :--- | :--- |
-| Codex | `~/.codex/config.toml` | 공통 서버의 TOML 항목만 병합. 기존 dotfiles 연결 유지 |
-| Claude Code | `~/.claude.json` | 최상위 `mcpServers`의 관리 항목만 병합 |
+| Codex | `~/.codex/config.toml` | 로컬 실파일 유지. 공통 MCP(`mcp_servers`)와 정본 설정(`keys`·`tables`)만 병합 |
+| Claude Code | `~/.claude.json`, `~/.claude/settings.json` | 둘 다 로컬 실파일 유지. `.claude.json`은 최상위 `mcpServers` 관리 항목만, `settings.json`은 정본 설정(`keys`·`tables`)만 병합 |
 | Antigravity | `~/.gemini/config/mcp_config.json` | 관리 MCP 항목만 병합. 기존 링크·추가 서버는 보존 |
 | Hermes `edith` | 해당 프로필 설정 | 설치된 Hermes의 형식 확인 후 공통 서버 항목만 병합 |
 
@@ -122,8 +125,10 @@ DEVONthink·Raindrop도 업데이트를 수행할 때 검증한 버전을 기록
 
 [배포 도구](../../scripts/sync-agents)는 Python 3.11 이상과 `uv`를 사용한다.
 PEP 723에 고정한 `tomlkit==0.13.3`으로 Codex 주석·비관리 설정을 보존한다.
-현재 지원 범위는 stdio MCP와 Codex·Claude·Antigravity다. 스킬 링크 관리와
-Hermes 어댑터는 아직 구현하지 않았다.
+현재 지원 범위는 stdio MCP(Codex·Claude·Antigravity), Claude 공용 스킬 심링크,
+그리고 Codex·Claude 이식 가능 사용자 설정(`keys`·`tables` 단위 병합)이다.
+설정 정본에서 `mcp_servers`·`mcpServers` 예약 키는 금지하며, 로컬 런타임 상태
+(`projects`, `hooks.state`, `tui`, `marketplaces`, `autoMode`, `hooks` 등)는 건드리지 않는다.
 
 | 명령 | 동작 | 완료 기준 |
 | :--- | :--- | :--- |

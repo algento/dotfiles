@@ -419,5 +419,222 @@ class SkillSyncTests(unittest.TestCase):
         self.assertFalse(link.is_symlink())
 
 
+class SettingsSyncTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory(prefix='sync-settings-test-')
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.home = self.root / 'home'
+        self.home.mkdir()
+        self.manifest = self.root / 'servers.json'
+        self.sources = self.root / 'sources.json'
+        self.settings_manifest = self.root / 'settings.json'
+        self.manifest.write_bytes(m.encode({'schema_version': 1, 'servers': {
+            'shared': {'transport': 'stdio', 'command': '/bin/bash', 'args': ['-c', 'true'],
+                       'enabled': True, 'targets': list(m.TARGETS)}}}))
+        self.sources.write_bytes(m.encode({'schema_version': 1, 'servers': {'shared': {'source': 'fixture'}}}))
+        self.settings_data = {
+            'schema_version': 1,
+            'targets': {
+                'codex': {
+                    'keys': {
+                        'personality': 'pragmatic',
+                        'model': 'gpt-6.1-sol',
+                        'features': {'hooks': True, 'memories': True},
+                        'desktop': {
+                            'appearanceTheme': 'light',
+                            'appearanceLightChromeTheme': {
+                                'accent': '#8839ef',
+                                'fonts': {'code': '"JetBrainsMono Nerd Font Mono"'}},
+                        },
+                    },
+                    'tables': {
+                        'plugins': {
+                            'github@openai-curated': {'enabled': True},
+                            'pyright-lsp@claude-plugins-official': {'enabled': True},
+                        }
+                    },
+                },
+                'claude': {
+                    'keys': {
+                        'model': 'sonnet',
+                        'effortLevel': 'medium',
+                        'enableWorkflows': True,
+                    },
+                    'tables': {
+                        'permissions': {'defaultMode': 'auto'},
+                        'enabledPlugins': {'pyright-lsp@claude-plugins-official': True},
+                        'skillOverrides': {'understand': 'off'},
+                    },
+                },
+            },
+        }
+        self.settings_manifest.write_bytes(m.encode(self.settings_data))
+        for a, (r, _) in m.TARGETS.items():
+            p = self.home / r
+            p.parent.mkdir(parents=True, exist_ok=True)
+            if a == 'codex':
+                p.write_text(
+                    '# local codex header\n'
+                    '[projects."/Users/local/tmp"]\n'
+                    'trust_level = "trusted"\n\n'
+                    '[plugins."codex-app-tools@openai-bundled"]\n'
+                    'enabled = true\n\n'
+                    '[hooks.state."/Users/local/.codex/hooks.json:session_start:0:0"]\n'
+                    'trusted_hash = "sha256:local"\n\n'
+                    '[mcp_servers.shared]\n'
+                    'command = "/bin/bash"\n'
+                    'args = ["-c", "true"]\n'
+                )
+            else:
+                p.write_bytes(m.encode({'mcpServers': {'shared': {'command': '/bin/bash', 'args': ['-c', 'true']}}}))
+        self.claude_settings = self.home / '.claude/settings.json'
+        self.claude_settings.parent.mkdir(parents=True, exist_ok=True)
+        self.claude_settings.write_bytes(m.encode({
+            'permissions': {'allow': ['Read']},
+            'autoMode': {'environment': ['private-local-only']},
+            'hooks': {'SessionStart': [{'matcher': '*', 'hooks': []}]},
+            'enabledPlugins': {'local-only@custom': True},
+        }))
+        self.sync = m.Sync(self.home, self.manifest, self.sources, settings_manifest=self.settings_manifest)
+
+    def plan(self):
+        return self.sync.build()[0]
+
+    def apply(self):
+        return self.sync.apply(self.plan())
+
+    def test_settings_add_change_remove_preserve_and_restore(self):
+        codex_path = self.home / '.codex/config.toml'
+        orig_codex = codex_path.read_bytes()
+        orig_claude = self.claude_settings.read_bytes()
+
+        result = self.apply()
+        self.assertEqual(result['status'], 'applied')
+        self.assertEqual(set(result['changed_settings']), {'codex', 'claude'})
+        self.assertEqual(self.apply(), {'status': 'unchanged'})
+
+        codex_text = codex_path.read_text()
+        self.assertIn('# local codex header', codex_text)
+        parsed_codex = m.unwrap_value(m.parse(codex_path.read_bytes(), 'codex'))
+        self.assertEqual(parsed_codex['personality'], 'pragmatic')
+        self.assertEqual(parsed_codex['desktop']['appearanceLightChromeTheme']['fonts']['code'],
+                         '"JetBrainsMono Nerd Font Mono"')
+        self.assertEqual(parsed_codex['plugins']['github@openai-curated'], {'enabled': True})
+        self.assertEqual(parsed_codex['plugins']['codex-app-tools@openai-bundled'], {'enabled': True})
+        self.assertIn('/Users/local/tmp', parsed_codex['projects'])
+        self.assertIn('/Users/local/.codex/hooks.json:session_start:0:0', parsed_codex['hooks']['state'])
+
+        parsed_claude = json.loads(self.claude_settings.read_bytes())
+        self.assertEqual(parsed_claude['model'], 'sonnet')
+        self.assertEqual(parsed_claude['permissions'], {'allow': ['Read'], 'defaultMode': 'auto'})
+        self.assertEqual(parsed_claude['enabledPlugins'], {
+            'local-only@custom': True, 'pyright-lsp@claude-plugins-official': True})
+        self.assertEqual(parsed_claude['autoMode'], {'environment': ['private-local-only']})
+        self.assertIn('SessionStart', parsed_claude['hooks'])
+
+        # Modify one key and remove one table entry per agent.
+        self.settings_data['targets']['codex']['keys']['model'] = 'gpt-6.2'
+        del self.settings_data['targets']['codex']['tables']['plugins']['github@openai-curated']
+        self.settings_data['targets']['claude']['keys']['effortLevel'] = 'high'
+        del self.settings_data['targets']['claude']['tables']['skillOverrides']['understand']
+        self.settings_manifest.write_bytes(m.encode(self.settings_data))
+
+        result2 = self.apply()
+        self.assertEqual(set(result2['changed_settings']), {'codex', 'claude'})
+        parsed_codex2 = m.unwrap_value(m.parse(codex_path.read_bytes(), 'codex'))
+        self.assertEqual(parsed_codex2['model'], 'gpt-6.2')
+        self.assertNotIn('github@openai-curated', parsed_codex2['plugins'])
+        self.assertIn('codex-app-tools@openai-bundled', parsed_codex2['plugins'])
+        parsed_claude2 = json.loads(self.claude_settings.read_bytes())
+        self.assertEqual(parsed_claude2['effortLevel'], 'high')
+        self.assertNotIn('skillOverrides', parsed_claude2)
+        self.assertEqual(parsed_claude2['autoMode'], {'environment': ['private-local-only']})
+
+        self.sync.restore(result2['backup'])
+        self.sync.restore(result['backup'])
+        self.assertEqual(codex_path.read_bytes(), orig_codex)
+        self.assertEqual(self.claude_settings.read_bytes(), orig_claude)
+
+    def test_settings_adopt_without_rewrite(self):
+        self.apply()
+        self.sync.state_path.unlink()
+        codex_path = self.home / '.codex/config.toml'
+        before_codex = m.snapshot(codex_path)
+        before_claude = m.snapshot(self.claude_settings)
+
+        plan = self.plan()
+        for st in plan['settings']['targets']:
+            self.assertFalse(st['changed'])
+            self.assertTrue(all(x['action'] == 'adopt' for x in st['actions']))
+        res = self.apply()
+        self.assertEqual(res['changed_configs'], [])
+        self.assertNotIn('changed_settings', res)
+        self.assertEqual(m.snapshot(codex_path), before_codex)
+        self.assertEqual(m.snapshot(self.claude_settings), before_claude)
+        self.assertEqual(self.apply(), {'status': 'unchanged'})
+
+    def test_settings_conflict_and_bool_int_distinction(self):
+        data = json.loads(self.claude_settings.read_bytes())
+        data['model'] = 'opus'
+        data['enableWorkflows'] = 1
+        self.claude_settings.write_bytes(m.encode(data))
+        plan = self.plan()
+        claude_actions = {x['key']: x['action'] for x in plan['settings']['targets'][1]['actions']}
+        self.assertEqual(claude_actions['model'], 'conflict')
+        self.assertEqual(claude_actions['enableWorkflows'], 'conflict')
+        with self.assertRaisesRegex(m.SyncError, 'conflicting settings'):
+            self.apply()
+
+        del data['model']
+        del data['enableWorkflows']
+        self.claude_settings.write_bytes(m.encode(data))
+        self.apply()
+
+        # User edits a managed key locally; subsequent manifest change must conflict.
+        edited = json.loads(self.claude_settings.read_bytes())
+        edited['model'] = 'haiku'
+        self.claude_settings.write_bytes(m.encode(edited))
+        self.settings_data['targets']['claude']['keys']['model'] = 'opus'
+        self.settings_manifest.write_bytes(m.encode(self.settings_data))
+        with self.assertRaisesRegex(m.SyncError, 'conflicting settings'):
+            self.apply()
+
+    def test_settings_manifest_validation(self):
+        bad_cases = [
+            ({'schema_version': 1, 'targets': {'codex': {'keys': {'mcp_servers': {}}}}}, 'reserved settings key'),
+            ({'schema_version': 1, 'targets': {'claude': {'tables': {'mcpServers': {'a': 1}}}}}, 'reserved settings key'),
+            ({'schema_version': 1, 'targets': {'claude': {'keys': {'permissions': {}}, 'tables': {'permissions': {'a': 1}}}}}, 'overlapping'),
+            ({'schema_version': 1, 'targets': {'unknown': {'keys': {}}}}, 'unsupported settings target'),
+        ]
+        for payload, pattern in bad_cases:
+            with self.subTest(pattern=pattern):
+                self.settings_manifest.write_bytes(m.encode(payload))
+                with self.assertRaisesRegex(m.SyncError, pattern):
+                    self.plan()
+
+    def test_settings_partial_failure_recovery(self):
+        codex_path = self.home / '.codex/config.toml'
+        orig_codex = codex_path.read_bytes()
+        orig_claude = self.claude_settings.read_bytes()
+        real_write = m.atomic_write
+
+        def fail_claude_settings(path, *args):
+            if path == self.claude_settings.resolve():
+                raise OSError('injected settings failure')
+            return real_write(path, *args)
+
+        with patch.object(m, 'atomic_write', side_effect=fail_claude_settings):
+            with self.assertRaisesRegex(m.SyncError, 'partial apply'):
+                self.apply()
+        with self.assertRaisesRegex(m.SyncError, 'unfinished'):
+            self.plan()
+        backup = next((self.sync.directory / 'backups').iterdir())
+        self.sync.restore(backup)
+        self.assertEqual(codex_path.read_bytes(), orig_codex)
+        self.assertEqual(self.claude_settings.read_bytes(), orig_claude)
+        self.apply()
+
+
 if __name__ == '__main__':
     unittest.main()

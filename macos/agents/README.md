@@ -35,31 +35,27 @@ cd ~/Github/docs/dotfiles/macos && stow -t ~ agents
 | 경로 | 내용 |
 | :--- | :--- |
 | `.claude/CLAUDE.md` | Claude Code 글로벌 지시 |
-| `.claude/settings.json` | Claude Code 설정 (민감정보 없음) |
-| `.codex/config.toml` | Codex CLI 설정 |
 | `.gemini/settings.json` | Gemini/Antigravity 설정 |
 | `.gemini/config/mcp_config.json` | Antigravity 전역 DEVONthink·Raindrop·Zotero MCP |
 | `.agents/skills/` | 공유 스킬 원본. Codex·Antigravity는 전체 경로 참조, Claude는 개별 스킬 링크 |
 | `.agents/.skill-lock.json` | 스킬 잠금 메타 |
 | `.agents/mcp/servers.json`, `sources.json` | 공통 MCP 실행 정의·출처 기록 |
+| `.agents/settings/manifest.json` | Codex·Claude 이식 가능 사용자 설정 정본 (`sync-agents`로 병합 배포) |
 
 공통 스킬은 55개다. 직접 제작 `raindrop-zotero`는 본문·결과 스키마를 포함한
 dotfiles 물리 원본이며, `raindrop-devonthink`는 `sejong-wiki` 로컬에만 유지한다.
 외부 스킬 54개의 설치 기록과 UA 외부 원본 준비 조건은 공유 스킬 관리 문서를 따른다.
 
-## MCP 배포
+## MCP·스킬·사용자 설정 배포
 
-실행 정의 변경은 `.agents/mcp/servers.json`에서 시작한다. 저장소 루트의
-`scripts/sync-agents`가 검사·계획·적용·복구를 제공하며 Python 3.11 이상과
-`uv`가 필요하다. 사용법·관리 범위는 [전역 관리 방안](../../docs/agents/global-management.md)의
-배포 도구 계약을 따른다. 로컬 상태·백업과 계정 파일은 Git 밖에 둔다.
-Hermes와 스킬 링크 자동화는 아직 지원하지 않는다.
+실행 정의 변경은 `.agents/mcp/servers.json`, 이식 가능한 Codex·Claude 사용자 설정 변경은 `.agents/settings/manifest.json`에서 시작한다. 저장소 루트의 `scripts/sync-agents`가 MCP·Claude 스킬 링크·Codex/Claude 관리 설정의 검사·계획·적용·복구를 제공하며 Python 3.11 이상과 `uv`가 필요하다. 사용법·관리 범위는 [전역 관리 방안](../../docs/agents/global-management.md)의 배포 도구 계약을 따른다. 로컬 상태·백업과 계정 파일은 Git 밖에 둔다.
 
 ## 제외 (절대 커밋 금지 — `.gitignore` 안전망 등록)
 
+- `~/.codex/config.toml`과 `~/.claude/settings.json`은 앱이 실행 중 런타임 상태(`projects`, `hooks.state`, `tui`, `marketplaces`, `autoMode`, `hooks` 등)를 함께 기록하는 파일이다. Git과 Stow 직접 링크에서 제외하고 로컬 실파일로 유지하며, 이식 가능한 사용자 설정 키만 `.agents/settings/manifest.json`에서 `sync-agents`로 병합한다.
 - `~/.gemini/trusted_hooks.json`은 머신별 훅 신뢰 기록이다. Git과 Stow 배포에서 제외하고 로컬 실파일로 유지한다.
 - 기존 심링크를 전환할 때는 내용을 보존한 로컬 실파일로 먼저 바꾼다. `~/.gemini/config/hooks.json`의 훅 정의는 이 제외 대상에 포함하지 않는다.
-- 패키지의 `.stow-local-ignore`는 기존 Stow 기본 제외 항목과 훅 신뢰 기록 제외를 함께 유지한다.
+- 패키지의 `.stow-local-ignore`는 기존 Stow 기본 제외 항목과 위 로컬 실파일 제외를 함께 유지한다.
 
 - `~/.codex/auth.json`, `*.sqlite*` (인증·로컬 DB)
 - `~/.gemini/oauth_creds.json`, `google_accounts.json` (OAuth 자격증명)

@@ -12,6 +12,10 @@ macos/agents/.claude/.credentials*
 # Hook trust decisions belong to each machine, not the Stow package.
 macos/agents/.gemini/trusted_hooks.json
 
+# Agent config files mixed with local runtime state (managed via sync-agents).
+macos/agents/.codex/config.toml
+macos/agents/.claude/settings.json
+
 # Local environment configuration & logs (sensitive keys)
 .zshenv.local
 *.local
