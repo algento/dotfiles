@@ -23,7 +23,7 @@ trap 'trap_error ${LINENO} $? "$BASH_COMMAND"' ERR
 # Display Help Message
 show_help() {
     cat <<EOF
-사용법: ./install.sh [옵션...]
+사용법: bash scripts/install.sh [옵션...]
 
 옵션:
   -h, --help      도움말 메시지를 출력하고 종료합니다.
@@ -33,6 +33,8 @@ show_help() {
   --ubuntu        apt 패키지 및 Ubuntu 전용 설정을 설치합니다.
   --python        pyenv 및 uv를 사용하여 파이썬 개발 환경을 구축합니다.
   --rust          rustup 및 stable 툴체인을 설치합니다.
+
+설정 파일만 적용하려면 bash scripts/setup.sh --help 를 확인하세요.
 
 ※ 옵션을 명시하지 않고 실행할 경우, 대화형 셸 환경에서는 확인 과정을 거친 후
    OS 감지 결과에 맞춰 기본 모듈 세트가 자동 가동됩니다.

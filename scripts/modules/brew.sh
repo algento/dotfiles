@@ -6,6 +6,7 @@ set -e
 
 # Resolve script directory and source utilities if run directly
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+source "$SCRIPT_DIR/lib/paths.sh"
 if [ -f "$SCRIPT_DIR/lib/utils.sh" ]; then
     source "$SCRIPT_DIR/lib/utils.sh"
 fi
@@ -67,10 +68,10 @@ fi
 BREWFILE_PATH=""
 if [ "$OS_TYPE" = "macOS" ]; then
     # macOS uses full configuration (.Brewfile)
-    BREWFILE_PATH="$SCRIPT_DIR/../platform-configs/macos/home/.Brewfile"
+    BREWFILE_PATH="$PLATFORM_CONFIGS_DIR/macos/home/.Brewfile"
 elif [ "$OS_TYPE" = "Ubuntu" ]; then
     # Ubuntu only installs common CLI tools (Brewfile.common)
-    BREWFILE_PATH="$SCRIPT_DIR/../platform-configs/macos/home/Brewfile.common"
+    BREWFILE_PATH="$PLATFORM_CONFIGS_DIR/macos/home/Brewfile.common"
 fi
 
 if [ -f "$BREWFILE_PATH" ]; then
@@ -112,7 +113,7 @@ if [ "$OS_TYPE" = "Ubuntu" ]; then
     
     # Sync VS Code extensions if code is now available
     if has_command code || [ "$DRY_RUN" = "1" ]; then
-        VSCODE_BREWFILE_PATH="$SCRIPT_DIR/../platform-configs/macos/home/Brewfile.vscode"
+        VSCODE_BREWFILE_PATH="$PLATFORM_CONFIGS_DIR/macos/home/Brewfile.vscode"
         if [ -f "$VSCODE_BREWFILE_PATH" ]; then
             log_info "VS Code 환경이 감지되어 익스텐션 동기화를 진행합니다: $VSCODE_BREWFILE_PATH"
             bundle_status=0

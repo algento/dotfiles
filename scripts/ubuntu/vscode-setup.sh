@@ -4,6 +4,10 @@
 # @file   : vscode-setup.sh
 # Copyright (c) 2025 Sejong Heo, all rights reserved
 
+set -e
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
+source "$SCRIPT_DIR/lib/paths.sh"
+
 # sudo snap install code
 
 echo '--Add vscode repository to apt'
@@ -21,4 +25,8 @@ echo '--Install vscode plugins'
 # Generate my extension lists
 # code --list-extensions >vscode-extensions.list
 
-cat vscode-extensions.list | xargs -L 1 code --install-extension
+while IFS= read -r extension || [ -n "$extension" ]; do
+    extension="${extension%$'\r'}"
+    case "$extension" in ''|\#*) continue ;; esac
+    code --install-extension "$extension"
+done < "$APP_CONFIGS_DIR/vscode/vscode-extensions.list"

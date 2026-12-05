@@ -45,7 +45,7 @@ trap_error() {
     log_error "실패 명령어: ${last_command}"
     echo -e "${YELLOW}----------------------------------------------------------------------${NC}"
     log_warn "해당 오류를 확인 및 해결한 뒤 아래 명령어로 설치를 재시도할 수 있습니다:"
-    log_warn "  source ~/.local/share/omakub/install.sh (또는 로컬의 install.sh 직접 실행)"
+    log_warn "  bash scripts/install.sh <실패한 설치 옵션>"
     echo -e "${RED}======================================================================${NC}\n"
 }
 
