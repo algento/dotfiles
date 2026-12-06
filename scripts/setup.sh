@@ -11,7 +11,7 @@ usage() {
   bash scripts/setup.sh platform <이름> [--target DIR] [--package NAME] [--dry-run]
   bash scripts/setup.sh app <이름> --target DIR [--file PATH] [--dry-run]
 
-platform: macos, ubuntu-arm-2404의 Stow 패키지를 홈 구조에 맞춰 연결합니다.
+platform: macos, ubuntu-arm-2404, spark의 Stow 패키지를 홈 구조에 맞춰 연결합니다.
           --target 기본값은 HOME입니다. 충돌하면 기존 파일을 보존하고 중단합니다.
 app:      app-configs/<이름>의 파일을 지정한 디렉터리에 복사합니다.
           --file은 앱 폴더 안의 상대 파일 경로이며 여러 번 지정할 수 있습니다.
@@ -55,7 +55,7 @@ case "$target/" in "$DOTFILES_ROOT/"*) die '설정 원본 저장소 안에는 �
 
 if [[ "$mode" == platform ]]; then
     [[ ${#files[@]} -eq 0 ]] || die '--file은 app 적용에서만 사용합니다.'
-    case "$name" in macos|ubuntu-arm-2404) ;; *) die "Stow 적용이 준비되지 않은 플랫폼: $name" ;; esac
+    case "$name" in macos|ubuntu-arm-2404|spark) ;; *) die "Stow 적용이 준비되지 않은 플랫폼: $name" ;; esac
     source_dir="$PLATFORM_CONFIGS_DIR/$name"
     [[ -d "$source_dir" ]] || die "설정 폴더를 찾을 수 없습니다: $source_dir"
     if [[ ${#packages[@]} -eq 0 ]]; then

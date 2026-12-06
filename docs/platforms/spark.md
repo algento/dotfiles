@@ -1,29 +1,48 @@
 # DGX Spark
 
-기존 장비 기록 기준의 구성 요약입니다. ARM64·Ubuntu Linux·Bash 환경에서 관측한 설정과
-설치 결과이며, 현재 장비를 다시 실측하지 않았습니다. 명령·로그·문제 해결 과정은
+DGX Spark(aarch64, DGX OS 7 · Ubuntu 24.04, Bash) 장비의 구성 요약입니다. Platform config는
+2026-12-06에 장비를 실측해 `platform-configs/spark/`로 옮긴 결과이고, Install 표는 기존
+장비 기록의 관측값입니다. 명령·로그·문제 해결 과정은
 [수동 설정 상세 기록](references/spark-setup.md)에 보존했습니다.
 
 ## Platform config
 
-| 설정 | 장비의 설정 위치 | 설정 내용·적용 방법 | 저장소 관리 상태 |
+`platform-configs/spark/`의 Stow 패키지입니다. `scripts/lib/paths.sh`는
+`/etc/dgx-release`의 `DGX_NAME="DGX Spark"`로 이 장비를 판별해 bootstrap에서 `spark`를 고릅니다.
+
+| 패키지 | 적용 위치 | 설정 내용 |
+| :--- | :--- | :--- |
+| `home` | `~/.bashrc` | Ubuntu 기본 `.bashrc`에 추가: 대화형 검사 앞에서 Linuxbrew·bob Neovim·`~/.local/bin` PATH(중복 없이)와 `ISAAC_ROS_WS` 설정 → ble.sh `--noattach` 로드 → 끝에서 zoxide·Starship 초기화 뒤 `ble-attach` |
+| `home` | `~/.bash_profile` | 로그인 셸(ssh)에서 `.bashrc` 로드 |
+| `home` | `~/.inputrc` | 대소문자 무시 완성, 메뉴 완성·Shift-Tab 역순, ↑↓ 접두사 히스토리 검색 |
+| `home` | `~/.pam_environment` | 기본 언어 `en_US.UTF-8`, 숫자·시간·통화 등 지역 형식은 `ko_KR.UTF-8`, 용지 a4 |
+| `starship` | `~/.config/starship.toml` | 한 줄 프롬프트, 추가 줄바꿈 없음 |
+| `ghostty` | `~/.config/ghostty/config` | GTK 단일 인스턴스, 마지막 창을 닫아도 프로세스 유지 |
+| `nvim` | `~/.config/nvim/` | [LazyVim starter](https://github.com/LazyVim/starter) 그대로. `lazy-lock.json`으로 플러그인 버전 고정 |
+
+```bash
+bash scripts/setup.sh platform spark --dry-run
+bash scripts/setup.sh platform spark --package home --package starship
+```
+
+처음 적용할 때는 장비의 기존 실파일과 충돌합니다. 원본과 비교한 뒤 기존 파일을 백업·삭제하고
+다시 실행합니다. `~/.config/nvim`은 LazyVim starter의 git clone이므로 폴더째 백업 후 적용합니다.
+2026-12-06 적용 시 기존 파일은 장비의 `~/.dotfiles-backup/spark-20261206/`에 보관했습니다.
+`~/.profile`은 Ubuntu 기본 파일이며 `.bash_profile`이 있어 Bash 로그인 셸에서는 읽히지 않습니다.
+
+저장소 밖에 남은 장비 설정입니다.
+
+| 설정 | 장비의 설정 위치 | 설정 내용·적용 방법 | 상태 |
 | :--- | :--- | :--- | :--- |
-| Spark 전용 원본 | `platform-configs/spark/` | 아직 Stow 패키지·자동 적용 없음 | 폴더가 비어 있음 |
-| Bash 초기화 | `~/.bashrc`, `~/.bash_profile` | Linuxbrew·bob PATH·Isaac ROS·zoxide 초기화. 로그인 셸에서 `.bashrc` 로드 | 장비별 수동 설정 기록 |
-| Bash 편집·프롬프트 | `~/.local/share/blesh/`, `~/.config/starship.toml` | ble.sh를 `--noattach`로 로드하고 Starship 초기화 뒤 부착. 프롬프트는 한 줄·추가 줄바꿈 없음 | 기록에 설정 예시 보존 |
-| 입력·히스토리 | `~/.inputrc` | 대소문자 무시 완성, 메뉴 완성, 접두사 히스토리 검색 | 기록에 동작 요약 보존 |
-| 로케일 | `~/.pam_environment` | 기본 언어 `en_US.UTF-8`, 일부 한국어 지역 형식 유지 | 당시 장비 설정 |
-| Neovim | `~/.local/share/bob/nvim-bin/` | bob 실행 경로를 Bash PATH에 추가 | 당시 별도 Neovim config 없음 |
-| Ghostty | `~/.config/ghostty/config.ghostty` | 당시 빈 설정 파일 | 미구성 상태로 기록 |
-| tmux·tmuxinator | 사용자 설정·세션 파일 | 도구는 설치했으나 세션 설정은 미완료로 기록 | 공용 원본에 반영되지 않음 |
-| Isaac ROS | `~/workspaces/isaac_ros-dev/`, `ISAAC_ROS_WS` | 워크스페이스 경로를 셸 환경변수로 지정 | 수동 구성 |
+| ble.sh | `~/.local/share/blesh/` | 외부 저장소를 clone·make하여 설치. 로드는 `home` 패키지의 `.bashrc` | 수동 설치 |
+| bob | `~/.local/share/bob/`, `/usr/local/bin/nvim` | Neovim `0.12.0` 선택. `/usr/local/bin/nvim`은 bob 실행 파일로의 링크 | 수동 구성 |
+| Git | `~/.gitconfig` | gh credential helper만 있음. `user.name`·`user.email` 미설정 | 미관리 |
+| tmux·tmuxinator | `~/.tmux.conf` 없음 | 도구만 설치, 설정·세션 파일 없음 | 미구성 |
+| lazygit·btop | `~/.config/lazygit/`, `~/.config/btop/` | lazygit은 빈 설정, btop은 자동 생성 설정 | 미관리 |
+| Isaac ROS | `~/workspaces/isaac_ros-dev/` | 경로는 `.bashrc`의 `ISAAC_ROS_WS` | 수동 구성 |
 | RustDesk | `~/.config/rustdesk/`, `rustdesk.service` | 공식 deb·systemd 서비스·X11·직접 접속 구성 | 상세 기록에 설정·재부팅 점검 보존 |
 | 로그인 화면 | `/etc/gdm3/custom.conf` | X11 세션·자동 로그인 설정 | 장비의 원격 화면 공유 구성 |
 | Isaac Sim 스트리밍 | 컨테이너 실행 인자·환경변수 | 호스트 주소·시그널·미디어 포트 지정, 웹 뷰어 컨테이너와 연결 | 실행 예시·포트·실패 원인 기록 |
-
-`setup.sh platform spark`은 지원하지 않습니다. 표의 장비 설정은 아직
-`platform-configs/spark/`로 옮겨진 원본이 아니므로, clone·Stow만으로 재현되지 않습니다.
-설정별 실제 명령과 파일 내용은 [상세 기록](references/spark-setup.md)에서 확인합니다.
 
 ## Install
 
@@ -32,6 +51,7 @@
 | 시스템·빌드 기본 | apt로 업데이트·로케일·build-essential·procps·curl·file·Git 준비 | 수동 실행 기록 |
 | Homebrew | Linuxbrew 설치 후 `/home/linuxbrew/.linuxbrew/`를 셸에서 초기화 | 설치·사용 기록 |
 | CLI | brew로 yazi·lazygit·lazydocker·tmux·tmuxinator·fzf·zoxide·btop 등 설치 | 설치 기록, 전체 버전 목록 없음 |
+| GNU Stow | `brew install stow` | `2.4.1` 설치(2026-12-06). `setup.sh platform spark`에 필요 |
 | Neovim | `brew install bob`, bob으로 설치·선택 | Neovim `0.12.0` 실행 확인 기록 |
 | 프롬프트·Bash 편집 | Starship은 brew, ble.sh는 외부 저장소를 clone·make하여 `~/.local`에 설치 | 셸 초기화 순서·문제 해결 기록 |
 | Ghostty | Ubuntu용 외부 설치 스크립트 | 설치 기록. 렌더링 문제와 미완료 설정도 기록 |

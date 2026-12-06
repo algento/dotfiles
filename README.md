@@ -11,8 +11,7 @@ dotfiles/
 │   ├── macos/             # home·nvim·agents 등의 Stow 패키지
 │   ├── ubuntu-arm-2404/   # Ubuntu 홈 설정의 Stow 패키지
 │   ├── windows11/         # Windows 설정 보관본
-│   ├── wsl/               # WSL 전용 설정을 둘 자리
-│   └── spark/             # Spark 전용 설정을 둘 자리
+│   └── spark/             # DGX Spark 홈 설정의 Stow 패키지
 ├── app-configs/            # 별도 대상에 적용할 앱 설정과 프로젝트 템플릿
 │   ├── vscode/
 │   ├── sublime/
@@ -64,6 +63,9 @@ bash scripts/setup.sh platform macos --package home --package nvim
 
 # Ubuntu 홈 설정을 적용합니다.
 bash scripts/setup.sh platform ubuntu-arm-2404 --dry-run
+
+# DGX Spark 홈 설정을 적용합니다.
+bash scripts/setup.sh platform spark --dry-run
 ```
 
 `--target DIR`을 지정하면 홈 대신 미리 만든 디렉터리에 적용합니다. 모든 패키지의 충돌을
@@ -72,9 +74,9 @@ bash scripts/setup.sh platform ubuntu-arm-2404 --dry-run
 추가로 변경하지 않습니다.
 
 `ubuntu-arm-2404`는 기존 Ubuntu 설정 모음의 이름입니다. 이 명령은 패키지를 설치하거나
-CPU·OS 버전 호환성을 검증하지 않습니다. Windows11은 설정 보관 상태이며, `wsl/`과
-`spark/`에는 아직 전용 적용 절차가 없습니다. 이 세 이름은 자동 적용 명령에서 거부합니다.
-기존 Ubuntu/WSL bootstrap은 `ubuntu-arm-2404` 설정 모음을 사용합니다.
+CPU·OS 버전 호환성을 검증하지 않습니다. Windows11은 설정 보관 상태이고
+WSL 전용 설정은 없으므로, 두 이름은 자동 적용 명령에서 거부합니다. Ubuntu/WSL bootstrap은
+`ubuntu-arm-2404`를, `/etc/dgx-release`가 DGX Spark인 장비는 `spark` 설정 모음을 사용합니다.
 
 ## 앱 설정 적용
 

@@ -62,6 +62,22 @@ class SetupTests(unittest.TestCase):
         self.assertTrue((self.target / ".zshrc").is_symlink())
         self.assertFalse((self.target / ".config").exists())
 
+    def test_platform_for_os_detects_dgx_spark(self):
+        paths = self.repo / "scripts/lib/paths.sh"
+        release = self.base / "dgx-release"
+        cases = [(None, "ubuntu-arm-2404"), ('DGX_NAME="DGX Station"\n', "ubuntu-arm-2404"),
+                 ('DGX_NAME="DGX Spark"\n', "spark")]
+        for content, expected in cases:
+            if content is None:
+                release.unlink(missing_ok=True)
+            else:
+                release.write_text(content)
+            result = subprocess.run(
+                ["/bin/bash", "-c", 'source "$1"; platform_for_os Ubuntu', "_", str(paths)],
+                env=dict(os.environ, DGX_RELEASE_FILE=str(release)),
+                text=True, capture_output=True, check=True)
+            self.assertEqual(result.stdout.strip(), expected)
+
     def test_app_backup_hidden_files_and_repeat(self):
         self.write(self.target / "settings.json", "personal\n")
         self.run_setup("app", "editor", "--target", str(self.target))

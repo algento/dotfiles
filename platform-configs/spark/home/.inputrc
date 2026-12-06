@@ -1,0 +1,17 @@
+# 대소문자 구분 없이 매칭
+set completion-ignore-case on
+
+# 공통 접두사가 모호할 때 즉시 가능한 목록 표시
+set show-all-if-ambiguous on
+
+# 탭을 1회만 눌러도 메뉴 형태로 완성 목록 순회 (Zsh 스타일)
+TAB: menu-complete
+
+# Shift-Tab으로 이전 후보 선택
+"\e[Z": menu-complete-backward
+
+# 방향키 위/아래 입력 시 현재 타이핑한 문자열 기반 히스토리 검색
+"\e[A": history-search-backward
+"\e[B": history-search-forward
+"\C-@": accept-line
+
