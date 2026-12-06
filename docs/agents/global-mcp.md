@@ -45,7 +45,7 @@ Zotero의 Antigravity 실행에는 [호환 스크립트](../../scripts/mcp-legac
 # 설정 일치와 전제 조건 검사
 uv run --script scripts/sync-agents check
 
-# 격리 테스트. 실제 계정 데이터나 서버를 사용하지 않습니다.
+# 저장소 루트에서 전체 격리 테스트. 실제 계정 데이터나 서버를 사용하지 않습니다.
 uv run --with tomlkit==0.13.3 --with mcp==2.3.0 python -B \
   -m unittest discover -s scripts/tests
 
@@ -57,6 +57,17 @@ uv run --script scripts/tests/verify_mcp_connection.py
 계정 데이터 도구를 호출하지 않으며 실제 앱의 재로딩을 대신하지 않습니다.
 서버 연결 검사를 하려는 경우에만 실행합니다. SDK 버전과 실행 환경이 다를 때의
 실패는 서버 연결 실패와 구분하여 기록합니다.
+
+전체 테스트는 위 명령으로 의존성을 지정해 실행합니다. 다른 프로젝트의
+가상환경이나 의존성을 준비하지 않은 `python3`로 실행한 결과와 구분합니다.
+검증 스크립트의 SDK 선언을 바꾸면 전체 테스트 명령의 버전도 함께 맞춥니다.
+
+2026-12-06에는 Python 3.11.15·`mcp 2.3.0`·Pydantic 2.14.4에서 전체 테스트
+41개가 통과했습니다. wiki 가상환경의 `mcp 1.27.2`에서는 같은 초기화 회귀
+테스트가 필드 이름 차이로 실패했습니다. 2.3.0은 `protocol_version`·`server_info`를,
+1.27.2는 `protocolVersion`·`serverInfo`를 모델 필드로 사용합니다. 선언된 SDK에서
+테스트와 검증 함수가 모두 통과하므로 코드는 유지하고 실행 환경을 맞췄습니다.
+이 결과는 격리 테스트이며 실제 서버 연결이나 앱의 설정 반영 검증은 아닙니다.
 
 2026-10의 앱별 검증 결과와 호환 처리 근거는 [문서 이력](../archive/README.md)에
 보존했습니다. 이 문서 개정에서는 해당 연결 검사를 다시 실행하지 않았습니다.
