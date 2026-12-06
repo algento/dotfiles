@@ -36,13 +36,33 @@ bash scripts/setup.sh platform spark --package home --package starship
 | :--- | :--- | :--- | :--- |
 | ble.sh | `~/.local/share/blesh/` | 외부 저장소를 clone·make하여 설치. 로드는 `home` 패키지의 `.bashrc` | 수동 설치 |
 | bob | `~/.local/share/bob/`, `/usr/local/bin/nvim` | Neovim `0.12.0` 선택. `/usr/local/bin/nvim`은 bob 실행 파일로의 링크 | 수동 구성 |
-| Git | `~/.gitconfig` | gh credential helper만 있음. `user.name`·`user.email` 미설정 | 미관리 |
+| Git·GitHub 인증 | `~/.gitconfig`, `~/.config/gh/hosts.yml` | https remote + gh credential helper. gh 토큰은 **평문 파일**에 저장(아래 보안 참고). `user.name`·`user.email`은 저장소별 설정 | 미관리 |
 | tmux·tmuxinator | `~/.tmux.conf` 없음 | 도구만 설치, 설정·세션 파일 없음 | 미구성 |
 | lazygit·btop | `~/.config/lazygit/`, `~/.config/btop/` | lazygit은 빈 설정, btop은 자동 생성 설정 | 미관리 |
 | Isaac ROS | `~/workspaces/isaac_ros-dev/` | 경로는 `.bashrc`의 `ISAAC_ROS_WS` | 수동 구성 |
 | RustDesk | `~/.config/rustdesk/`, `rustdesk.service` | 공식 deb·systemd 서비스·X11·직접 접속 구성 | 상세 기록에 설정·재부팅 점검 보존 |
 | 로그인 화면 | `/etc/gdm3/custom.conf` | X11 세션·자동 로그인 설정 | 장비의 원격 화면 공유 구성 |
 | Isaac Sim 스트리밍 | 컨테이너 실행 인자·환경변수 | 호스트 주소·시그널·미디어 포트 지정, 웹 뷰어 컨테이너와 연결 | 실행 예시·포트·실패 원인 기록 |
+
+### 보안 참고: GitHub 토큰 평문 저장
+
+`gh auth login` 시 "Authentication credentials saved in plain text" 경고가 나옵니다. 의도한 구성입니다.
+
+- **원인:** GDM 자동 로그인이라 로그인 비밀번호가 입력되지 않아 gnome 로그인 키링이 잠긴 채로 남습니다
+  (`org.freedesktop.Secret.Collection.Locked = true`). gh는 잠긴 키링에 쓰지 못해 `~/.config/gh/hosts.yml`에 저장합니다.
+- **위험:** 이 사용자 권한으로 파일을 읽을 수 있는 프로세스·사람은 토큰을 얻습니다. gh OAuth 토큰은 `repo`·`gist`·`read:org`
+  범위라 계정의 모든 저장소에 쓸 수 있습니다. 장비 디스크·백업이 유출되거나, 이 계정에서 실행한 스크립트·패키지(빌드 스크립트,
+  npm·pip 설치, AI 에이전트 도구 호출 등)가 파일을 읽으면 노출됩니다. 자동 로그인이므로 장비에 물리적으로 접근한 사람도 같습니다.
+- **선택 이유:** SSH 에이전트 포워딩(장비에 비밀값 없음)도 시험했으나, 포워딩 없이 접속한 세션·tmux 재접속 세션에서
+  push할 수 없어 원격 위주 사용에 맞지 않았습니다.
+- **완화 조치:**
+  - `~/.config/gh`는 700, `hosts.yml`은 600으로 유지합니다.
+  - `~/.config/gh/`는 dotfiles·백업 대상에 넣지 않습니다.
+  - 노출이 의심되면 GitHub **Settings → Applications → Authorized OAuth Apps → GitHub CLI**에서 폐기하거나
+    Spark에서 `gh auth logout`(서버 토큰도 폐기)을 실행한 뒤 다시 로그인합니다.
+  - 더 줄이려면 저장소·권한·만료를 제한한 fine-grained PAT를 `gh auth login --with-token`으로 사용합니다.
+- **대안:** 자동 로그인을 끄면 로그인 시 키링이 풀려 gh가 키링에 저장합니다. 단 RustDesk 원격 화면은
+  재부팅 후 로그인 전까지 쓸 수 없게 됩니다.
 
 ## Install
 
