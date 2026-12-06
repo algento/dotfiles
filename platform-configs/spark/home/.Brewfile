@@ -24,6 +24,11 @@ brew "p7zip"      # yazi 압축 해제·압축(7z)
 brew "lazygit"
 brew "lazydocker"
 brew "btop"
+brew "bat"         # cat 대체, 구문 강조
+brew "eza"         # ls 대체
+brew "git-delta"   # git diff pager (.gitconfig의 core.pager)
+brew "yq"          # YAML 처리
+brew "tlrc"        # tldr 클라이언트
 brew "gh"
 
 # ── Python (프로젝트별 가상환경) ──

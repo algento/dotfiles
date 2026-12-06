@@ -17,6 +17,11 @@ DGX Spark(aarch64, DGX OS 7 · Ubuntu 24.04, Bash) 장비의 구성 요약입니
 | `home` | `~/.inputrc` | 대소문자 무시 완성, 메뉴 완성·Shift-Tab 역순, ↑↓ 접두사 히스토리 검색 |
 | `home` | `~/.tmux.conf` | macOS 설정 기반: prefix `C-s`, vi 키, 창·패널 번호 1부터, 상단 catppuccin-mocha 상태줄(디렉터리·시각·CPU·RAM), TPM 플러그인(sensible·vim-tmux-navigator·cpu·resurrect·continuum). macOS의 `/bin/zsh` 고정과 tmuxifier는 제외 |
 | `home` | `~/.pam_environment` | 기본 언어 `en_US.UTF-8`, 숫자·시간·통화 등 지역 형식은 `ko_KR.UTF-8`, 용지 a4 |
+| `home` | `~/.gitconfig`, `~/.gitignore` | macOS 설정 기반: 전역 git 기본값(histogram diff·`autoSetupRemote`·`rebase.autoStash`·`rerere` 등), delta pager(side-by-side), git-lfs, 사용자 이름·이메일, gh credential helper(Linuxbrew 경로). `[oh-my-zsh]` 섹션 제외. `.gitignore`는 전역 제외 목록(`core.excludesfile`) |
+| `home` | `~/.editorconfig` | macOS와 같은 들여쓰기 규칙 |
+| `home` | `.stow-local-ignore` | Stow 기본 무시 목록에서 `\.gitignore`만 뺀 목록. 기본값이면 `~/.gitignore`가 연결되지 않음 |
+| `lazygit` | `~/.config/lazygit/config.yml` | `editPreset: nvim` |
+| `bat` | `~/.config/bat/` | 테마 `Catppuccin Mocha`. 테마 파일(`themes/*.tmTheme`)은 [catppuccin/bat](https://github.com/catppuccin/bat)에서 받은 것이고, 새로 연결한 뒤 `bat cache --build` 필요 |
 | `starship` | `~/.config/starship.toml` | 한 줄 프롬프트, 추가 줄바꿈 없음 |
 | `ghostty` | `~/.config/ghostty/config` | GTK 단일 인스턴스, 마지막 창을 닫아도 프로세스 유지 |
 | `nvim` | `~/.config/nvim/` | [LazyVim starter](https://github.com/LazyVim/starter) + `vim-tmux-navigator`(macOS와 같은 파일, `C-h/j/k/l`로 nvim 창과 tmux 패널을 이어서 이동). `lazy-lock.json`으로 플러그인 버전 고정 |
@@ -39,9 +44,9 @@ bash scripts/setup.sh platform spark --package home --package starship
 | :--- | :--- | :--- | :--- |
 | ble.sh | `~/.local/share/blesh/` | 외부 저장소를 clone·make하여 설치. 로드는 `home` 패키지의 `.bashrc` | 수동 설치 |
 | bob | `~/.local/share/bob/`, `/usr/local/bin/nvim` | Neovim `0.12.0` 선택. `/usr/local/bin/nvim`은 bob 실행 파일로의 링크 | 수동 구성 |
-| Git·GitHub 인증 | `~/.gitconfig`, `~/.config/gh/hosts.yml` | https remote + gh credential helper. gh 토큰은 **평문 파일**에 저장(아래 보안 참고). `user.name`·`user.email`은 저장소별 설정 | 미관리 |
+| GitHub 인증 | `~/.config/gh/hosts.yml` | gh 토큰은 **평문 파일**에 저장(아래 보안 참고). git의 credential helper 설정은 `home` 패키지의 `.gitconfig` | 미관리 |
 | tmux 플러그인(TPM) | `~/.tmux/plugins/` | `git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm` 후 tmux에서 `C-s I`로 플러그인 설치 | 수동 설치 |
-| lazygit·btop | `~/.config/lazygit/`, `~/.config/btop/` | lazygit은 빈 설정, btop은 자동 생성 설정 | 미관리 |
+| btop·lazydocker | `~/.config/btop/`, `~/.config/lazydocker/` | btop은 자동 생성 설정, lazydocker는 장비에 있는 설정 | 미관리 |
 | Isaac ROS | `~/workspaces/isaac_ros-dev/` | 경로는 `.bashrc`의 `ISAAC_ROS_WS` | 수동 구성 |
 | RustDesk | `~/.config/rustdesk/`, `rustdesk.service` | 공식 deb·systemd 서비스·X11·직접 접속 구성 | 상세 기록에 설정·재부팅 점검 보존 |
 | 로그인 화면 | `/etc/gdm3/custom.conf` | X11 세션·자동 로그인 설정 | 장비의 원격 화면 공유 구성 |
@@ -73,7 +78,7 @@ bash scripts/setup.sh platform spark --package home --package starship
 | :--- | :--- | :--- |
 | 시스템·빌드 기본 | apt로 업데이트·로케일·build-essential·procps·curl·file·Git 준비 | 수동 실행 기록 |
 | Homebrew | Linuxbrew 설치 후 `/home/linuxbrew/.linuxbrew/`를 셸에서 초기화 | 설치·사용 기록 |
-| CLI | brew로 yazi·lazygit·lazydocker·tmux·tmuxinator·fzf·zoxide·btop 등 설치 | 설치 기록, 전체 버전 목록 없음 |
+| CLI | brew로 yazi·lazygit·lazydocker·tmux·tmuxinator·fzf·zoxide·btop·bat·eza·git-delta·yq·tlrc 등 설치 | 설치 기록. bat `0.27.0`·eza `0.23.5`·delta `0.23.0`·yq `4.54.3`·tlrc `1.13.1`은 2026-12-06 설치 |
 | GNU Stow | `brew install stow` | `2.4.1` 설치(2026-12-06). `setup.sh platform spark`에 필요 |
 | Neovim | `brew install bob`, bob으로 설치·선택 | Neovim `0.12.0` 실행 확인 기록 |
 | 프롬프트·Bash 편집 | Starship은 brew, ble.sh는 외부 저장소를 clone·make하여 `~/.local`에 설치 | 셸 초기화 순서·문제 해결 기록 |
