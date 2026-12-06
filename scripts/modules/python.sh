@@ -30,7 +30,7 @@ if ! has_command pyenv; then
         run_cmd sudo apt install -y make build-essential libssl-dev zlib1g-dev \
             libbz2-dev libreadline-dev libsqlite3-dev wget curl llvm \
             libncursesw5-dev xz-utils tk-dev libxml2-dev libxmlsec1-dev libffi-dev liblzma-dev
-        run_cmd curl https://pyenv.run | bash
+        run_cmd bash -c 'curl https://pyenv.run | bash'
     fi
 else
     log_info "pyenv가 이미 설치되어 있습니다. (건너뜀)"
@@ -90,7 +90,7 @@ export PATH="$HOME/.local/bin:$PATH"
 if ! has_command uv; then
     log_info "uv 패키지 매니저가 감지되지 않았습니다. 설치를 시작합니다..."
     # Install uv via official standalone installer script
-    run_cmd curl -LsSf https://astral.sh/uv/install.sh | sh
+    run_cmd sh -c 'curl -LsSf https://astral.sh/uv/install.sh | sh'
     
     # Reload PATH context
     export PATH="$HOME/.local/bin:$PATH"

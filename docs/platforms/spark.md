@@ -1,29 +1,70 @@
 # DGX Spark
 
-기존 장비 기록 기준의 구성 요약입니다. ARM64·Ubuntu Linux·Bash 환경에서 관측한 설정과
-설치 결과이며, 현재 장비를 다시 실측하지 않았습니다. 명령·로그·문제 해결 과정은
+DGX Spark(aarch64, DGX OS 7 · Ubuntu 24.04, Bash) 장비의 구성 요약입니다. Platform config는
+2026-12-06에 장비를 실측해 `platform-configs/spark/`로 옮긴 결과이고, Install 표는 기존
+장비 기록의 관측값입니다. 명령·로그·문제 해결 과정은
 [수동 설정 상세 기록](references/spark-setup.md)에 보존했습니다.
 
 ## Platform config
 
-| 설정 | 장비의 설정 위치 | 설정 내용·적용 방법 | 저장소 관리 상태 |
+`platform-configs/spark/`의 Stow 패키지입니다. `scripts/lib/paths.sh`는
+`/etc/dgx-release`의 `DGX_NAME="DGX Spark"`로 이 장비를 판별해 bootstrap에서 `spark`를 고릅니다.
+
+| 패키지 | 적용 위치 | 설정 내용 |
+| :--- | :--- | :--- |
+| `home` | `~/.bashrc` | Ubuntu 기본 `.bashrc`에 추가: 대화형 검사 앞에서 Linuxbrew·bob Neovim·`~/.local/bin` PATH(중복 없이)와 `ISAAC_ROS_WS` 설정·`EDITOR`/`VISUAL=nvim` → ble.sh `--noattach` 로드 → 끝에서 zoxide·yazi 래퍼 `y`·Starship 초기화 뒤 `ble-attach` |
+| `home` | `~/.bash_profile` | 로그인 셸(ssh)에서 `.bashrc` 로드 |
+| `home` | `~/.inputrc` | 대소문자 무시 완성, 메뉴 완성·Shift-Tab 역순, ↑↓ 접두사 히스토리 검색 |
+| `home` | `~/.tmux.conf` | macOS 설정 기반: prefix `C-s`, vi 키, 창·패널 번호 1부터, 상단 catppuccin-mocha 상태줄(디렉터리·시각·CPU·RAM), TPM 플러그인(sensible·vim-tmux-navigator·cpu·resurrect·continuum). macOS의 `/bin/zsh` 고정과 tmuxifier는 제외 |
+| `home` | `~/.pam_environment` | 기본 언어 `en_US.UTF-8`, 숫자·시간·통화 등 지역 형식은 `ko_KR.UTF-8`, 용지 a4 |
+| `starship` | `~/.config/starship.toml` | 한 줄 프롬프트, 추가 줄바꿈 없음 |
+| `ghostty` | `~/.config/ghostty/config` | GTK 단일 인스턴스, 마지막 창을 닫아도 프로세스 유지 |
+| `nvim` | `~/.config/nvim/` | [LazyVim starter](https://github.com/LazyVim/starter) + `vim-tmux-navigator`(macOS와 같은 파일, `C-h/j/k/l`로 nvim 창과 tmux 패널을 이어서 이동). `lazy-lock.json`으로 플러그인 버전 고정 |
+| `yazi` | `~/.config/yazi/` | macOS 설정 기반: catppuccin-mocha, full-border·smart-enter·bookmarks·compress 플러그인, 크기·수정시각 linemode. Linux용으로 `archive` opener를 `unix`로 확장. 셸 래퍼 `y`·`EDITOR=nvim`은 `home`의 `.bashrc` |
+
+```bash
+bash scripts/setup.sh platform spark --dry-run
+bash scripts/setup.sh platform spark --package home --package starship
+```
+
+처음 적용할 때는 장비의 기존 실파일과 충돌합니다. 원본과 비교한 뒤 기존 파일을 백업·삭제하고
+다시 실행합니다. `~/.config/nvim`은 LazyVim starter의 git clone이므로 폴더째 백업 후 적용합니다.
+2026-12-06 적용 시 기존 파일은 장비의 `~/.dotfiles-backup/spark-20261206/`에 보관했습니다.
+`~/.profile`은 Ubuntu 기본 파일이며 `.bash_profile`이 있어 Bash 로그인 셸에서는 읽히지 않습니다.
+
+저장소 밖에 남은 장비 설정입니다.
+
+| 설정 | 장비의 설정 위치 | 설정 내용·적용 방법 | 상태 |
 | :--- | :--- | :--- | :--- |
-| Spark 전용 원본 | `platform-configs/spark/` | 아직 Stow 패키지·자동 적용 없음 | 폴더가 비어 있음 |
-| Bash 초기화 | `~/.bashrc`, `~/.bash_profile` | Linuxbrew·bob PATH·Isaac ROS·zoxide 초기화. 로그인 셸에서 `.bashrc` 로드 | 장비별 수동 설정 기록 |
-| Bash 편집·프롬프트 | `~/.local/share/blesh/`, `~/.config/starship.toml` | ble.sh를 `--noattach`로 로드하고 Starship 초기화 뒤 부착. 프롬프트는 한 줄·추가 줄바꿈 없음 | 기록에 설정 예시 보존 |
-| 입력·히스토리 | `~/.inputrc` | 대소문자 무시 완성, 메뉴 완성, 접두사 히스토리 검색 | 기록에 동작 요약 보존 |
-| 로케일 | `~/.pam_environment` | 기본 언어 `en_US.UTF-8`, 일부 한국어 지역 형식 유지 | 당시 장비 설정 |
-| Neovim | `~/.local/share/bob/nvim-bin/` | bob 실행 경로를 Bash PATH에 추가 | 당시 별도 Neovim config 없음 |
-| Ghostty | `~/.config/ghostty/config.ghostty` | 당시 빈 설정 파일 | 미구성 상태로 기록 |
-| tmux·tmuxinator | 사용자 설정·세션 파일 | 도구는 설치했으나 세션 설정은 미완료로 기록 | 공용 원본에 반영되지 않음 |
-| Isaac ROS | `~/workspaces/isaac_ros-dev/`, `ISAAC_ROS_WS` | 워크스페이스 경로를 셸 환경변수로 지정 | 수동 구성 |
+| ble.sh | `~/.local/share/blesh/` | 외부 저장소를 clone·make하여 설치. 로드는 `home` 패키지의 `.bashrc` | 수동 설치 |
+| bob | `~/.local/share/bob/`, `/usr/local/bin/nvim` | Neovim `0.12.0` 선택. `/usr/local/bin/nvim`은 bob 실행 파일로의 링크 | 수동 구성 |
+| Git·GitHub 인증 | `~/.gitconfig`, `~/.config/gh/hosts.yml` | https remote + gh credential helper. gh 토큰은 **평문 파일**에 저장(아래 보안 참고). `user.name`·`user.email`은 저장소별 설정 | 미관리 |
+| tmux 플러그인·tmuxinator | `~/.tmux/plugins/`, `~/.config/tmuxinator/` 없음 | TPM은 `git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm` 후 tmux에서 `C-s I`로 플러그인 설치. tmuxinator 세션 파일은 없음 | 수동 설치 |
+| lazygit·btop | `~/.config/lazygit/`, `~/.config/btop/` | lazygit은 빈 설정, btop은 자동 생성 설정 | 미관리 |
+| Isaac ROS | `~/workspaces/isaac_ros-dev/` | 경로는 `.bashrc`의 `ISAAC_ROS_WS` | 수동 구성 |
 | RustDesk | `~/.config/rustdesk/`, `rustdesk.service` | 공식 deb·systemd 서비스·X11·직접 접속 구성 | 상세 기록에 설정·재부팅 점검 보존 |
 | 로그인 화면 | `/etc/gdm3/custom.conf` | X11 세션·자동 로그인 설정 | 장비의 원격 화면 공유 구성 |
 | Isaac Sim 스트리밍 | 컨테이너 실행 인자·환경변수 | 호스트 주소·시그널·미디어 포트 지정, 웹 뷰어 컨테이너와 연결 | 실행 예시·포트·실패 원인 기록 |
 
-`setup.sh platform spark`은 지원하지 않습니다. 표의 장비 설정은 아직
-`platform-configs/spark/`로 옮겨진 원본이 아니므로, clone·Stow만으로 재현되지 않습니다.
-설정별 실제 명령과 파일 내용은 [상세 기록](references/spark-setup.md)에서 확인합니다.
+### 보안 참고: GitHub 토큰 평문 저장
+
+`gh auth login` 시 "Authentication credentials saved in plain text" 경고가 나옵니다. 의도한 구성입니다.
+
+- **원인:** GDM 자동 로그인이라 로그인 비밀번호가 입력되지 않아 gnome 로그인 키링이 잠긴 채로 남습니다
+  (`org.freedesktop.Secret.Collection.Locked = true`). gh는 잠긴 키링에 쓰지 못해 `~/.config/gh/hosts.yml`에 저장합니다.
+- **위험:** 이 사용자 권한으로 파일을 읽을 수 있는 프로세스·사람은 토큰을 얻습니다. gh OAuth 토큰은 `repo`·`gist`·`read:org`
+  범위라 계정의 모든 저장소에 쓸 수 있습니다. 장비 디스크·백업이 유출되거나, 이 계정에서 실행한 스크립트·패키지(빌드 스크립트,
+  npm·pip 설치, AI 에이전트 도구 호출 등)가 파일을 읽으면 노출됩니다. 자동 로그인이므로 장비에 물리적으로 접근한 사람도 같습니다.
+- **선택 이유:** SSH 에이전트 포워딩(장비에 비밀값 없음)도 시험했으나, 포워딩 없이 접속한 세션·tmux 재접속 세션에서
+  push할 수 없어 원격 위주 사용에 맞지 않았습니다.
+- **완화 조치:**
+  - `~/.config/gh`는 700, `hosts.yml`은 600으로 유지합니다.
+  - `~/.config/gh/`는 dotfiles·백업 대상에 넣지 않습니다.
+  - 노출이 의심되면 GitHub **Settings → Applications → Authorized OAuth Apps → GitHub CLI**에서 폐기하거나
+    Spark에서 `gh auth logout`(서버 토큰도 폐기)을 실행한 뒤 다시 로그인합니다.
+  - 더 줄이려면 저장소·권한·만료를 제한한 fine-grained PAT를 `gh auth login --with-token`으로 사용합니다.
+- **대안:** 자동 로그인을 끄면 로그인 시 키링이 풀려 gh가 키링에 저장합니다. 단 RustDesk 원격 화면은
+  재부팅 후 로그인 전까지 쓸 수 없게 됩니다.
 
 ## Install
 
@@ -32,6 +73,7 @@
 | 시스템·빌드 기본 | apt로 업데이트·로케일·build-essential·procps·curl·file·Git 준비 | 수동 실행 기록 |
 | Homebrew | Linuxbrew 설치 후 `/home/linuxbrew/.linuxbrew/`를 셸에서 초기화 | 설치·사용 기록 |
 | CLI | brew로 yazi·lazygit·lazydocker·tmux·tmuxinator·fzf·zoxide·btop 등 설치 | 설치 기록, 전체 버전 목록 없음 |
+| GNU Stow | `brew install stow` | `2.4.1` 설치(2026-12-06). `setup.sh platform spark`에 필요 |
 | Neovim | `brew install bob`, bob으로 설치·선택 | Neovim `0.12.0` 실행 확인 기록 |
 | 프롬프트·Bash 편집 | Starship은 brew, ble.sh는 외부 저장소를 clone·make하여 `~/.local`에 설치 | 셸 초기화 순서·문제 해결 기록 |
 | Ghostty | Ubuntu용 외부 설치 스크립트 | 설치 기록. 렌더링 문제와 미완료 설정도 기록 |
@@ -50,7 +92,27 @@
 재검증한 결과로 사용하지 않습니다. 특히 Docker·GPU 런타임의 설치 출처가 불분명한 부분과
 미완료 구성은 [상세 기록](references/spark-setup.md)에 남아 있습니다.
 
-Spark 전용 설치 스크립트는 없습니다. 일반 Ubuntu bootstrap의 설치 선언을 이 장비에서
-모두 검증한 것은 아니며, 필요한 항목을 장비 상태와 비교해 수동 적용합니다.
+### Bootstrap
+
+`scripts/install.sh`는 `/etc/dgx-release`로 Spark를 판별해 다른 Ubuntu와 다르게 동작합니다.
+원격 접속 위주 장비이므로 셸은 bash로 고정하고(`--shell zsh`는 거부), pyenv는 플래그로만 설치합니다.
+
+| 단계 | Spark 동작 | 다른 Ubuntu와의 차이 |
+| :--- | :--- | :--- |
+| `brew.sh` | [Spark Brewfile](../../platform-configs/spark/home/.Brewfile) 동기화. VS Code 설치 건너뜀 | 공용 `Brewfile.common` 대신 사용. brew `docker`·`tailscale`은 DGX OS 시스템 패키지와 겹치므로 제외 |
+| `core.sh` | apt로 git·curl·build-essential, 로그인 셸이 bash인지 확인, ble.sh 빌드·설치(없을 때), bob Neovim `0.12.0` | zsh·`chsh zsh`·Oh My Zsh·zsh 플러그인 없음. tmux·stow는 Brewfile로 설치 |
+| `dotfiles.sh` | `setup.sh platform spark` | 기존 파일과 충돌하면 중단 |
+| `rust.sh` | 기본 세트에 포함. rustup·`stable` 툴체인을 `~/.rustup`·`~/.cargo`에 설치 | 같음. `~/.cargo/bin`은 Spark `.bashrc`가 PATH에 추가 |
+| `python.sh` | 기본 세트에서 제외. `--python`으로만 실행 | Python은 프로젝트별 uv 가상환경 사용 |
+
+```bash
+bash scripts/install.sh --dry-run            # 기본 세트: brew·core(bash)·dotfiles·rust
+bash scripts/install.sh                      # 확인 후 실행
+bash scripts/install.sh --python --dry-run   # pyenv 추가 설치 계획 확인
+```
+
+최상위 `--dry-run`은 실행할 모듈만 출력합니다. 모듈 내부 명령은 `DRY_RUN=1 bash scripts/modules/core.sh`처럼
+모듈을 직접 실행해 확인합니다. Docker·NVIDIA 런타임·Isaac ROS·Isaac Sim·RustDesk는 bootstrap에 포함하지 않으며,
+[상세 기록](references/spark-setup.md)의 수동 절차를 따릅니다.
 
 [플랫폼 목록](README.md) · [수동 설정·검증 상세 기록](references/spark-setup.md)

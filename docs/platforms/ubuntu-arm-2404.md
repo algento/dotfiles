@@ -31,8 +31,8 @@ macOS용 TeX 경로가 남아 있습니다. 설치 모듈의 Python 구성은 py
 | :--- | :--- | :--- | :--- |
 | Homebrew 기반 | apt로 빌드 도구·curl·file·Git 등을 준비한 뒤 Linuxbrew 설치 | `modules/brew.sh` | `--ubuntu` |
 | 공용 CLI | `brew bundle`로 Git·tmux·Stow·bob·개발 도구·검색·파일 도구 등 설치 | [macOS 폴더의 Brewfile.common](../../platform-configs/macos/home/Brewfile.common) 공유 | `--ubuntu` |
-| Ubuntu 핵심 도구 | apt로 zsh·Git·tmux·curl·Stow·build-essential 설치, 기본 셸 변경 시도 | `modules/core.sh` | `--core`; zsh·Git·tmux·curl 중 하나가 없을 때 apt 단계 실행 |
-| 셸 테마·플러그인 | Oh My Zsh·Powerlevel10k·자동완성·구문 강조·fzf-git 준비 | `modules/core.sh` | `--core` |
+| Ubuntu 핵심 도구 | apt로 Git·tmux·curl·Stow·build-essential(zsh 선택 시 zsh) 설치, `--shell`로 고른 셸로 로그인 셸 변경 | `modules/core.sh` | `--core`; 패키지 중 하나라도 없을 때 apt 단계 실행 |
+| 셸 테마·플러그인 | zsh: Oh My Zsh·Powerlevel10k·자동완성·구문 강조·fzf-git 준비 / bash: ble.sh 빌드·설치 | `modules/core.sh` | `--core` |
 | Neovim | bob으로 `0.12.0` 설치·선택 | `modules/core.sh` | `--core`, bob 사용 가능 시 |
 | Python | apt로 빌드 의존성 준비, pyenv로 `3.11.11` 설치·글로벌 선택, uv 설치 | `modules/python.sh` | `--python` |
 | Rust | rustup 설치·`stable` 기본 툴체인 선택 | `modules/rust.sh` | `--rust` |
@@ -44,7 +44,13 @@ macOS용 TeX 경로가 남아 있습니다. 설치 모듈의 Python 구성은 py
 ```bash
 bash scripts/install.sh --ubuntu --core --python --rust --dry-run
 bash scripts/install.sh --ubuntu --core --python --rust
+# bash를 기본 셸로 쓰려면: zsh·Oh My Zsh 대신 ble.sh 설치
+bash scripts/install.sh --ubuntu --core --shell bash
 ```
+
+`--core`는 `--shell`로 고른 셸을 로그인 셸로 지정합니다. 생략하면 터미널에서는 물어보고,
+비대화형 실행에서는 기존처럼 zsh를 사용합니다. DGX Spark 장비는 이 문서 대신
+[DGX Spark](spark.md#bootstrap)의 규칙(bash 고정)을 따릅니다.
 
 공용 Brewfile의 모든 항목이 각 Ubuntu 환경에서 설치 가능하다는 검증을 뜻하지 않습니다.
 기존 프로젝트에는 Ubuntu 22.04·24.04·26.04 Docker 검증이 있으며, 이번 문서 개정에서는

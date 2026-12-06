@@ -7,7 +7,7 @@
 - **Install:** 어떤 도구를 어떤 방법·버전으로 설치하는지, 실행 옵션과 설치 상태의 근거.
 
 macOS·Ubuntu·WSL의 설치 표는 스크립트의 선언을 기준으로 합니다. Windows는
-보관 파일과 미확인 설치 상태를, Spark는 기존 장비에서 관측한 기록을 기준으로 합니다.
+보관 파일과 미확인 설치 상태를, Spark는 장비에서 관측한 기록을 기준으로 합니다.
 설정 원본이나 설치 선언이 있다는 사실을 현재 장비의 설치 완료로 표시하지 않습니다.
 Spark의 긴 명령·문제 해결 과정은 [상세 기록](references/spark-setup.md)으로 연결합니다.
 
@@ -17,11 +17,11 @@ Spark의 긴 명령·문제 해결 과정은 [상세 기록](references/spark-se
 | Ubuntu ARM | `platform-configs/ubuntu-arm-2404/` | Stow와 Ubuntu bootstrap 지원 | [Ubuntu ARM](ubuntu-arm-2404.md) |
 | Windows 11 | `platform-configs/windows11/` | 파일 보관, 앱별 수동 적용 | [Windows 11](windows11.md) |
 | WSL | `platform-configs/wsl/`은 현재 비어 있음 | Ubuntu 배포판은 기존 Ubuntu 설정 공유 | [WSL](wsl.md) |
-| DGX Spark | `platform-configs/spark/`는 현재 비어 있음 | 장비별 수동 설정 | [DGX Spark](spark.md) |
+| DGX Spark | `platform-configs/spark/` | Stow 지원, 설치는 수동 | [DGX Spark](spark.md) |
 
-`setup.sh platform`이 직접 받는 이름은 `macos`와 `ubuntu-arm-2404`입니다.
+`setup.sh platform`이 직접 받는 이름은 `macos`·`ubuntu-arm-2404`·`spark`입니다.
 플랫폼 폴더가 있다는 사실만으로 자동 적용을 지원하는 것은 아닙니다.
-`windows11`·`wsl`·`spark` 전용 적용은 아직 구현되어 있지 않습니다.
+`windows11`·`wsl` 전용 적용은 아직 구현되어 있지 않습니다.
 
 ## 공통 적용 방식
 

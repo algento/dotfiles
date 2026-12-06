@@ -1,0 +1,5 @@
+# 싱글 인스턴스 모드 강제 활성화 (새 터미널 요청 시 기존 프로세스 재사용)
+gtk-single-instance = true
+
+# 마지막 터미널 창을 닫아도 백그라운드에서 상주 상태로 프로세스 유지
+quit-after-last-window-closed = false

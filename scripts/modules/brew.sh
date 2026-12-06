@@ -11,6 +11,8 @@ if [ -f "$SCRIPT_DIR/lib/utils.sh" ]; then
     source "$SCRIPT_DIR/lib/utils.sh"
 fi
 
+PLATFORM="${PLATFORM:-$(platform_for_os "$OS_TYPE" 2>/dev/null || true)}"
+
 log_info "modules/brew.sh 실행 중..."
 log_info "Homebrew 설치 상태 점검 및 패키지 동기화를 진행합니다."
 
@@ -69,6 +71,9 @@ BREWFILE_PATH=""
 if [ "$OS_TYPE" = "macOS" ]; then
     # macOS uses full configuration (.Brewfile)
     BREWFILE_PATH="$PLATFORM_CONFIGS_DIR/macos/home/.Brewfile"
+elif [ "$PLATFORM" = "spark" ]; then
+    # DGX Spark: 원격 CLI 위주. Docker·NVIDIA 런타임·Tailscale은 DGX OS 시스템 패키지를 사용
+    BREWFILE_PATH="$PLATFORM_CONFIGS_DIR/spark/home/.Brewfile"
 elif [ "$OS_TYPE" = "Ubuntu" ]; then
     # Ubuntu only installs common CLI tools (Brewfile.common)
     BREWFILE_PATH="$PLATFORM_CONFIGS_DIR/macos/home/Brewfile.common"
@@ -99,7 +104,9 @@ fi
 # ==============================================================================
 # 3. Ubuntu-specific VS Code Snap Installation & Extension Sync
 # ==============================================================================
-if [ "$OS_TYPE" = "Ubuntu" ]; then
+if [ "$PLATFORM" = "spark" ]; then
+    log_info "DGX Spark는 Mac의 VS Code Remote-SSH로 접속하므로 VS Code 설치를 건너뜁니다."
+elif [ "$OS_TYPE" = "Ubuntu" ]; then
     # If code command is not present, check GUI environment and install via snap
     if ! has_command code; then
         # Check if desktop display environment is active (GUI environment)
