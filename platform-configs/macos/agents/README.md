@@ -26,8 +26,7 @@ bash scripts/setup.sh platform macos --package agents
 
 | 경로 | 내용 |
 | :--- | :--- |
-| `.claude/CLAUDE.md` | Claude Code 글로벌 지시 |
-| `.gemini/settings.json` | Gemini/Antigravity 설정 |
+| `.claude/statusline-command.sh` | Claude Code·Antigravity CLI 공용 상태줄 스크립트 (세션·git·모델·effort·컨텍스트·한도/쿼터) |
 | `.gemini/config/mcp_config.json` | Antigravity 전역 DEVONthink·Raindrop·Zotero MCP |
 | `.agents/skills/` | 공유 스킬 원본. Codex·Antigravity는 전체 경로 참조, Claude는 개별 스킬 링크 |
 | `.agents/.skill-lock.json` | 스킬 잠금 메타 |

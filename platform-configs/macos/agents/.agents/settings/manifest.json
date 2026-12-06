@@ -60,12 +60,6 @@
           "github@openai-curated": {
             "enabled": true
           },
-          "google-calendar@openai-curated": {
-            "enabled": true
-          },
-          "slack@openai-curated": {
-            "enabled": true
-          },
           "pyright-lsp@claude-plugins-official": {
             "enabled": true
           }
