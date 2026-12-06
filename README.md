@@ -31,6 +31,7 @@ dotfiles/
 │   ├── agents/             # 에이전트 설정·MCP·공유 스킬의 사용법
 │   ├── platforms/          # 플랫폼별 설정·적용 범위와 Spark 수동 기록
 │   └── archive/            # 날짜별 과거 계획·인수인계·검증 기록
+├── logs/                   # 장비별 작업 로그 ({플랫폼}-YYYY-MM-DD.md)
 └── backup/                 # 과거 설정 보관본
 ```
 
