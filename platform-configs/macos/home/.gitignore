@@ -30,10 +30,6 @@ Thumbs.db
 *.out
 build/
 
-# General
-log/
-*.log
-
 # Application specific files
 venv
 node_modules
