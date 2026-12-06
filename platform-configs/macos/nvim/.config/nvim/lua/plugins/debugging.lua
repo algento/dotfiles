@@ -4,6 +4,7 @@ return {
     dependencies = {
       "rcarriga/nvim-dap-ui",
       "nvim-neotest/nvim-nio",
+      { "theHamsta/nvim-dap-virtual-text", opts = {} },
     },
     config = function()
       local dap = require("dap")
@@ -26,7 +27,7 @@ return {
         dapui.close()
       end
 
-      -- C/C++ codelldb Native adapter 및 configuration 설정
+      -- C/C++/Rust codelldb 어댑터
       dap.adapters.codelldb = {
         type = "server",
         port = "${port}",
@@ -50,11 +51,12 @@ return {
       dap.configurations.c = dap.configurations.cpp
       dap.configurations.rust = dap.configurations.cpp
 
-      vim.keymap.set("n", "<leader>db", dap.toggle_breakpoint, {})
-      vim.keymap.set("n", "<leader>dc", dap.continue, {})
-      vim.keymap.set("n", "<leader>di", dap.step_into, {})
-      vim.keymap.set("n", "<leader>do", dap.step_over, {})
-      vim.keymap.set("n", "<leader>dt", dap.step_out, {})
+      vim.keymap.set("n", "<leader>db", dap.toggle_breakpoint, { desc = "DAP: Toggle Breakpoint" })
+      vim.keymap.set("n", "<leader>dc", dap.continue, { desc = "DAP: Continue" })
+      vim.keymap.set("n", "<leader>di", dap.step_into, { desc = "DAP: Step Into" })
+      vim.keymap.set("n", "<leader>do", dap.step_over, { desc = "DAP: Step Over" })
+      vim.keymap.set("n", "<leader>dt", dap.step_out, { desc = "DAP: Step Out" })
+      vim.keymap.set("n", "<leader>du", dapui.toggle, { desc = "DAP: Toggle UI" })
     end,
   },
   {
@@ -66,10 +68,10 @@ return {
       "nvim-neotest/nvim-nio",
     },
     config = function()
-      local path = "~/.local/share/nvim/mason/packages/debugpy/venv/bin/python"
+      local path = vim.fn.expand("~/.local/share/nvim/mason/packages/debugpy/venv/bin/python")
       local dap_python = require("dap-python")
       dap_python.setup(path)
-      vim.keymap.set("n", "<leader>dpr", dap_python.test_method, {})
+      vim.keymap.set("n", "<leader>dpr", dap_python.test_method, { desc = "DAP Python: Test Method" })
     end,
   },
 }

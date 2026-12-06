@@ -1,7 +1,7 @@
--- lua/autocmds.lua
+-- lua/config/autocmds.lua
 _G.SNACKS_RESOLVE = function(path)
-  local vault_root = vim.fn.expand("/Users/sejong/Github/sejong-wiki")
-  local attachments_dir = vault_root .. "/Attachments"
+  local vault_root = vim.fn.expand("~/Github/sejong-wiki")
+  local attachments_dir = vault_root .. "/resources/figs"
 
   local function file_exists(p)
     return (vim.uv and vim.uv.fs_stat(p) ~= nil) or (vim.loop and vim.loop.fs_stat(p) ~= nil)
@@ -43,7 +43,6 @@ _G.SNACKS_RESOLVE = function(path)
   -- .md/.markdown은 스킵
   local lower = path:lower()
   if lower:match("%.mark?down$") or lower:match("%.md$") then
-    vim.notify("[resolve skip] in=" .. path)
     return nil
   end
 
@@ -54,17 +53,15 @@ _G.SNACKS_RESOLVE = function(path)
 
   -- (A) 경로에 슬래시가 있든 없든: 현재 문자열이 가리키는 파일이 실제로 있으면 그대로
   if file_exists(path) then
-    vim.notify("[resolve_file exist] in=" .. path)
     return path
   end
 
-  -- basename 추출해서 Attachments 우선으로 재시도
+  -- basename 추출해서 resources/figs 우선으로 재시도
   local base = vim.fn.fnamemodify(path, ":t")
   if base ~= "" then
-    -- Attachments 직접 매치
+    -- resources/figs 직접 매치
     local cand = attachments_dir .. "/" .. base
     if file_exists(cand) then
-      vim.notify("[resolve_attachment] in=" .. path)
       return cand
     end
 

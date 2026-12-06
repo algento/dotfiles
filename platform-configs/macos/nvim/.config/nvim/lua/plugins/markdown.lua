@@ -132,7 +132,7 @@ return {
       },
       filetypes = {
         markdown = {
-          template = "![](Resources/Figs/$FILE_NAME)$CURSOR",
+          template = "![](resources/figs/$FILE_NAME)$CURSOR",
         },
       },
     },
@@ -158,9 +158,7 @@ return {
       -- refer to `:h file-pattern` for more examples
       --   "BufReadPre path/to/my-vault/*.md",
       --   "BufNewFile path/to/my-vault/*.md",
-      "BufReadPre "
-        .. vim.fn.expand("~")
-        .. "/Github/sejong-wiki/*.md",
+      "BufReadPre " .. vim.fn.expand("~") .. "/Github/sejong-wiki/**.md",
       "BufNewFile " .. vim.fn.expand("~") .. "/Github/sejong-wiki/**.md",
     },
     dependencies = {
@@ -184,7 +182,7 @@ return {
         image_text_func = function(path)
           local name = vim.fs.basename(tostring(path))
           local encoded = require("obsidian.util").urlencode(name)
-          return string.format("![%s](%s)", name, string.match(encoded, "Resources/Figs/.*"))
+          return string.format("![%s](%s)", name, string.match(encoded, "resources/figs/.*") or ("resources/figs/" .. encoded))
         end,
       },
       notes_subdir = "(+)",

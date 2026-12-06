@@ -39,6 +39,7 @@ fi
 if has_command rustup || [ "$DRY_RUN" = "1" ]; then
     log_info "stable 툴체인을 기본 컴파일러 버전으로 설정 및 동기화합니다..."
     run_cmd rustup default stable
+    run_cmd rustup component add rust-analyzer
     
     if [ "$DRY_RUN" != "1" ] && has_command rustc; then
         log_success "설치된 Rust 컴파일러 버전: $(rustc --version)"

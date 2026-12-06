@@ -1,0 +1,162 @@
+# Neovim (macOS 커스텀 설정)
+
+- **원본 경로:** `platform-configs/macos/nvim/.config/nvim/`
+- **적용 위치:** `~/.config/nvim/` (GNU Stow)
+- **버전 기준:** Neovim `v0.12.0` (`bob` 관리), `lazy.nvim` 직접 구성
+- **플랫폼 차이:** DGX Spark는 [LazyVim starter](../platforms/spark.md) 기반이며, macOS는 기존 키맵과 Obsidian·Oil·Sidekick 워크플로우를 유지하는 커스텀 구성입니다.
+
+---
+
+## 1. 디렉터리 구조
+
+| 경로 | 역할 |
+| :--- | :--- |
+| `init.lua` | 진입점 (`options` → `keymaps` → `autocmds` → `lazy` → `lsp`) |
+| `lua/config/options.lua` | Leader(`<Space>`), 들여쓰기(2칸), 상대 줄번호, undofile 등 기본 옵션 |
+| `lua/config/keymaps.lua` | 전역 단축키 (`<leader>h`, `<leader>y`, `<D-s>`, `<leader>df`, `<leader>ft`) |
+| `lua/config/autocmds.lua` | 복사 강조, 저장 시 끝 공백 제거, Obsidian `modified:` 자동 갱신, 이미지 경로 해석 |
+| `lua/config/lsp.lua` | Neovim 0.12 네이티브 `vim.lsp.enable()`, `LspAttach` 키맵, 진단 UI |
+| `after/lsp/*.lua` | 서버별 커스텀 오버라이드 (`clangd`, `basedpyright`, `ruff`, `jsonls`, `yamlls`) |
+| `lua/plugins/*.lua` | 기능별 플러그인 스펙 (20개 파일) |
+
+---
+
+## 2. 언어별 개발 스택
+
+중복 진단을 없애기 위해 **타입·정의는 LSP**, **포맷·전용 린트는 고속 단일 도구**로 역할을 나눕니다.
+
+| 언어 | LSP · 확장 | 포맷 (`conform.nvim`) | 린트 (`nvim-lint`) | 디버깅 (`nvim-dap`) |
+| :--- | :--- | :--- | :--- | :--- |
+| **C / C++ / CUDA** | `clangd`(LLVM, `--clang-tidy`), `clangd_extensions.nvim` | `clang-format` | `clangd` 실시간 처리 | `codelldb` + `dap-ui` + `dap-virtual-text` |
+| **CMake** | `neocmake`, `cmake-tools.nvim` | `cmake_format` | `cmakelint` | `cmake-tools` (`CMakeDebug`) |
+| **Rust** | `rustaceanvim`(`rust-analyzer` + `clippy`), `crates.nvim` | `rustfmt` | `clippy` 실시간 처리 | `rustaceanvim` + `codelldb` |
+| **Python** | `basedpyright`(타입·`.venv` 자동 인식), `ruff`, `venv-selector.nvim` | `ruff_fix` → `ruff_organize_imports` → `ruff_format` | `ruff` LSP 실시간 처리 | `nvim-dap-python` (`debugpy`) |
+| **Docker / JSON / YAML** | `dockerls`, `jsonls`, `yamlls` + `SchemaStore.nvim` | `prettierd` | `hadolint` (Dockerfile) | — |
+| **Lua / Bash / Markdown** | `lua_ls`(`lazydev`), `bashls`, `marksman`, `obsidian-ls` | `stylua`, `shfmt`, `prettierd` | `markdownlint-cli2`, `vale` | — |
+
+> **참고:** `rust-analyzer`는 `rustup component add rust-analyzer`로 설치되며 `scripts/modules/rust.sh`에 포함되어 있습니다.
+
+---
+
+## 3. 주요 키맵
+
+기본 Leader는 **`<Space>`**, LocalLeader는 **`\`**입니다.
+
+### 일반 · 창 이동 · 터미널
+
+| 키 | 모드 | 동작 | 정의 위치 |
+| :--- | :--- | :--- | :--- |
+| `<C-h>` / `<C-j>` / `<C-k>` / `<C-l>` | Normal | Neovim 창 ↔ tmux 패널 이동 | `nvim-tmux-navigator.lua` |
+| `<C-\>` | Normal | 직전 창/패널 이동 | `nvim-tmux-navigator.lua` |
+| `<leader>h` | Normal | 검색 하이라이트 해제 (`:nohlsearch`) | `keymaps.lua` |
+| `<leader>y` | Visual | 시스템 클립보드(`"*`)로 복사 | `keymaps.lua` |
+| `<D-s>` | Normal | 파일 저장 (`Cmd+s`) | `keymaps.lua` |
+| `<leader>ft` | Normal | 플로트 터미널 토글 (`Snacks.terminal`) | `keymaps.lua` |
+| `<leader>sf` / `<leader>S` | Normal | 스크래치 버퍼 토글 / 목록 선택 | `snacks.lua` |
+| `<leader>?` | Normal | 현재 버퍼 키맵 보기 (`which-key`) | `ui-config.lua` |
+
+### 파일 탐색 · 검색 (`fzf-lua`, `oil.nvim`, `harpoon`, `grug-far`)
+
+| 키 | 모드 | 동작 | 정의 위치 |
+| :--- | :--- | :--- | :--- |
+| `-` | Normal | Oil 플로트 파일 탐색기 열기 (`<Esc>`로 닫기) | `filetree.lua` |
+| `<C-n>` | Normal | Snacks Explorer 열기 | `snacks.lua` |
+| `<leader>ff` | Normal | 프로젝트 파일 찾기 | `fzf-lua.lua` |
+| `<leader>fg` | Normal | 프로젝트 전체 문자열 검색 (`live_grep`) | `fzf-lua.lua` |
+| `<leader><leader>` | Normal | 열린 버퍼 전환 | `fzf-lua.lua` |
+| `<leader>/` | Normal | 현재 버퍼 내 실시간 검색 | `fzf-lua.lua` |
+| `<leader>fo` / `<leader>fp` | Normal | 최근 파일 / 최근 프로젝트 (`project.nvim`) | `fzf-lua.lua`, `project.lua` |
+| `<leader>fw` / `<leader>fW` | Normal | 커서 아래 단어 / WORD 검색 | `fzf-lua.lua` |
+| `<leader>fc` / `<leader>fh` / `<leader>fk` | Normal | Neovim 설정 파일 / 도움말 / 키맵 검색 | `fzf-lua.lua` |
+| `<leader>fr` / `<leader>fd` | Normal | 직전 fzf 재개 / 문서 진단 검색 | `fzf-lua.lua` |
+| `<leader>sr` | Normal, Visual | 전역 검색·치환 (`grug-far`) | `editting.lua` |
+| `<leader>ha` / `<leader>hm` | Normal | Harpoon 파일 추가 / 빠른 메뉴 | `editting.lua` |
+| `<leader>h1` ~ `<leader>h4` | Normal | Harpoon 1~4번 파일 바로 이동 | `editting.lua` |
+
+### LSP · 진단 · 포맷 · 린트 (`LspAttach`, `trouble`, `conform`, `nvim-lint`)
+
+| 키 | 모드 | 동작 | 정의 위치 |
+| :--- | :--- | :--- | :--- |
+| `gd` / `gD` | Normal | 정의로 이동 / 선언으로 이동 | `lsp.lua` |
+| `gr` / `gI` / `<leader>D` | Normal | 참조 / 구현 / 타입 정의 (`fzf-lua`) | `lsp.lua` |
+| `K` | Normal | 커서 아래 문서(Hover) 보기 | `lsp.lua` |
+| `<leader>rn` / `<leader>ca` | Normal(, Visual) | 심볼 이름 변경 / 코드 액션 | `lsp.lua` |
+| `<leader>ds` / `<leader>ws` | Normal | 문서 심볼 / 워크스페이스 심볼 검색 | `lsp.lua` |
+| `<leader>df` / `<leader>sd` | Normal | 현재 줄 진단 플로트 열기 | `keymaps.lua`, `lsp.lua` |
+| `[d` / `]d` | Normal | 이전 / 다음 진단으로 이동 | `lsp.lua` |
+| `<leader>th` | Normal | 인레이 힌트(Inlay Hints) 토글 | `lsp.lua` |
+| `<leader>cf` | Normal, Visual | 현재 파일 포맷 (`conform.nvim`) | `formatting.lua` |
+| `<leader>l` | Normal | 수동 린트 실행 (`nvim-lint`) | `linting.lua` |
+| `<leader>xx` / `<leader>xX` | Normal | 프로젝트 / 버퍼 진단 패널 (`trouble.nvim`) | `editting.lua` |
+| `<leader>cs` / `<leader>cl` | Normal | Trouble 심볼 / LSP 참조 패널 | `editting.lua` |
+| `<leader>o` | Normal | 아웃라인 트리 토글 (`outline.nvim`) | `markdown.lua` |
+
+### 언어 전용 (C/C++ · CMake · Rust · Python)
+
+| 키 | 대상 파일 | 동작 | 정의 위치 |
+| :--- | :--- | :--- | :--- |
+| `<leader>ch` | C / C++ | 소스 ↔ 헤더 전환 (`clangd`) | `lsp.lua` |
+| `<leader>caS` / `<leader>cM` | C / C++ / CUDA | Clangd AST / 메모리 사용량 보기 | `languages.lua` |
+| `<leader>cmg` / `<leader>cmb` | CMake / C / C++ | CMake Generate / Build | `languages.lua` |
+| `<leader>cmr` / `<leader>cmd` / `<leader>cmt` | CMake / C / C++ | CMake Run / Debug / 타깃 선택 | `languages.lua` |
+| `<leader>rb` / `<leader>rt` | Rust | 플로트 터미널에서 `cargo build` / `cargo test` | `languages.lua` |
+| `<leader>rr` / `<leader>dr` | Rust | `RustLsp runnables` / `debuggables` | `languages.lua` |
+| `<leader>re` / `<leader>rc` | Rust | 매크로 전개 / `Cargo.toml` 열기 | `languages.lua` |
+| `<leader>cv` | Python | 가상환경 선택 (`venv-selector.nvim`) | `languages.lua` |
+
+### 디버깅 (`nvim-dap`)
+
+| 키 | 모드 | 동작 | 정의 위치 |
+| :--- | :--- | :--- | :--- |
+| `<leader>db` | Normal | 중단점(Breakpoint) 토글 | `debugging.lua` |
+| `<leader>dc` | Normal | 디버그 시작 / 계속 | `debugging.lua` |
+| `<leader>di` / `<leader>do` / `<leader>dt` | Normal | Step Into / Step Over / Step Out | `debugging.lua` |
+| `<leader>du` | Normal | DAP UI 토글 | `debugging.lua` |
+| `<leader>dpr` | Normal (Python) | 현재 테스트 메서드 디버그 | `debugging.lua` |
+
+### Git (`gitsigns.nvim`, `snacks.lazygit`)
+
+| 키 | 모드 | 동작 | 정의 위치 |
+| :--- | :--- | :--- | :--- |
+| `<leader>lg` | Normal | Lazygit 열기 | `snacks.lua` |
+| `]h` / `[h` | Normal | 다음 / 이전 변경 블록(Hunk) 이동 | `git.lua` |
+| `<leader>gp` | Normal | 변경 블록 인라인 미리보기 | `git.lua` |
+| `<leader>gs` / `<leader>gr` | Normal | 변경 블록 스테이징 / 되돌리기 | `git.lua` |
+| `<leader>gb` / `<leader>gd` | Normal | 현재 줄 Git Blame / 파일 Diff | `git.lua` |
+
+### 편집 · Treesitter · 폴딩 · 자동완성
+
+| 키 | 모드 | 동작 | 정의 위치 |
+| :--- | :--- | :--- | :--- |
+| `<Tab>` / `<S-Tab>` | Insert | 자동완성 수락·이동 (`blink.cmp` `super-tab`) | `completions.lua` |
+| `gcc` / `gc` | Normal / Visual | 줄 / 선택 영역 주석 (Neovim 내장 + `ts-comments`) | `comments.lua` |
+| `ys` / `ds` / `cs` | Normal | 둘러싸기 추가 / 삭제 / 변경 (`mini.surround`) | `editting.lua` |
+| `zR` / `zM` | Normal | 모든 코드 폴딩 열기 / 닫기 (`nvim-ufo`) | `editting.lua` |
+| `am`/`im`, `ac`/`ic`, `af`/`if`, `aa`/`ia` | Visual, Operator | 함수 정의 / 클래스 / 호출 / 인자 선택 | `treesitter.lua` |
+| `]m`/`[m`, `]c`/`[c`, `]f`/`[f` | Normal, Visual | 다음 / 이전 함수·클래스·호출 이동 | `treesitter.lua` |
+| `<leader>na`/`pa`, `<leader>nm`/`pm` | Normal | 인자 / 함수 위치 스왑 | `treesitter.lua` |
+
+### Obsidian · 마크다운 · AI (`obsidian.nvim`, `img-clip`, `sidekick.nvim`)
+
+| 키 | 모드 | 동작 | 정의 위치 |
+| :--- | :--- | :--- | :--- |
+| `<leader>on` / `<leader>oo` / `<leader>os` | Normal | 새 노트 / 노트 검색 / 빠른 전환 | `markdown.lua` |
+| `<leader>ob` / `<leader>ot` | Normal | 백링크 목록 / 템플릿 삽입 | `markdown.lua` |
+| `<leader>ip` | Normal | 클립보드 이미지 → `resources/figs/` 저장 후 링크 삽입 | `markdown.lua` |
+| `<leader>aa` / `<C-.>` | Normal (등) | Sidekick AI CLI 토글 (tmux 연동) | `ai.lua` |
+| `<leader>ac` / `<leader>as` / `<leader>ad` | Normal | Claude 바로 열기 / CLI 선택 / 세션 분리 | `ai.lua` |
+| `<leader>at` / `<leader>af` / `<leader>av` / `<leader>ap` | Normal, Visual | 현재 위치 / 파일 / 선택 영역 / 프롬프트 전송 | `ai.lua` |
+
+---
+
+## 4. 자주 쓰는 진단 · 알림 명령
+
+| 명령 | 용도 |
+| :--- | :--- |
+| `:lua Snacks.notifier.show_history()` | 3초 후 사라진 경고·알림 팝업 기록 다시 보기 (`:%y+`로 전체 복사) |
+| `:messages` | Neovim 기본 오류·메시지 출력 기록 확인 |
+| `:checkhealth vim.lsp` | Neovim 0.12 LSP 연결·서버 상태 점검 |
+| `:lua vim.cmd.edit(vim.lsp.log.get_filename())` | LSP 로그 파일(`~/.local/state/nvim/lsp.log`) 열기 |
+| `:Lazy` / `:Mason` | 플러그인 / LSP·포매터·린터 바이너리 관리 |
+
+[앱 목록](README.md) · [macOS 플랫폼 안내](../platforms/macos.md)

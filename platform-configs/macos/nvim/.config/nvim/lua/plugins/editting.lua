@@ -1,13 +1,23 @@
 return {
-  -- mini.pairs (auto pairs 대체)
+  -- mini.icons (전역 아이콘 통일 + nvim-web-devicons 에뮬레이션)
   {
-    "echasnovski/mini.pairs",
+    "nvim-mini/mini.icons",
+    lazy = false,
+    opts = {},
+    config = function(_, opts)
+      require("mini.icons").setup(opts)
+      MiniIcons.mock_nvim_web_devicons()
+    end,
+  },
+  -- mini.pairs (auto pairs)
+  {
+    "nvim-mini/mini.pairs",
     event = "InsertEnter",
     opts = {},
   },
-  -- mini.surround (ys, ds, cs 키맵 커스텀 셋업)
+  -- mini.surround (ys, ds, cs)
   {
-    "echasnovski/mini.surround",
+    "nvim-mini/mini.surround",
     keys = { "ys", "ds", "cs" },
     opts = {
       mappings = {
@@ -23,20 +33,19 @@ return {
       },
     },
   },
-  -- auto tags
+  -- mini.ai (확장 텍스트 오브젝트)
   {
-    "windwp/nvim-ts-autotag",
-    dependencies = { "nvim-treesitter" },
-    event = { "BufReadPre", "BufNewFile" },
-    opts = {},
+    "nvim-mini/mini.ai",
+    event = "VeryLazy",
+    opts = { n_lines = 500 },
   },
-  -- Code Folding
+  -- Code Folding (기존 nvim-ufo 유지)
   {
     "kevinhwang91/nvim-ufo",
     dependencies = "kevinhwang91/promise-async",
     config = function()
-      vim.o.foldcolumn = "1" -- '0' is not bad
-      vim.o.foldlevel = 99 -- Using ufo provider need a large value, feel free to decrease the value
+      vim.o.foldcolumn = "1"
+      vim.o.foldlevel = 99
       vim.o.foldlevelstart = 99
       vim.o.foldenable = true
 
@@ -44,46 +53,58 @@ return {
       vim.keymap.set("n", "zM", require("ufo").closeAllFolds, { desc = "Close all folds" })
 
       require("ufo").setup({
-        provider_selector = function(bufnr, filetype, buftype)
+        provider_selector = function()
           return { "lsp", "indent" }
         end,
       })
     end,
   },
-  -- editorconfig support?
+  -- trouble.nvim (진단/심볼/참조 패널)
+  {
+    "folke/trouble.nvim",
+    cmd = "Trouble",
+    opts = {},
+    keys = {
+      { "<leader>xx", "<cmd>Trouble diagnostics toggle<cr>", desc = "Diagnostics (Trouble)" },
+      { "<leader>xX", "<cmd>Trouble diagnostics toggle filter.buf=0<cr>", desc = "Buffer Diagnostics (Trouble)" },
+      { "<leader>cs", "<cmd>Trouble symbols toggle focus=false<cr>", desc = "Symbols (Trouble)" },
+      { "<leader>cl", "<cmd>Trouble lsp toggle focus=false win.position=right<cr>", desc = "LSP Definitions/Refs (Trouble)" },
+      { "<leader>xL", "<cmd>Trouble loclist toggle<cr>", desc = "Location List (Trouble)" },
+      { "<leader>xQ", "<cmd>Trouble qflist toggle<cr>", desc = "Quickfix List (Trouble)" },
+    },
+  },
+  -- auto tags
+  {
+    "windwp/nvim-ts-autotag",
+    dependencies = { "nvim-treesitter/nvim-treesitter" },
+    event = { "BufReadPre", "BufNewFile" },
+    opts = {},
+  },
+  -- auto detect tabstop / shiftwidth
   {
     "tpope/vim-sleuth",
-    -- No further initialization needed, as this is a real "vim" not a lua
-    -- plugin.
   },
-  -- Show buffers as a vs-code like taps
+  -- bufferline
   {
     "akinsho/bufferline.nvim",
     version = "*",
-    -- dependencies = "nvim-tree/nvim-web-devicons"
-    dependencies = "nvim-mini/mini.icons",
+    dependencies = { "nvim-mini/mini.icons" },
     opts = {},
   },
-  -- High-speed movement between buffers
+  -- harpoon2
   {
     "ThePrimeagen/harpoon",
     branch = "harpoon2",
-    -- dependencies = { "nvim-lua/plenary.nvim", "nvim-telescope/telescope.nvim" },
     dependencies = { "nvim-lua/plenary.nvim" },
     config = function()
       local harpoon = require("harpoon")
-      -- require("telescope").load_extension("harpoon")
       harpoon:setup()
-      -- 파일 추가
       vim.keymap.set("n", "<leader>ha", function()
         harpoon:list():add()
       end, { desc = "[H]arpoon [A]dd" })
-      -- 빠른 메뉴 (Harpoon UI)
       vim.keymap.set("n", "<leader>hm", function()
         harpoon.ui:toggle_quick_menu(harpoon:list())
       end, { desc = "[H]arpoon [M]enu" })
-
-      -- 파일 간 빠른 이동
       vim.keymap.set("n", "<leader>h1", function()
         harpoon:list():select(1)
       end, { desc = "[H]arpoon [1]" })
@@ -98,7 +119,6 @@ return {
       end, { desc = "[H]arpoon [4]" })
     end,
   },
-
   -- Global Search and Replace
   {
     "MagicDuck/grug-far.nvim",

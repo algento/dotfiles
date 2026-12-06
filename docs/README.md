@@ -8,6 +8,7 @@
 | 문서 | 읽는 때 |
 | :--- | :--- |
 | [플랫폼별 설정](platforms/README.md) | macOS·Ubuntu ARM·Windows 11·WSL·DGX Spark의 설정 위치와 적용 범위를 확인할 때 |
+| [앱별 설정 · 키맵](apps/README.md) | Neovim·tmux·Yazi·Kitty·Ghostty·AeroSpace의 커스텀 설정과 단축키를 찾아볼 때 |
 | [에이전트 설정 관리](agents/global-management.md) | Stow와 관리 항목 병합의 역할, 적용·복구 명령을 확인할 때 |
 | [MCP 설정](agents/global-mcp.md) | 서버 명세·출처·인증 참조와 연결 검사 범위를 확인할 때 |
 | [공유 스킬 관리](agents/shared-skills.md) | 공용 원본·에이전트 연결·선택 설치·갱신 기준을 확인할 때 |

@@ -10,7 +10,7 @@
 | 셸 | `home/.zshrc`, `.zshenv`, `.bashrc`, `.p10k.zsh`, `.fzf.*` | 홈의 같은 이름으로 Stow 연결 | Oh My Zsh·Powerlevel10k, Git·fzf·VS Code·자동완성·구문 강조 플러그인, zoxide 초기화 |
 | Git·tmux | `home/.gitconfig`, `.gitignore`, `.tmux.conf` | 홈에 Stow 연결 | Git 사용자 설정·제외 규칙·tmux 설정 |
 | 편집·포맷 | `home/.vimrc`, `.editorconfig`, `.gdbinit`, `.cmake-format.yaml` | 홈에 Stow 연결 | Vim·EditorConfig·GDB·CMake 포맷 설정 |
-| Neovim | `nvim/.config/nvim/` | `~/.config/nvim/`에 Stow 연결 | Neovim 사용자 설정·플러그인 구성 |
+| Neovim | `nvim/.config/nvim/` | `~/.config/nvim/`에 Stow 연결 | Neovim 0.12 네이티브 LSP, Treesitter `main`, C/C++·Rust·Python 스택 ([상세·키맵](../apps/nvim.md)) |
 | 창·키보드 | `aerospace/.config/aerospace/`, `karabiner/.config/karabiner/` | 해당 `~/.config/` 폴더에 연결 | AeroSpace 창 관리·Karabiner 키보드 설정 |
 | 터미널 | `ghostty/.config/ghostty/`, `kitty/.config/kitty/` | 해당 `~/.config/` 폴더에 연결 | 터미널 표시·입력 설정 |
 | CLI·미디어 | `bat`, `lazygit`, `lazydocker`, `yazi`, `mpv` 패키지 | 각 `~/.config/<도구>/`에 연결 | bat 테마와 각 도구 설정 |
@@ -59,4 +59,4 @@ bash scripts/install.sh --macos --core --python --rust
 `--macos`는 설치와 함께 Stow 연결·시스템 환경설정도 적용합니다. 이번 문서 개정에서
 패키지 설치·OS 설정 변경은 재실행하지 않았습니다. 앱별 `app-configs` 복사는 별도입니다.
 
-[플랫폼 목록](README.md) · [원본 폴더](../../platform-configs/macos/)
+[플랫폼 목록](README.md) · [앱별 설정 · 키맵](../apps/README.md) · [원본 폴더](../../platform-configs/macos/)
