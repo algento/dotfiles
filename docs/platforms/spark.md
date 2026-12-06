@@ -15,6 +15,7 @@ DGX Spark(aarch64, DGX OS 7 · Ubuntu 24.04, Bash) 장비의 구성 요약입니
 | `home` | `~/.bashrc` | Ubuntu 기본 `.bashrc`에 추가: 대화형 검사 앞에서 Linuxbrew·bob Neovim·`~/.local/bin` PATH(중복 없이)와 `ISAAC_ROS_WS` 설정·`EDITOR`/`VISUAL=nvim` → ble.sh `--noattach` 로드 → 끝에서 zoxide·yazi 래퍼 `y`·Starship 초기화 뒤 `ble-attach` |
 | `home` | `~/.bash_profile` | 로그인 셸(ssh)에서 `.bashrc` 로드 |
 | `home` | `~/.inputrc` | 대소문자 무시 완성, 메뉴 완성·Shift-Tab 역순, ↑↓ 접두사 히스토리 검색 |
+| `home` | `~/.tmux.conf` | macOS 설정 기반: prefix `C-s`, vi 키, 창·패널 번호 1부터, 상단 catppuccin-mocha 상태줄(디렉터리·시각·CPU·RAM), TPM 플러그인(sensible·vim-tmux-navigator·cpu·resurrect·continuum). macOS의 `/bin/zsh` 고정과 tmuxifier는 제외 |
 | `home` | `~/.pam_environment` | 기본 언어 `en_US.UTF-8`, 숫자·시간·통화 등 지역 형식은 `ko_KR.UTF-8`, 용지 a4 |
 | `starship` | `~/.config/starship.toml` | 한 줄 프롬프트, 추가 줄바꿈 없음 |
 | `ghostty` | `~/.config/ghostty/config` | GTK 단일 인스턴스, 마지막 창을 닫아도 프로세스 유지 |
@@ -38,7 +39,7 @@ bash scripts/setup.sh platform spark --package home --package starship
 | ble.sh | `~/.local/share/blesh/` | 외부 저장소를 clone·make하여 설치. 로드는 `home` 패키지의 `.bashrc` | 수동 설치 |
 | bob | `~/.local/share/bob/`, `/usr/local/bin/nvim` | Neovim `0.12.0` 선택. `/usr/local/bin/nvim`은 bob 실행 파일로의 링크 | 수동 구성 |
 | Git·GitHub 인증 | `~/.gitconfig`, `~/.config/gh/hosts.yml` | https remote + gh credential helper. gh 토큰은 **평문 파일**에 저장(아래 보안 참고). `user.name`·`user.email`은 저장소별 설정 | 미관리 |
-| tmux·tmuxinator | `~/.tmux.conf` 없음 | 도구만 설치, 설정·세션 파일 없음 | 미구성 |
+| tmux 플러그인·tmuxinator | `~/.tmux/plugins/`, `~/.config/tmuxinator/` 없음 | TPM은 `git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm` 후 tmux에서 `C-s I`로 플러그인 설치. tmuxinator 세션 파일은 없음 | 수동 설치 |
 | lazygit·btop | `~/.config/lazygit/`, `~/.config/btop/` | lazygit은 빈 설정, btop은 자동 생성 설정 | 미관리 |
 | Isaac ROS | `~/workspaces/isaac_ros-dev/` | 경로는 `.bashrc`의 `ISAAC_ROS_WS` | 수동 구성 |
 | RustDesk | `~/.config/rustdesk/`, `rustdesk.service` | 공식 deb·systemd 서비스·X11·직접 접속 구성 | 상세 기록에 설정·재부팅 점검 보존 |
