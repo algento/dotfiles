@@ -21,6 +21,7 @@ DGX Spark(aarch64, DGX OS 7 · Ubuntu 24.04, Bash) 장비의 구성 요약입니
 | `ghostty` | `~/.config/ghostty/config` | GTK 단일 인스턴스, 마지막 창을 닫아도 프로세스 유지 |
 | `nvim` | `~/.config/nvim/` | [LazyVim starter](https://github.com/LazyVim/starter) + `vim-tmux-navigator`(macOS와 같은 파일, `C-h/j/k/l`로 nvim 창과 tmux 패널을 이어서 이동). `lazy-lock.json`으로 플러그인 버전 고정 |
 | `yazi` | `~/.config/yazi/` | macOS 설정 기반: catppuccin-mocha, full-border·smart-enter·bookmarks·compress 플러그인, 크기·수정시각 linemode. Linux용으로 `archive` opener를 `unix`로 확장. 셸 래퍼 `y`·`EDITOR=nvim`은 `home`의 `.bashrc` |
+| `tmuxinator` | `~/.config/tmuxinator/` | 세션 4개: `dotfiles`(nvim·lazygit·셸), `3dgs-lab`(nvim·uv venv 셸·GPU/btop), `monitor`(btop·nvidia-smi·lazydocker), `labs`(`~/workspaces` 실험 폴더별 창). `tmuxinator start <이름>` |
 
 ```bash
 bash scripts/setup.sh platform spark --dry-run
@@ -39,7 +40,7 @@ bash scripts/setup.sh platform spark --package home --package starship
 | ble.sh | `~/.local/share/blesh/` | 외부 저장소를 clone·make하여 설치. 로드는 `home` 패키지의 `.bashrc` | 수동 설치 |
 | bob | `~/.local/share/bob/`, `/usr/local/bin/nvim` | Neovim `0.12.0` 선택. `/usr/local/bin/nvim`은 bob 실행 파일로의 링크 | 수동 구성 |
 | Git·GitHub 인증 | `~/.gitconfig`, `~/.config/gh/hosts.yml` | https remote + gh credential helper. gh 토큰은 **평문 파일**에 저장(아래 보안 참고). `user.name`·`user.email`은 저장소별 설정 | 미관리 |
-| tmux 플러그인·tmuxinator | `~/.tmux/plugins/`, `~/.config/tmuxinator/` 없음 | TPM은 `git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm` 후 tmux에서 `C-s I`로 플러그인 설치. tmuxinator 세션 파일은 없음 | 수동 설치 |
+| tmux 플러그인(TPM) | `~/.tmux/plugins/` | `git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm` 후 tmux에서 `C-s I`로 플러그인 설치 | 수동 설치 |
 | lazygit·btop | `~/.config/lazygit/`, `~/.config/btop/` | lazygit은 빈 설정, btop은 자동 생성 설정 | 미관리 |
 | Isaac ROS | `~/workspaces/isaac_ros-dev/` | 경로는 `.bashrc`의 `ISAAC_ROS_WS` | 수동 구성 |
 | RustDesk | `~/.config/rustdesk/`, `rustdesk.service` | 공식 deb·systemd 서비스·X11·직접 접속 구성 | 상세 기록에 설정·재부팅 점검 보존 |

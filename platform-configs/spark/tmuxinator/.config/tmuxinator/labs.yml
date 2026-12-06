@@ -1,0 +1,12 @@
+# tmuxinator start labs
+# ~/workspaces의 실험 폴더를 창 하나씩 열어 두는 세션입니다. 폴더가 늘면 창을 추가합니다.
+name: labs
+root: ~/workspaces
+
+windows:
+  - 3dgs-lab:
+      root: ~/workspaces/3dgs-lab
+      panes:
+        - source .venv/bin/activate
+  - isaac_ros-dev:
+      root: ~/workspaces/isaac_ros-dev

@@ -1,0 +1,10 @@
+# tmuxinator start monitor
+# 프로젝트와 무관한 장비 상태 확인용 세션입니다.
+name: monitor
+# 주의: `root: ~`만 쓰면 YAML에서 null이 되어 실행한 폴더가 작업 디렉터리가 됩니다.
+root: ~/
+
+windows:
+  - system: btop
+  - gpu: watch -n 1 nvidia-smi
+  - docker: lazydocker

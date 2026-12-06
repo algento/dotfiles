@@ -1,0 +1,8 @@
+# tmuxinator start dotfiles
+name: dotfiles
+root: ~/github/dotfiles
+
+windows:
+  - editor: nvim
+  - git: lazygit
+  - shell:
