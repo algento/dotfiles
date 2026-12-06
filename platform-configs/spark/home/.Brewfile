@@ -18,6 +18,9 @@ brew "bob"
 brew "tmux"
 brew "tmuxinator"
 brew "yazi"
+brew "fd"         # yazi 파일 검색
+brew "ripgrep"    # yazi 내용 검색
+brew "p7zip"      # yazi 압축 해제·압축(7z)
 brew "lazygit"
 brew "lazydocker"
 brew "btop"

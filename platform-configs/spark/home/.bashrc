@@ -14,6 +14,8 @@ export PATH
 unset -f path_prepend path_append
 
 export ISAAC_ROS_WS="${ISAAC_ROS_WS:-${HOME}/workspaces/isaac_ros-dev/}"
+export EDITOR=nvim                                # yazi·git 등이 여는 편집기
+export VISUAL=nvim
 
 # [1] ble.sh 로드. 부착(attach)은 프롬프트 설정 뒤 맨 끝에서 합니다.
 [[ $- == *i* ]] && [ -f ~/.local/share/blesh/ble.sh ] && source ~/.local/share/blesh/ble.sh --noattach
@@ -134,6 +136,17 @@ fi
 
 # ── 대화형 도구 초기화 ──
 command -v zoxide >/dev/null && eval "$(zoxide init bash)"
+
+# yazi: 종료한 위치로 셸 디렉터리를 옮기는 래퍼 (`y`로 실행)
+y() {
+  local tmp cwd
+  tmp="$(mktemp -t "yazi-cwd.XXXXXX")"
+  yazi "$@" --cwd-file="$tmp"
+  if cwd="$(command cat -- "$tmp")" && [ -n "$cwd" ] && [ "$cwd" != "$PWD" ]; then
+    builtin cd -- "$cwd"
+  fi
+  rm -f -- "$tmp"
+}
 
 # [2] Starship 초기화 (PROMPT 설정 생성)
 command -v starship >/dev/null && eval "$(starship init bash)"

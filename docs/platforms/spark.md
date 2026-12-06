@@ -12,13 +12,14 @@ DGX Spark(aarch64, DGX OS 7 · Ubuntu 24.04, Bash) 장비의 구성 요약입니
 
 | 패키지 | 적용 위치 | 설정 내용 |
 | :--- | :--- | :--- |
-| `home` | `~/.bashrc` | Ubuntu 기본 `.bashrc`에 추가: 대화형 검사 앞에서 Linuxbrew·bob Neovim·`~/.local/bin` PATH(중복 없이)와 `ISAAC_ROS_WS` 설정 → ble.sh `--noattach` 로드 → 끝에서 zoxide·Starship 초기화 뒤 `ble-attach` |
+| `home` | `~/.bashrc` | Ubuntu 기본 `.bashrc`에 추가: 대화형 검사 앞에서 Linuxbrew·bob Neovim·`~/.local/bin` PATH(중복 없이)와 `ISAAC_ROS_WS` 설정·`EDITOR`/`VISUAL=nvim` → ble.sh `--noattach` 로드 → 끝에서 zoxide·yazi 래퍼 `y`·Starship 초기화 뒤 `ble-attach` |
 | `home` | `~/.bash_profile` | 로그인 셸(ssh)에서 `.bashrc` 로드 |
 | `home` | `~/.inputrc` | 대소문자 무시 완성, 메뉴 완성·Shift-Tab 역순, ↑↓ 접두사 히스토리 검색 |
 | `home` | `~/.pam_environment` | 기본 언어 `en_US.UTF-8`, 숫자·시간·통화 등 지역 형식은 `ko_KR.UTF-8`, 용지 a4 |
 | `starship` | `~/.config/starship.toml` | 한 줄 프롬프트, 추가 줄바꿈 없음 |
 | `ghostty` | `~/.config/ghostty/config` | GTK 단일 인스턴스, 마지막 창을 닫아도 프로세스 유지 |
 | `nvim` | `~/.config/nvim/` | [LazyVim starter](https://github.com/LazyVim/starter) 그대로. `lazy-lock.json`으로 플러그인 버전 고정 |
+| `yazi` | `~/.config/yazi/` | macOS 설정 기반: catppuccin-mocha, full-border·smart-enter·bookmarks·compress 플러그인, 크기·수정시각 linemode. Linux용으로 `archive` opener를 `unix`로 확장. 셸 래퍼 `y`·`EDITOR=nvim`은 `home`의 `.bashrc` |
 
 ```bash
 bash scripts/setup.sh platform spark --dry-run
