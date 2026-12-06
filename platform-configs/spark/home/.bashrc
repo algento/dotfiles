@@ -9,6 +9,7 @@ path_append()  { case ":$PATH:" in *":$1:"*) ;; *) [ -d "$1" ] && PATH="$PATH:$1
 [ -x /home/linuxbrew/.linuxbrew/bin/brew ] && eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv bash)"
 path_append  "$HOME/.local/share/bob/nvim-bin"   # bob이 관리하는 Neovim
 path_prepend "$HOME/.local/bin"                   # codex·Antigravity 등 사용자 설치 CLI
+path_prepend "$HOME/.cargo/bin"                   # rustup(--rust 설치 시)
 export PATH
 unset -f path_prepend path_append
 

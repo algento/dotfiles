@@ -24,7 +24,8 @@ if ! has_command rustup; then
     
     # Run the official rustup installer in non-interactive/silent mode
     # -y: skip interactive prompts, --no-modify-path: shell profiles are managed via dotfiles
-    run_cmd curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --no-modify-path
+    # 파이프 전체를 run_cmd에 넘겨야 dry-run 출력이 sh로 실행되지 않습니다.
+    run_cmd sh -c "curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --no-modify-path"
     
     # Reload active cargo path context
     export PATH="$HOME/.cargo/bin:$PATH"

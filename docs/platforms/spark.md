@@ -70,7 +70,27 @@ bash scripts/setup.sh platform spark --package home --package starship
 재검증한 결과로 사용하지 않습니다. 특히 Docker·GPU 런타임의 설치 출처가 불분명한 부분과
 미완료 구성은 [상세 기록](references/spark-setup.md)에 남아 있습니다.
 
-Spark 전용 설치 스크립트는 없습니다. 일반 Ubuntu bootstrap의 설치 선언을 이 장비에서
-모두 검증한 것은 아니며, 필요한 항목을 장비 상태와 비교해 수동 적용합니다.
+### Bootstrap
+
+`scripts/install.sh`는 `/etc/dgx-release`로 Spark를 판별해 다른 Ubuntu와 다르게 동작합니다.
+원격 접속 위주 장비이므로 셸은 bash로 고정하고(`--shell zsh`는 거부), pyenv는 플래그로만 설치합니다.
+
+| 단계 | Spark 동작 | 다른 Ubuntu와의 차이 |
+| :--- | :--- | :--- |
+| `brew.sh` | [Spark Brewfile](../../platform-configs/spark/home/.Brewfile) 동기화. VS Code 설치 건너뜀 | 공용 `Brewfile.common` 대신 사용. brew `docker`·`tailscale`은 DGX OS 시스템 패키지와 겹치므로 제외 |
+| `core.sh` | apt로 git·curl·build-essential, 로그인 셸이 bash인지 확인, ble.sh 빌드·설치(없을 때), bob Neovim `0.12.0` | zsh·`chsh zsh`·Oh My Zsh·zsh 플러그인 없음. tmux·stow는 Brewfile로 설치 |
+| `dotfiles.sh` | `setup.sh platform spark` | 기존 파일과 충돌하면 중단 |
+| `rust.sh` | 기본 세트에 포함. rustup·`stable` 툴체인을 `~/.rustup`·`~/.cargo`에 설치 | 같음. `~/.cargo/bin`은 Spark `.bashrc`가 PATH에 추가 |
+| `python.sh` | 기본 세트에서 제외. `--python`으로만 실행 | Python은 프로젝트별 uv 가상환경 사용 |
+
+```bash
+bash scripts/install.sh --dry-run            # 기본 세트: brew·core(bash)·dotfiles·rust
+bash scripts/install.sh                      # 확인 후 실행
+bash scripts/install.sh --python --dry-run   # pyenv 추가 설치 계획 확인
+```
+
+최상위 `--dry-run`은 실행할 모듈만 출력합니다. 모듈 내부 명령은 `DRY_RUN=1 bash scripts/modules/core.sh`처럼
+모듈을 직접 실행해 확인합니다. Docker·NVIDIA 런타임·Isaac ROS·Isaac Sim·RustDesk는 bootstrap에 포함하지 않으며,
+[상세 기록](references/spark-setup.md)의 수동 절차를 따릅니다.
 
 [플랫폼 목록](README.md) · [수동 설정·검증 상세 기록](references/spark-setup.md)

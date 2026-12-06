@@ -10,6 +10,7 @@ set -E
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # Source utility functions
+source "$SCRIPT_DIR/lib/paths.sh"
 if [ -f "$SCRIPT_DIR/lib/utils.sh" ]; then
     source "$SCRIPT_DIR/lib/utils.sh"
 else
@@ -28,7 +29,10 @@ show_help() {
 옵션:
   -h, --help      도움말 메시지를 출력하고 종료합니다.
   -d, --dry-run   실제 설치 명령을 실행하지 않고 예상 수행 동작만 출력합니다.
-  --core          zsh, git, tmux, nvim 공통 설정을 설치합니다.
+  --core          기본 셸(--shell), git, tmux, nvim 공통 도구를 설치합니다.
+  --shell NAME    Ubuntu 기본 셸을 bash 또는 zsh로 지정합니다 (--core와 함께 사용).
+                  DGX Spark는 bash로 고정이며, macOS는 zsh로 고정입니다.
+                  생략하면 터미널에서는 물어보고, 비대화형 실행에서는 zsh를 사용합니다.
   --macos         Homebrew, AeroSpace, Ghostty, Yazi 등 macOS용 도구를 설치합니다.
   --ubuntu        apt 패키지 및 Ubuntu 전용 설정을 설치합니다.
   --python        pyenv 및 uv를 사용하여 파이썬 개발 환경을 구축합니다.
@@ -49,6 +53,7 @@ INSTALL_UBUNTU=0
 INSTALL_PYTHON=0
 INSTALL_RUST=0
 HAS_FLAG=0
+REQUESTED_SHELL=""
 
 # Parse Command Line Arguments
 while [[ $# -gt 0 ]]; do
@@ -86,6 +91,11 @@ while [[ $# -gt 0 ]]; do
             HAS_FLAG=1
             shift
             ;;
+        --shell)
+            [[ $# -ge 2 ]] || error_exit "--shell 값이 필요합니다 (bash 또는 zsh)."
+            case "$2" in bash|zsh) REQUESTED_SHELL="$2" ;; *) error_exit "지원하지 않는 셸입니다: $2 (bash 또는 zsh)" ;; esac
+            shift 2
+            ;;
         *)
             error_exit "알 수 없는 옵션입니다: $1 (도움말을 보려면 --help 를 사용하세요)"
             ;;
@@ -94,6 +104,11 @@ done
 
 # Perform Pre-flight Check (OS & Shell Check)
 pre_flight_check
+
+# 플랫폼(설정 모음) 결정: macOS → macos, Ubuntu → spark 또는 ubuntu-arm-2404
+PLATFORM="$(platform_for_os "$OS_TYPE")"
+export PLATFORM
+log_info "플랫폼: ${PLATFORM}"
 
 # Handle Default Installation Selection (No flags provided)
 if [ "$HAS_FLAG" = "0" ]; then
@@ -114,14 +129,36 @@ if [ "$HAS_FLAG" = "0" ]; then
 
     # Activate default modules
     INSTALL_CORE=1
-    INSTALL_PYTHON=1
-    INSTALL_RUST=1
     if [ "$OS_TYPE" = "macOS" ]; then
         INSTALL_MACOS=1
     elif [ "$OS_TYPE" = "Ubuntu" ]; then
         INSTALL_UBUNTU=1
     fi
+    INSTALL_RUST=1
+    # Spark는 프로젝트별 uv로 Python을 관리하므로 pyenv는 --python으로만 설치합니다.
+    if [ "$PLATFORM" != "spark" ]; then
+        INSTALL_PYTHON=1
+    fi
 fi
+
+# 기본 셸 결정 (core 모듈이 사용)
+if [ "$OS_TYPE" = "macOS" ]; then
+    [ "$REQUESTED_SHELL" != "bash" ] || error_exit "macOS는 zsh 구성만 지원합니다."
+    TARGET_SHELL=zsh
+elif [ "$PLATFORM" = "spark" ]; then
+    [ "$REQUESTED_SHELL" != "zsh" ] || error_exit "DGX Spark는 bash 구성만 지원합니다."
+    TARGET_SHELL=bash
+elif [ -n "$REQUESTED_SHELL" ]; then
+    TARGET_SHELL="$REQUESTED_SHELL"
+elif [ "$INSTALL_CORE" = "1" ] && [ -t 0 ]; then
+    echo -e -n "${YELLOW}[PROMPT] 기본 셸을 선택하세요 [zsh/bash] (기본 zsh): ${NC}"
+    read -r answer
+    case "$answer" in bash) TARGET_SHELL=bash ;; ""|zsh) TARGET_SHELL=zsh ;; *) error_exit "지원하지 않는 셸입니다: $answer" ;; esac
+else
+    TARGET_SHELL=zsh
+fi
+export TARGET_SHELL
+log_info "기본 셸: ${TARGET_SHELL}"
 
 # ==============================================================================
 # Execute Modular Installation Scripts
@@ -133,7 +170,7 @@ if { [ "$INSTALL_MACOS" = "1" ] && [ "$OS_TYPE" = "macOS" ]; } || { [ "$INSTALL_
     run_cmd bash "$SCRIPT_DIR/modules/brew.sh"
 fi
 
-# 2. Core Development Environment (zsh plugins, bob-nvim)
+# 2. Core Development Environment (shell, bob-nvim)
 if [ "$INSTALL_CORE" = "1" ]; then
     run_cmd bash "$SCRIPT_DIR/modules/core.sh"
 fi
@@ -162,8 +199,4 @@ if [ "$INSTALL_RUST" = "1" ]; then
 fi
 
 log_success "모든 설치 태스크가 정상 완료되었습니다!"
-EOF=$(cat <<'EOF'
-Note: 변경을 반영하려면 터미널을 다시 시작하거나 'source ~/.zshrc'를 실행하세요.
-EOF
-)
-echo -e "${YELLOW}${EOF}${NC}"
+echo -e "${YELLOW}Note: 변경을 반영하려면 터미널을 다시 시작하거나 'source ~/.${TARGET_SHELL}rc'를 실행하세요.${NC}"

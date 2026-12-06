@@ -120,7 +120,8 @@ bash scripts/setup.sh app cpp --target /tmp/my-cpp-project
 bash scripts/install.sh --help
 bash scripts/install.sh --macos --core --python --rust --dry-run
 bash scripts/install.sh --macos --core --python --rust
-# Ubuntu/WSL: --macos 대신 --ubuntu 사용
+# Ubuntu/WSL: --macos 대신 --ubuntu 사용, 기본 셸은 --shell bash|zsh로 선택
+# DGX Spark: bash 고정, Spark Brewfile 사용 (docs/platforms/spark.md)
 ```
 
 `--macos`·`--ubuntu` 설치 단계는 `setup.sh platform`을 통해 홈 설정도 연결합니다.
