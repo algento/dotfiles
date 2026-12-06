@@ -44,7 +44,7 @@ bash scripts/setup.sh platform macos --package agents
 
 ## 제외 (절대 커밋 금지 — `.gitignore` 안전망 등록)
 
-- `~/.codex/config.toml`과 `~/.claude/settings.json`은 앱이 실행 중 런타임 상태(`projects`, `hooks.state`, `tui`, `marketplaces`, `autoMode`, `hooks` 등)를 함께 기록하는 파일이다. Git과 Stow 직접 링크에서 제외하고 로컬 실파일로 유지하며, 이식 가능한 사용자 설정 키만 `.agents/settings/manifest.json`에서 `sync-agents`로 병합한다.
+- `~/.codex/config.toml`과 `~/.claude/settings.json`은 앱이 실행 중 런타임 상태(`projects`, `hooks.state`, `tui.model_availability_nux`, `marketplaces`, `autoMode`, `hooks` 등)를 함께 기록하는 파일이다. Git과 Stow 직접 링크에서 제외하고 로컬 실파일로 유지하며, 이식 가능한 사용자 설정 키만 `.agents/settings/manifest.json`에서 `sync-agents`로 병합한다.
 - `~/.gemini/trusted_hooks.json`은 머신별 훅 신뢰 기록이다. Git과 Stow 배포에서 제외하고 로컬 실파일로 유지한다.
 - 기존 심링크를 전환할 때는 내용을 보존한 로컬 실파일로 먼저 바꾼다. `~/.gemini/config/hooks.json`의 훅 정의는 이 제외 대상에 포함하지 않는다.
 - 패키지의 `.stow-local-ignore`는 기존 Stow 기본 제외 항목과 위 로컬 실파일 제외를 함께 유지한다.

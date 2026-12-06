@@ -63,6 +63,18 @@
           "pyright-lsp@claude-plugins-official": {
             "enabled": true
           }
+        },
+        "tui": {
+          "status_line": [
+            "current-dir",
+            "git-branch",
+            "thread-name",
+            "model-with-reasoning",
+            "context-used",
+            "five-hour-limit",
+            "weekly-limit"
+          ],
+          "status_line_use_colors": true
         }
       }
     },
