@@ -3,3 +3,13 @@ gtk-single-instance = true
 
 # 마지막 터미널 창을 닫아도 백그라운드에서 상주 상태로 프로세스 유지
 quit-after-last-window-closed = false
+
+# Fonts 설정 (macOS 설정 기반) ------------------------------- #
+# 영문·기호는 Nerd Font, 한글은 Noto Sans CJK KR로 대체
+font-family = "JetBrainsMono Nerd Font"
+font-family = "Noto Sans CJK KR"
+font-size = 14
+# 폰트 width 조정
+adjust-cell-width = -6%
+# Ligatures
+font-feature = ["calt", "liga", "dlig"]
