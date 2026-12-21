@@ -115,7 +115,7 @@ install_kitty() {
     log_info "kitty ${ver}을 ${KITTY_APP}에 설치했습니다. (~/.local/bin이 PATH에서 /usr/bin보다 앞서야 합니다)"
 }
 
-log_info "kitty ${KITTY_VERSION}을 ${KITTY_APP}에 설치합니다. (apt 패키지는 그대로 둠)"
+log_info "kitty ${KITTY_VERSION}을 ${KITTY_APP}에 설치합니다."
 run_cmd install_kitty
 
 log_success "terminals.sh 모듈 완료!"

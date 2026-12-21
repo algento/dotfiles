@@ -24,7 +24,7 @@ DGX Spark(aarch64, DGX OS 7 · Ubuntu 24.04, Bash) 장비의 구성 요약입니
 | `bat` | `~/.config/bat/` | 테마 `Catppuccin Mocha`. 테마 파일(`themes/*.tmTheme`)은 [catppuccin/bat](https://github.com/catppuccin/bat)에서 받은 것이고, 새로 연결한 뒤 `bat cache --build` 필요 |
 | `starship` | `~/.config/starship.toml` | 한 줄 프롬프트. `format`으로 모듈 순서를 고정(사용자·호스트·경로·git·python·rust·c·cmake·docker·소요 시간·작업·종료 코드). Catppuccin Mocha 팔레트, Nerd Font 글리프 사용, `package` 숨김, 경로 3단계 축약(저장소 안에서도 전체 경로), 3초 이상 걸린 명령만 소요 시간 표시, 실패 시 종료 코드 표시 |
 | `ghostty` | `~/.config/ghostty/config` | GTK 단일 인스턴스, 마지막 창을 닫아도 프로세스 유지. 글꼴은 macOS 설정을 따름: JetBrainsMono Nerd Font + Noto Sans CJK KR, 14pt, 셀 너비 -6%, 합자(calt·liga·dlig). `config.ghostty`(0바이트)가 같이 있으나 영향 없음 |
-| `kitty` | `~/.config/kitty/kitty.conf` | 글꼴만 macOS 설정에서 가져옴: JetBrainsMono Nerd Font 14pt, `modify_font cell_width 94%`(kitty 0.32.2에서 파싱 확인). 테마·창·키 매핑은 적용하지 않음 |
+| `kitty` | `~/.config/kitty/kitty.conf` | 글꼴만 macOS 설정에서 가져옴: JetBrainsMono Nerd Font 14pt, `modify_font cell_width 94%`(kitty 0.32.2·0.51.1에서 파싱 확인). 테마·창·키 매핑은 적용하지 않음 |
 | `nvim` | `~/.config/nvim/` | [LazyVim starter](https://github.com/LazyVim/starter) + `vim-tmux-navigator`(macOS와 같은 파일, `C-h/j/k/l`로 nvim 창과 tmux 패널을 이어서 이동). `lazy-lock.json`으로 플러그인 버전 고정 |
 | `yazi` | `~/.config/yazi/` | macOS 설정 기반: catppuccin-mocha, full-border·smart-enter·bookmarks·compress 플러그인, 크기·수정시각 linemode. Linux용으로 `archive` opener를 `unix`로 확장. 셸 래퍼 `y`·`EDITOR=nvim`은 `home`의 `.bashrc` |
 | `tmuxinator` | `~/.config/tmuxinator/` | 세션 4개: `dotfiles`(nvim·lazygit·셸), `3dgs-lab`(nvim·uv venv 셸·GPU/btop), `monitor`(btop·nvidia-smi·lazydocker), `labs`(`~/workspaces` 실험 폴더별 창). `tmuxinator start <이름>` |
@@ -84,7 +84,7 @@ bash scripts/setup.sh platform spark --package home --package starship
 | Neovim | `brew install bob`, bob으로 설치·선택 | Neovim `0.12.0` 실행 확인 기록 |
 | Nerd Font | `scripts/install.sh --fonts` (`modules/fonts.sh`) | JetBrainsMono Nerd Font, 2026-12-06 이후 설치(릴리스 `latest`, 체크섬 확인). macOS Ghostty 설정과 같은 글꼴 |
 | 프롬프트·Bash 편집 | Starship은 brew, ble.sh는 외부 저장소를 clone·make하여 `~/.local`에 설치 | 셸 초기화 순서·문제 해결 기록 |
-| Ghostty·kitty | `scripts/install.sh --terminals` (`modules/terminals.sh`): Ghostty는 mkasberg/ghostty-ubuntu 릴리스 deb(`GHOSTTY_TAG`, 기본 `1.3.1-0-ppa2`), kitty는 공식 릴리스 txz(`KITTY_VERSION`, 기본 latest)를 `~/.local/kitty.app`에 설치 | 설치 기록. kitty `0.51.1` 설치(2026-12-21), apt의 `0.32.2`는 그대로 두며 `~/.local/bin`이 PATH에서 앞선다. 이미 설치되어 있으면 건너뜀. 렌더링 문제와 미완료 설정도 기록 |
+| Ghostty·kitty | `scripts/install.sh --terminals` (`modules/terminals.sh`): Ghostty는 mkasberg/ghostty-ubuntu 릴리스 deb(`GHOSTTY_TAG`, 기본 `1.3.1-0-ppa2`), kitty는 공식 릴리스 txz(`KITTY_VERSION`, 기본 latest)를 `~/.local/kitty.app`에 설치 | 설치 기록. kitty `0.51.1` 설치(2026-12-21), apt의 kitty `0.32.2`(kitty·kitty-doc·kitty-shell-integration)는 제거했고 `kitty-terminfo`만 남겼다. 이미 설치되어 있으면 건너뜀. 렌더링 문제와 미완료 설정도 기록 |
 | Python 기본 | 시스템 Python·pip 사용 | Python `3.12.3`; pyenv `3.11.11` 구성과 별개 |
 | Docker·NVIDIA 런타임 | 기존 설치를 사용하고 docker 그룹·런타임·GPU 컨테이너 확인 | Docker `29.2.1` 등 관측. 설치 명령은 history에 없어 설치 경로는 확인 필요 |
 | Isaac ROS | NVIDIA apt 저장소 등록·`isaac-ros-cli` 설치·Docker 초기화 | `release-4.4`·Ubuntu noble 기준 기록 |
