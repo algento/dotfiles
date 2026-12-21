@@ -53,6 +53,12 @@ class InstallSelectionTests(unittest.TestCase):
         self.assertIn("modules/python.sh", out)
         self.assertNotIn("modules/core.sh", out)
 
+    def test_fonts_is_opt_in(self):
+        self.assertNotIn("modules/fonts.sh", self.run_install(spark=True))
+        out = self.run_install("--fonts", spark=True)
+        self.assertIn("modules/fonts.sh", out)
+        self.assertNotIn("modules/core.sh", out)
+
     def test_ubuntu_shell_choice(self):
         self.assertIn("기본 셸: bash", self.run_install("--core", "--shell", "bash", spark=False))
         out = self.run_install("--core", spark=False)

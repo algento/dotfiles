@@ -81,6 +81,7 @@ bash scripts/setup.sh platform spark --package home --package starship
 | CLI | brew로 yazi·lazygit·lazydocker·tmux·tmuxinator·fzf·zoxide·btop·bat·eza·git-delta·yq·tlrc 등 설치 | 설치 기록. bat `0.27.0`·eza `0.23.5`·delta `0.23.0`·yq `4.54.3`·tlrc `1.13.1`은 2026-12-06 설치 |
 | GNU Stow | `brew install stow` | `2.4.1` 설치(2026-12-06). `setup.sh platform spark`에 필요 |
 | Neovim | `brew install bob`, bob으로 설치·선택 | Neovim `0.12.0` 실행 확인 기록 |
+| Nerd Font | `scripts/install.sh --fonts` (`modules/fonts.sh`) | JetBrainsMono Nerd Font, 2026-12-06 이후 설치(릴리스 `latest`, 체크섬 확인). macOS Ghostty 설정과 같은 글꼴 |
 | 프롬프트·Bash 편집 | Starship은 brew, ble.sh는 외부 저장소를 clone·make하여 `~/.local`에 설치 | 셸 초기화 순서·문제 해결 기록 |
 | Ghostty | Ubuntu용 외부 설치 스크립트 | 설치 기록. 렌더링 문제와 미완료 설정도 기록 |
 | Python 기본 | 시스템 Python·pip 사용 | Python `3.12.3`; pyenv `3.11.11` 구성과 별개 |
@@ -110,6 +111,7 @@ bash scripts/setup.sh platform spark --package home --package starship
 | `dotfiles.sh` | `setup.sh platform spark` | 기존 파일과 충돌하면 중단 |
 | `rust.sh` | 기본 세트에 포함. rustup·`stable` 툴체인을 `~/.rustup`·`~/.cargo`에 설치 | 같음. `~/.cargo/bin`은 Spark `.bashrc`가 PATH에 추가 |
 | `python.sh` | 기본 세트에서 제외. `--python`으로만 실행 | Python은 프로젝트별 uv 가상환경 사용 |
+| `fonts.sh` | 기본 세트에서 제외. `--fonts`로만 실행. JetBrainsMono Nerd Font를 `~/.local/share/fonts/`에 설치하고 `fc-cache` 실행 | 릴리스 압축 파일의 SHA-256을 확인한 뒤 풀고, 이미 설치되어 있으면 건너뜀. macOS는 Brewfile cask 사용 |
 
 ```bash
 bash scripts/install.sh --dry-run            # 기본 세트: brew·core(bash)·dotfiles·rust

@@ -37,6 +37,7 @@ show_help() {
   --ubuntu        apt 패키지 및 Ubuntu 전용 설정을 설치합니다.
   --python        pyenv 및 uv를 사용하여 파이썬 개발 환경을 구축합니다.
   --rust          rustup 및 stable 툴체인을 설치합니다.
+  --fonts         Nerd Font(JetBrainsMono)를 설치합니다. macOS는 Brewfile cask를 사용하므로 건너뜁니다.
 
 설정 파일만 적용하려면 bash scripts/setup.sh --help 를 확인하세요.
 
@@ -52,6 +53,7 @@ INSTALL_MACOS=0
 INSTALL_UBUNTU=0
 INSTALL_PYTHON=0
 INSTALL_RUST=0
+INSTALL_FONTS=0
 HAS_FLAG=0
 REQUESTED_SHELL=""
 
@@ -88,6 +90,11 @@ while [[ $# -gt 0 ]]; do
             ;;
         --rust)
             INSTALL_RUST=1
+            HAS_FLAG=1
+            shift
+            ;;
+        --fonts)
+            INSTALL_FONTS=1
             HAS_FLAG=1
             shift
             ;;
@@ -196,6 +203,11 @@ fi
 
 if [ "$INSTALL_RUST" = "1" ]; then
     run_cmd bash "$SCRIPT_DIR/modules/rust.sh"
+fi
+
+# 5. Fonts (opt-in: GUI 터미널을 직접 쓰는 장비에서만 필요)
+if [ "$INSTALL_FONTS" = "1" ]; then
+    run_cmd bash "$SCRIPT_DIR/modules/fonts.sh"
 fi
 
 log_success "모든 설치 태스크가 정상 완료되었습니다!"
