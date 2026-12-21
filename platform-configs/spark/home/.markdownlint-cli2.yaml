@@ -1,0 +1,9 @@
+# markdownlint-cli2 전역 설정 (홈 아래 모든 마크다운에 적용, 프로젝트 설정이 있으면 그쪽이 우선)
+config:
+  default: true
+  MD013: false              # 줄 길이: 한국어·표 문서에서 노이즈
+  MD024:
+    siblings_only: true     # 같은 부모 아래에서만 중복 제목 경고
+  MD033: false              # 인라인 HTML 허용
+  MD041: false              # 첫 줄 제목 강제 해제
+  MD060: false              # 표 열 정렬 스타일(최신 규칙, 표 중심 문서에서 노이즈)
