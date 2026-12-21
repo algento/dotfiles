@@ -46,7 +46,7 @@ bash scripts/setup.sh platform spark --package home --package starship
 | ble.sh | `~/.local/share/blesh/` | 외부 저장소를 clone·make하여 설치. 로드는 `home` 패키지의 `.bashrc` | 수동 설치 |
 | bob | `~/.local/share/bob/`, `/usr/local/bin/nvim` | Neovim `0.12.0` 선택. `/usr/local/bin/nvim`은 bob 실행 파일로의 링크 | 수동 구성 |
 | GitHub 인증 | `~/.config/gh/hosts.yml` | gh 토큰은 **평문 파일**에 저장(아래 보안 참고). git의 credential helper 설정은 `home` 패키지의 `.gitconfig` | 미관리 |
-| tmux 플러그인(TPM) | `~/.tmux/plugins/` | `git clone https://github.com/tmux-plugins/tpm ~/.tmux/plugins/tpm` 후 tmux에서 `C-s I`로 플러그인 설치 | 수동 설치 |
+| tmux 플러그인(TPM) | `~/.tmux/plugins/` | `core.sh`가 TPM을 clone하고 `post_setup.sh`가 플러그인을 설치(수동은 tmux에서 `C-s I`) | 스크립트 관리 |
 | btop·lazydocker | `~/.config/btop/`, `~/.config/lazydocker/` | btop은 자동 생성 설정, lazydocker는 장비에 있는 설정 | 미관리 |
 | Isaac ROS | `~/workspaces/isaac_ros-dev/` | 경로는 `.bashrc`의 `ISAAC_ROS_WS` | 수동 구성 |
 | RustDesk | `~/.config/rustdesk/`, `rustdesk.service` | 공식 deb·systemd 서비스·X11·직접 접속 구성 | 상세 기록에 설정·재부팅 점검 보존 |
@@ -84,7 +84,7 @@ bash scripts/setup.sh platform spark --package home --package starship
 | Neovim | `brew install bob`, bob으로 설치·선택 | Neovim `0.12.0` 실행 확인 기록 |
 | Nerd Font | `scripts/install.sh --fonts` (`modules/fonts.sh`) | JetBrainsMono Nerd Font, 2026-12-06 이후 설치(릴리스 `latest`, 체크섬 확인). macOS Ghostty 설정과 같은 글꼴 |
 | 프롬프트·Bash 편집 | Starship은 brew, ble.sh는 외부 저장소를 clone·make하여 `~/.local`에 설치 | 셸 초기화 순서·문제 해결 기록 |
-| Ghostty | Ubuntu용 외부 설치 스크립트 | 설치 기록. 렌더링 문제와 미완료 설정도 기록 |
+| Ghostty·kitty | `scripts/install.sh --terminals` (`modules/terminals.sh`): kitty는 apt, Ghostty는 mkasberg/ghostty-ubuntu 설치 스크립트 | 설치 기록. 이미 설치되어 있으면 건너뜀. 렌더링 문제와 미완료 설정도 기록 |
 | Python 기본 | 시스템 Python·pip 사용 | Python `3.12.3`; pyenv `3.11.11` 구성과 별개 |
 | Docker·NVIDIA 런타임 | 기존 설치를 사용하고 docker 그룹·런타임·GPU 컨테이너 확인 | Docker `29.2.1` 등 관측. 설치 명령은 history에 없어 설치 경로는 확인 필요 |
 | Isaac ROS | NVIDIA apt 저장소 등록·`isaac-ros-cli` 설치·Docker 초기화 | `release-4.4`·Ubuntu noble 기준 기록 |
@@ -108,14 +108,16 @@ bash scripts/setup.sh platform spark --package home --package starship
 | 단계 | Spark 동작 | 다른 Ubuntu와의 차이 |
 | :--- | :--- | :--- |
 | `brew.sh` | [Spark Brewfile](../../platform-configs/spark/home/.Brewfile) 동기화. VS Code 설치 건너뜀 | 공용 `Brewfile.common` 대신 사용. brew `docker`·`tailscale`은 DGX OS 시스템 패키지와 겹치므로 제외 |
-| `core.sh` | apt로 git·curl·build-essential, 로그인 셸이 bash인지 확인, ble.sh 빌드·설치(없을 때), bob Neovim `0.12.0` | zsh·`chsh zsh`·Oh My Zsh·zsh 플러그인 없음. tmux·stow는 Brewfile로 설치 |
+| `core.sh` | apt로 git·curl·build-essential, 로그인 셸이 bash인지 확인, ble.sh 빌드·설치(없을 때), bob Neovim `0.12.0`(활성 표시 `Used`·`(active)` 모두 인식), TPM clone(없을 때) | zsh·`chsh zsh`·Oh My Zsh·zsh 플러그인 없음. tmux·stow는 Brewfile로 설치 |
 | `dotfiles.sh` | `setup.sh platform spark` | 기존 파일과 충돌하면 중단 |
+| `post_setup.sh` | dotfiles 다음에 실행. tmux 플러그인 설치(`TPM install_plugins`), `bat cache --build`, Claude Code 상태줄 링크(`~/.claude/statusline-command.sh`)와 `settings.json`에 없는 `theme`·`statusLine`·`permissions.defaultMode`만 추가 | 기존 값은 덮어쓰지 않음. macOS는 agents 패키지가 담당하므로 Claude 단계 제외. 전체 병합은 `sync-agents` |
 | `rust.sh` | 기본 세트에 포함. rustup·`stable` 툴체인을 `~/.rustup`·`~/.cargo`에 설치 | 같음. `~/.cargo/bin`은 Spark `.bashrc`가 PATH에 추가 |
 | `python.sh` | 기본 세트에서 제외. `--python`으로만 실행 | Python은 프로젝트별 uv 가상환경 사용 |
+| `terminals.sh` | 기본 세트에서 제외. `--terminals`로만 실행. kitty(apt)와 Ghostty(외부 설치 스크립트를 임시 폴더에 받아 실행) | 설치되어 있으면 건너뜀. macOS는 Brewfile cask |
 | `fonts.sh` | 기본 세트에서 제외. `--fonts`로만 실행. JetBrainsMono Nerd Font를 `~/.local/share/fonts/`에 설치하고 `fc-cache` 실행 | 릴리스 압축 파일의 SHA-256을 확인한 뒤 풀고, 이미 설치되어 있으면 건너뜀. macOS는 Brewfile cask 사용 |
 
 ```bash
-bash scripts/install.sh --dry-run            # 기본 세트: brew·core(bash)·dotfiles·rust
+bash scripts/install.sh --dry-run            # 기본 세트: brew·core(bash)·dotfiles·post_setup·rust
 bash scripts/install.sh                      # 확인 후 실행
 bash scripts/install.sh --python --dry-run   # pyenv 추가 설치 계획 확인
 ```
