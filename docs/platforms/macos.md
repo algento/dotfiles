@@ -47,9 +47,14 @@ Stow 연결만으로 앱 설치나 MCP 서버 연결이 완료되지는 않습�
 | 셸 테마·플러그인 | Oh My Zsh 설치, Powerlevel10k·자동완성·구문 강조·fzf-git 저장소 준비 | `modules/core.sh` | `--core`, 기존 폴더는 건너뜀 |
 | Neovim | Homebrew로 bob 준비 후 `bob install/use 0.12.0` | `modules/core.sh` | `--core` |
 | Python | pyenv 설치 후 Python `3.11.11`을 글로벌로 선택, uv 설치 | `modules/python.sh` | `--python` |
-| Rust | rustup 설치 후 `stable`을 기본 툴체인으로 선택 | `modules/rust.sh` | `--rust` |
+| Rust | rustup 설치 후 `stable`을 기본 툴체인으로 선택하고 `rust-analyzer` 컴포넌트 추가 | `modules/rust.sh` | `--rust` |
 
 대표 항목만 표에 묶었습니다. 전체 패키지·확장 목록은 위 Brewfile 원본이 기준입니다.
+
+2026-12-21 현재 Mac에서 Neovim `v0.12.0`, `rust-analyzer 1.90.0` 실행과 rustup의
+`rust-analyzer`·`rust-src`·`clippy`·`rustfmt` 설치를 확인했습니다. Rust 서버는 `rustaceanvim`이 관리하도록
+설정되어 있습니다. 실제 Rust 버퍼 연결·진단·디버깅은 이번 점검에서 미확인입니다.
+기능별 키맵과 확인 절차는 [Neovim의 Rust 안내](../apps/nvim.md#rust-rust-analyzer-연결과-사용)를 따릅니다.
 
 ```bash
 bash scripts/install.sh --macos --core --python --rust --dry-run

@@ -36,6 +36,37 @@
 
 > **참고:** `rust-analyzer`는 `rustup component add rust-analyzer`로 설치되며 `scripts/modules/rust.sh`에 포함되어 있습니다.
 
+### Rust: rust-analyzer 연결과 사용
+
+VS Code의 rust-analyzer 확장과 같은 언어 서버를 Neovim에서는 `rustaceanvim`으로 연결합니다.
+코드 분석은 서버가 제공하고, 완성 메뉴·실행 대상 선택·디버그 UI는 아래 플러그인이 담당합니다.
+LSP 키맵은 서버가 버퍼에 연결된 뒤 등록되며, 기능 제공 여부는 서버와 프로젝트 상태에 따라 달라집니다.
+
+| 기능 | 현재 구성 · 사용법 |
+| :--- | :--- |
+| 서버 시작 | `languages.lua`의 `rustaceanvim`이 Rust 파일에서 관리. `config/lsp.lua`의 서버 목록에 `rust_analyzer`를 중복 활성화하지 않음 |
+| 자동 완성 | `blink.cmp`의 `lsp` 소스. Insert 모드에서 `<C-Space>`로 완성 메뉴 열기 |
+| 정의 · 참조 · 구현 · 타입 | `gd` / `gr` / `gI` / `<Space>D` |
+| 문서 · 이름 변경 · 코드 액션 | `K` / `<Space>rn` / `<Space>ca` (코드 액션은 Visual 모드도 지원) |
+| 오류 · 경고 | `<Space>sd`로 현재 줄 진단, `[d` / `]d`로 이동. 저장 시 `clippy` 검사하도록 설정 |
+| 타입 힌트 | 서버가 지원하면 `<Space>th`로 인레이 힌트 토글 |
+| Cargo 분석 설정 | `cargo.allFeatures = true`, `cargo.loadOutDirsFromCheck = true`, `procMacro.enable = true` |
+| 포맷 | `conform.nvim`의 `rustfmt`, 저장 시 자동 포맷 또는 `<Space>cf` |
+| 빌드 · 테스트 | `<Space>rb` / `<Space>rt`: 플로트 터미널에서 `cargo build` / `cargo test` |
+| 실행 · 디버그 대상 선택 | `<Space>rr` / `<Space>dr`: `RustLsp runnables` / `RustLsp debuggables`. 디버깅에는 `codelldb` 필요 |
+| 매크로 · Cargo 파일 | `<Space>re`로 매크로 전개, `<Space>rc`로 `Cargo.toml` 열기 |
+| 의존성 편집 | `Cargo.toml`에서 `crates.nvim`의 LSP 완성·Hover·코드 액션 사용하도록 설정 |
+
+**2026-12-21 macOS arm64 확인:** Neovim `v0.12.0`, 홈의 설정 링크, `rust-analyzer --version`
+(`1.90.0 (1159e78c 2025-09-14)`), rustup의 `rust-analyzer`·`rust-src`·`clippy`·`rustfmt` 설치를 확인했습니다.
+설정과 키맵은 `55f7662`에 이미 커밋되어 있습니다. 이전 점검 때의 서버 미구성·바이너리 실행 실패 상태는
+현재 확인 결과와 다릅니다. 이번에는 실제 Rust 버퍼의 서버 연결과 완성·진단·실행·디버깅은 검증하지 않았습니다.
+
+프로젝트에서 확인할 때는 `Cargo.toml`이 있는 디렉터리에서 `nvim src/main.rs` 또는 `nvim src/lib.rs`를 엽니다.
+`:checkhealth vim.lsp`와 `:lua vim.print(vim.lsp.get_clients({ bufnr = 0 }))`로 현재 버퍼의
+rust-analyzer 클라이언트를 확인한 뒤 `K`, `gd`, `<Space>ca`를 시험합니다.
+저장 시 진단, `<Space>rt`의 테스트 결과, `<Space>dr`의 디버거 시작은 각각 별도로 확인합니다.
+
 ---
 
 ## 3. 주요 키맵
