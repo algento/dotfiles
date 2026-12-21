@@ -84,7 +84,7 @@ bash scripts/setup.sh platform spark --package home --package starship
 | Neovim | `brew install bob`, bob으로 설치·선택 | Neovim `0.12.0` 실행 확인 기록 |
 | Nerd Font | `scripts/install.sh --fonts` (`modules/fonts.sh`) | JetBrainsMono Nerd Font, 2026-12-06 이후 설치(릴리스 `latest`, 체크섬 확인). macOS Ghostty 설정과 같은 글꼴 |
 | 프롬프트·Bash 편집 | Starship은 brew, ble.sh는 외부 저장소를 clone·make하여 `~/.local`에 설치 | 셸 초기화 순서·문제 해결 기록 |
-| Ghostty·kitty | `scripts/install.sh --terminals` (`modules/terminals.sh`): kitty는 apt, Ghostty는 mkasberg/ghostty-ubuntu 설치 스크립트 | 설치 기록. 이미 설치되어 있으면 건너뜀. 렌더링 문제와 미완료 설정도 기록 |
+| Ghostty·kitty | `scripts/install.sh --terminals` (`modules/terminals.sh`): Ghostty는 mkasberg/ghostty-ubuntu 릴리스 deb(`GHOSTTY_TAG`, 기본 `1.3.1-0-ppa2`), kitty는 공식 릴리스 txz(`KITTY_VERSION`, 기본 latest)를 `~/.local/kitty.app`에 설치 | 설치 기록. kitty `0.51.1` 설치(2026-12-21), apt의 `0.32.2`는 그대로 두며 `~/.local/bin`이 PATH에서 앞선다. 이미 설치되어 있으면 건너뜀. 렌더링 문제와 미완료 설정도 기록 |
 | Python 기본 | 시스템 Python·pip 사용 | Python `3.12.3`; pyenv `3.11.11` 구성과 별개 |
 | Docker·NVIDIA 런타임 | 기존 설치를 사용하고 docker 그룹·런타임·GPU 컨테이너 확인 | Docker `29.2.1` 등 관측. 설치 명령은 history에 없어 설치 경로는 확인 필요 |
 | Isaac ROS | NVIDIA apt 저장소 등록·`isaac-ros-cli` 설치·Docker 초기화 | `release-4.4`·Ubuntu noble 기준 기록 |
@@ -113,7 +113,7 @@ bash scripts/setup.sh platform spark --package home --package starship
 | `post_setup.sh` | dotfiles 다음에 실행. tmux 플러그인 설치(`TPM install_plugins`), `bat cache --build`, Claude Code 상태줄 링크(`~/.claude/statusline-command.sh`)와 `settings.json`에 없는 `theme`·`statusLine`·`permissions.defaultMode`만 추가 | 기존 값은 덮어쓰지 않음. macOS는 agents 패키지가 담당하므로 Claude 단계 제외. 전체 병합은 `sync-agents` |
 | `rust.sh` | 기본 세트에 포함. rustup·`stable` 툴체인을 `~/.rustup`·`~/.cargo`에 설치 | 같음. `~/.cargo/bin`은 Spark `.bashrc`가 PATH에 추가 |
 | `python.sh` | 기본 세트에서 제외. `--python`으로만 실행 | Python은 프로젝트별 uv 가상환경 사용 |
-| `terminals.sh` | 기본 세트에서 제외. `--terminals`로만 실행. kitty(apt)와 Ghostty(외부 설치 스크립트를 임시 폴더에 받아 실행) | 설치되어 있으면 건너뜀. macOS는 Brewfile cask |
+| `terminals.sh` | 기본 세트에서 제외. `--terminals`로만 실행. Ghostty deb와 kitty txz를 GitHub 릴리스에서 받아 API가 알려 주는 SHA-256을 확인한 뒤 설치(Ghostty는 `dpkg -i`, kitty는 `~/.local/kitty.app`과 `~/.local/bin` 링크·데스크톱 항목) | 같은 버전이 이미 있으면 건너뜀. 외부 스크립트는 실행하지 않음. macOS는 Brewfile cask |
 | `fonts.sh` | 기본 세트에서 제외. `--fonts`로만 실행. JetBrainsMono Nerd Font를 `~/.local/share/fonts/`에 설치하고 `fc-cache` 실행 | 릴리스 압축 파일의 SHA-256을 확인한 뒤 풀고, 이미 설치되어 있으면 건너뜀. macOS는 Brewfile cask 사용 |
 
 ```bash
