@@ -29,9 +29,9 @@ return {
       {
         "<c-.>",
         function()
-          require("sidekick.cli").toggle()
+          require("sidekick.cli").focus()
         end,
-        desc = "Sidekick Toggle",
+        desc = "Sidekick Focus",
         mode = { "n", "t", "i", "x" },
       },
       {

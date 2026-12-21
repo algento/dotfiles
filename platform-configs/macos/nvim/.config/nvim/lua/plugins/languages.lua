@@ -20,7 +20,6 @@ return {
     },
     keys = {
       { "<leader>caS", "<cmd>ClangdAST<cr>", ft = { "c", "cpp", "cuda" }, desc = "Clangd AST" },
-      { "<leader>cM", "<cmd>ClangdMemoryUsage<cr>", ft = { "c", "cpp", "cuda" }, desc = "Clangd Memory Usage" },
     },
   },
   {

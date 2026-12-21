@@ -29,11 +29,11 @@ return {
       desc = "[F]ind [F]iles in project directory",
     },
     {
-      "<leader>fg",
+      "<leader>sg",
       function()
         require("fzf-lua").live_grep()
       end,
-      desc = "[F]ind by [G]repping in project directory",
+      desc = "[S]earch by [G]repping in project directory",
     },
     -- for convenient check of neovim configuration
     {
@@ -45,54 +45,62 @@ return {
     },
     -- for easily checking neovim help functions
     {
-      "<leader>fh",
+      "<leader>sh",
       function()
         require("fzf-lua").helptags()
       end,
-      desc = "[F]ind [H]elp",
+      desc = "[S]earch [H]elp",
     },
     {
-      "<leader>fk",
+      "<leader>sk",
       function()
         require("fzf-lua").keymaps()
       end,
-      desc = "[F]ind [K]eymaps",
+      desc = "[S]earch [K]eymaps",
     },
     -- for using fzf-lua's useful builtin function with ui
     {
-      "<leader>fb",
+      "<leader>fz",
       function()
         require("fzf-lua").builtin()
       end,
-      desc = "[F]ind [B]uiltin FZF",
+      desc = "[F]ind builtin F[Z]F",
     },
     {
-      "<leader>fw",
+      "<leader>fb",
+      function()
+        require("fzf-lua").buffers()
+      end,
+      desc = "[F]ind [B]uffers",
+    },
+    {
+      "<leader>,",
+      function()
+        require("fzf-lua").buffers()
+      end,
+      desc = "Find existing buffers",
+    },
+    {
+      "<leader>sw",
       function()
         require("fzf-lua").grep_cword()
       end,
-      desc = "[F]ind current [W]ord",
+      desc = "[S]earch current [W]ord",
     },
+    -- WORD 검색은 LazyVim에 대응 키가 없어 macOS·Spark 모두 <leader>sx(extended word)로 둠
     {
-      "<leader>fW",
+      "<leader>sx",
       function()
         require("fzf-lua").grep_cWORD()
       end,
-      desc = "[F]ind current [W]ORD",
+      desc = "[S]earch current WORD (e[x]tended word)",
     },
     {
-      "<leader>fd",
-      function()
-        require("fzf-lua").diagnostics_document()
-      end,
-      desc = "[F]ind [D]iagnostics",
-    },
-    {
-      "<leader>fr",
+      "<leader>sR",
       function()
         require("fzf-lua").resume()
       end,
-      desc = "[F]ind [R]esume",
+      desc = "[S]earch [R]esume",
     },
     {
       "<leader>fl",
@@ -110,19 +118,19 @@ return {
       desc = "[F]ind replace [L]ist",
     },
     {
-      "<leader>fo",
+      "<leader>fr",
       function()
         require("fzf-lua").oldfiles()
       end,
-      desc = "[F]ind [O]ld Files",
+      desc = "[F]ind [R]ecent files",
     },
-    -- easy switching between files in buffers
+    -- LazyVim과 같게 <leader><leader>는 파일 찾기(<leader>ff와 동일). 버퍼 전환은 <leader>, 또는 <leader>fb
     {
       "<leader><leader>",
       function()
-        require("fzf-lua").buffers()
+        require("fzf-lua").files()
       end,
-      desc = "[,] Find existing buffers",
+      desc = "Find files in project directory",
     },
     {
       "<leader>/",

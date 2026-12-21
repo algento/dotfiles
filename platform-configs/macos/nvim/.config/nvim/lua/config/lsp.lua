@@ -21,8 +21,8 @@ vim.api.nvim_create_autocmd("LspAttach", {
     map("gd", vim.lsp.buf.definition, "[G]oto [D]efinition")
     map("gD", vim.lsp.buf.declaration, "[G]oto [D]eclaration")
     map("<leader>D", require("fzf-lua").lsp_typedefs, "Type [D]efinition")
-    map("<leader>ds", require("fzf-lua").lsp_document_symbols, "[D]ocument [S]ymbols")
-    map("<leader>ws", require("fzf-lua").lsp_live_workspace_symbols, "[W]orkspace [S]ymbols")
+    map("<leader>ss", require("fzf-lua").lsp_document_symbols, "[S]earch document [S]ymbols")
+    map("<leader>sS", require("fzf-lua").lsp_live_workspace_symbols, "[S]earch workspace [S]ymbols")
     map("gr", require("fzf-lua").lsp_references, "[G]oto [R]eferences")
     map("gI", require("fzf-lua").lsp_implementations, "[G]oto [I]mplementation")
     map("<leader>rn", vim.lsp.buf.rename, "[R]e[n]ame")
@@ -30,7 +30,8 @@ vim.api.nvim_create_autocmd("LspAttach", {
 
     -- Diagnostics
     map("<leader>sD", require("fzf-lua").diagnostics_document, "[S]how document [D]iagnostic")
-    map("<leader>sd", vim.diagnostic.open_float, "[S]how line [D]iagnostics")
+    map("<leader>sd", require("fzf-lua").diagnostics_workspace, "[S]earch workspace [D]iagnostics")
+    map("<leader>cd", vim.diagnostic.open_float, "Line [D]iagnostics (float)")
     map("[d", function()
       vim.diagnostic.jump({ count = -1, float = true })
     end, "Go to previous diagnostics")
@@ -60,6 +61,14 @@ vim.api.nvim_create_autocmd("LspAttach", {
           vim.api.nvim_clear_autocmds({ group = "sejong-lsp-highlight", buffer = event2.buf })
         end,
       })
+    end
+
+    -- 참조 간 이동: LazyVim(Spark)과 같은 키 (snacks.words 사용)
+    if client and client:supports_method(vim.lsp.protocol.Methods.textDocument_documentHighlight, event.buf) then
+      map("]]", function() Snacks.words.jump(vim.v.count1) end, "Next Reference")
+      map("[[", function() Snacks.words.jump(-vim.v.count1) end, "Prev Reference")
+      map("<A-n>", function() Snacks.words.jump(vim.v.count1, true) end, "Next Reference (cycle)")
+      map("<A-p>", function() Snacks.words.jump(-vim.v.count1, true) end, "Prev Reference (cycle)")
     end
 
     -- Inlay Hints Toggle

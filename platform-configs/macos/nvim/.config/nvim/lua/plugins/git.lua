@@ -31,13 +31,14 @@ return {
             gs.nav_hunk("prev")
           end
         end, "Prev Hunk")
-        map("n", "<leader>gs", gs.stage_hunk, "Stage Hunk")
-        map("n", "<leader>gr", gs.reset_hunk, "Reset Hunk")
-        map("n", "<leader>gp", gs.preview_hunk_inline, "Preview Hunk Inline")
+        -- LazyVim(Spark)의 <leader>gh* 키 체계에 맞춤 (이전: gs/gr/gp/gd)
+        map("n", "<leader>ghs", gs.stage_hunk, "Stage Hunk")
+        map("n", "<leader>ghr", gs.reset_hunk, "Reset Hunk")
+        map("n", "<leader>ghp", gs.preview_hunk_inline, "Preview Hunk Inline")
         map("n", "<leader>gb", function()
           gs.blame_line({ full = true })
         end, "Blame Line")
-        map("n", "<leader>gd", gs.diffthis, "Diff This")
+        map("n", "<leader>ghd", gs.diffthis, "Diff This")
       end,
     },
   },

@@ -103,7 +103,7 @@ return {
       },
       -- Scratch Buffer
       {
-        "<leader>sf",
+        "<leader>.",
         function()
           Snacks.scratch()
         end,
