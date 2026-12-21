@@ -150,7 +150,8 @@ if has_command bob || [ "$DRY_RUN" = "1" ] || { [ "$OS_TYPE" = "macOS" ] && has_
     need_install=1
     if [ "$DRY_RUN" != "1" ] && has_command bob; then
         # Check active version in bob list
-        if bob list 2>/dev/null | grep -q "${TARGET_NVIM_VERSION} (active)"; then
+        # bob 버전에 따라 활성 표시가 "Used" 또는 "(active)"입니다.
+        if bob list 2>/dev/null | sed 's/\x1b\[[0-9;]*m//g' | grep -Eq "${TARGET_NVIM_VERSION}.*(Used|\(active\))"; then
             log_info "Neovim v${TARGET_NVIM_VERSION}이 이미 활성화되어 있습니다. (건너뜀)"
             need_install=0
         fi
@@ -171,6 +172,18 @@ if has_command bob || [ "$DRY_RUN" = "1" ] || { [ "$OS_TYPE" = "macOS" ] && has_
     fi
 else
     log_error "Neovim 설치 관리자(bob)를 호출할 수 없어 Neovim 구성을 중단합니다."
+fi
+
+# ==============================================================================
+# 4. tmux Plugin Manager (TPM)
+#    clone만 합니다. 플러그인 설치는 .tmux.conf가 연결된 뒤 post_setup.sh가 수행합니다.
+# ==============================================================================
+TPM_DIR="$HOME/.tmux/plugins/tpm"
+if [ -d "$TPM_DIR" ]; then
+    log_info "TPM이 이미 설치되어 있습니다. (건너뜀)"
+else
+    log_info "TPM(tmux 플러그인 관리자)을 클론합니다..."
+    run_cmd git clone --depth 1 https://github.com/tmux-plugins/tpm "$TPM_DIR"
 fi
 
 log_success "core.sh 모듈 설치 완료!"

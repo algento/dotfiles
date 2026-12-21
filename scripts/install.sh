@@ -37,6 +37,7 @@ show_help() {
   --ubuntu        apt 패키지 및 Ubuntu 전용 설정을 설치합니다.
   --python        pyenv 및 uv를 사용하여 파이썬 개발 환경을 구축합니다.
   --rust          rustup 및 stable 툴체인을 설치합니다.
+  --terminals     kitty(apt)와 Ghostty(외부 설치 스크립트)를 설치합니다. Ubuntu/Spark 전용.
   --fonts         Nerd Font(JetBrainsMono)를 설치합니다. macOS는 Brewfile cask를 사용하므로 건너뜁니다.
 
 설정 파일만 적용하려면 bash scripts/setup.sh --help 를 확인하세요.
@@ -54,6 +55,7 @@ INSTALL_UBUNTU=0
 INSTALL_PYTHON=0
 INSTALL_RUST=0
 INSTALL_FONTS=0
+INSTALL_TERMINALS=0
 HAS_FLAG=0
 REQUESTED_SHELL=""
 
@@ -90,6 +92,11 @@ while [[ $# -gt 0 ]]; do
             ;;
         --rust)
             INSTALL_RUST=1
+            HAS_FLAG=1
+            shift
+            ;;
+        --terminals)
+            INSTALL_TERMINALS=1
             HAS_FLAG=1
             shift
             ;;
@@ -191,6 +198,11 @@ if [ "$INSTALL_UBUNTU" = "1" ] && [ "$OS_TYPE" = "Ubuntu" ]; then
     run_cmd bash "$SCRIPT_DIR/modules/dotfiles.sh"
 fi
 
+# 3.05 dotfiles 연결 뒤 후속 단계 (tmux 플러그인, bat 캐시, Claude 상태줄)
+if { [ "$INSTALL_UBUNTU" = "1" ] && [ "$OS_TYPE" = "Ubuntu" ]; } || { [ "$INSTALL_MACOS" = "1" ] && [ "$OS_TYPE" = "macOS" ]; }; then
+    run_cmd bash "$SCRIPT_DIR/modules/post_setup.sh"
+fi
+
 # 3.1 macOS System Preferences Setup (Configuration as Code)
 if [ "$INSTALL_MACOS" = "1" ] && [ "$OS_TYPE" = "macOS" ]; then
     run_cmd bash "$SCRIPT_DIR/modules/macos_defaults.sh"
@@ -203,6 +215,11 @@ fi
 
 if [ "$INSTALL_RUST" = "1" ]; then
     run_cmd bash "$SCRIPT_DIR/modules/rust.sh"
+fi
+
+# 4.1 GUI 터미널 (opt-in)
+if [ "$INSTALL_TERMINALS" = "1" ]; then
+    run_cmd bash "$SCRIPT_DIR/modules/terminals.sh"
 fi
 
 # 5. Fonts (opt-in: GUI 터미널을 직접 쓰는 장비에서만 필요)

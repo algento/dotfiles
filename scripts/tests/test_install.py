@@ -68,6 +68,14 @@ class InstallSelectionTests(unittest.TestCase):
     def test_invalid_shell_is_rejected(self):
         self.run_install("--core", "--shell", "fish", spark=False, ok=False)
 
+    def test_terminals_is_opt_in_and_post_setup_runs_with_dotfiles(self):
+        default = self.run_install(spark=True)
+        self.assertNotIn("modules/terminals.sh", default)
+        self.assertIn("modules/post_setup.sh", default)
+        out = self.run_install("--terminals", spark=True)
+        self.assertIn("modules/terminals.sh", out)
+        self.assertNotIn("modules/post_setup.sh", out)
+
 
 if __name__ == "__main__":
     unittest.main()
