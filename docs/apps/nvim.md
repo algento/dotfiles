@@ -7,7 +7,7 @@
 
 이 문서의 키맵은 **macOS 설정 원본 기준**입니다. Neovim 기본 키맵과 플러그인·사용자 키맵을 포함하며,
 Ubuntu·Windows·WSL에 동일하게 적용된다고 가정하지 않습니다. DGX Spark(LazyVim)와의 대응은
-[3-1절](#3-1-spark-lazyvim과의-키맵-대응)에 따로 정리했습니다.
+[3-1절](#3-1-sparklazyvim와의-키맵-대응)에 따로 정리했습니다.
 
 ---
 
@@ -93,7 +93,9 @@ rust-analyzer 클라이언트를 확인한 뒤 `K`, `gd`, `<Space>ca`를 시험�
 ### 파일 탐색 · 검색 (`fzf-lua`, `oil.nvim`, `harpoon`, `grug-far`)
 
 키 접두사는 LazyVim 규칙을 따릅니다. **`<leader>f` = 이름·위치로 여는 것, `<leader>s` = 내용·정보를 찾는 것**입니다.
-대문자는 cwd 기준 변형입니다(`ff`/`fF`, `sg`/`sG`). 예외는 `<leader>/`(현재 버퍼 검색)뿐이고, LazyVim에 없는 WORD 검색은 빈 키 `<leader>sx`에 둡니다.
+macOS의 `<leader>ff`·`<leader>sg`는 `fzf-lua`에 별도 `cwd`를 지정하지 않아 현재 작업 디렉터리를 기준으로 실행합니다.
+LazyVim의 cwd 변형 키 `<leader>fF`·`<leader>sG`는 macOS에 등록하지 않았습니다.
+`<leader>/`는 현재 버퍼 검색으로 유지하고, WORD 검색은 `<leader>sx`에 둡니다.
 
 | 키 | 모드 | 동작 | 정의 위치 |
 | :--- | :--- | :--- | :--- |
@@ -179,10 +181,13 @@ rust-analyzer 클라이언트를 확인한 뒤 `K`, `gd`, `<Space>ca`를 시험�
 | `zR` / `zM` | Normal | 모든 코드 폴딩 열기 / 닫기 (`nvim-ufo`) | `editting.lua` |
 | `af`/`if`, `ac`/`ic`, `ao`/`io`, `au`/`iu`, `aa`/`ia` | Visual, Operator | 함수 정의 / 클래스 / 블록·조건문·반복문 / 함수 호출 / 인자 선택 (`mini.ai`, LazyVim과 같은 키. 이전 `am`·`im`은 `af`·`if`로, 이전 `af`·`if`(호출)는 `au`·`iu`로, `ai`·`al`은 `ao`로 변경) | `editting.lua` |
 | `a=`/`i=`/`l=`/`r=` | Visual, Operator | 대입문 전체 / 안쪽 / 좌변 / 우변 선택 | `treesitter.lua` |
-| `]f`/`[f`, `]c`/`[c`, `]a`/`[a` | Normal, Visual | 다음 / 이전 함수·클래스·인자 이동 (이전 `]m`·`[m`은 `]f`·`[f`로 변경, 호출 이동 제거) | `treesitter.lua` |
+| `]f`/`[f`, `]c`/`[c`, `]a`/`[a` | Normal, Visual, Operator | 다음 / 이전 함수·클래스·인자 이동 (이전 `]m`·`[m`은 `]f`·`[f`로 변경, 호출 이동 제거) | `treesitter.lua` |
 | `<leader>na`/`pa`, `<leader>nm`/`pm` | Normal | 인자 / 함수 위치 스왑 | `treesitter.lua` |
-| `s` / `S` / `r` / `R` | Normal, Visual, Operator | Flash 점프 / Treesitter 선택 / 원격 Flash / Treesitter 검색 (`flash.nvim`, LazyVim과 같은 키) | `editting.lua` |
-| `<C-Space>` | Normal, Visual | Treesitter 증분 선택(Flash). `<BS>`로 이전 단계 | `editting.lua` |
+| `s` / `S` | Normal, Visual, Operator | Flash 점프 / Treesitter 선택 (`flash.nvim`) | `editting.lua` |
+| `r` | Operator | 원격 Flash. Normal 모드의 `r`은 문자 바꾸기 유지 | `editting.lua` |
+| `R` | Visual, Operator | Flash Treesitter 검색. Normal 모드의 `R`은 Replace 모드 유지 | `editting.lua` |
+| `<C-s>` | Command-line | Flash 검색 토글. 터미널·tmux가 키를 먼저 처리하면 전달되지 않을 수 있음 | `editting.lua` |
+| `<C-Space>` | Normal, Visual, Operator | Treesitter 증분 선택(Flash). `<BS>`로 이전 단계 | `editting.lua` |
 | `]]` / `[[`, `<A-n>` / `<A-p>` | Normal | 다음 / 이전 참조(Reference)로 이동. LSP가 붙은 버퍼에서만 (`Snacks.words`, LazyVim과 같은 키) | `lsp.lua` |
 
 ### Obsidian · 마크다운 · AI (`obsidian.nvim`, `img-clip`, `sidekick.nvim`)
@@ -201,14 +206,22 @@ rust-analyzer 클라이언트를 확인한 뒤 `K`, `gd`, `<Space>ca`를 시험�
 
 ### 3-1. Spark(LazyVim)와의 키맵 대응
 
-원칙은 세 가지입니다. ① LazyVim 기본 키는 바꾸지 않고, ② 같은 기능이면 macOS가 LazyVim 키에 맞추며,
-③ LazyVim에 없는 macOS 기능은 Spark에 macOS와 같은 키로 추가합니다(덮어써서 사라지는 LazyVim 기능은 없음).
+같은 기능은 LazyVim 기본 키에 맞추고, LazyVim에 없는 기능은 Spark에 macOS 키로 추가합니다.
+다만 다음 항목은 macOS 사용 방식에 맞춰 Spark 기본 키를 재정의했습니다.
+
+| 예외 | Spark에서 적용한 동작 |
+| :--- | :--- |
+| `<leader>/` | 프로젝트 grep 대신 현재 버퍼 검색. 프로젝트 grep은 `<leader>sg`로 사용 |
+| `<leader>do` / `<leader>dt` | Step Over / Step Out. 디버그 종료는 `<leader>dT`로 이동 |
+| `<Tab>` / `<S-Tab>` | blink `super-tab` 사용. `<CR>` 수락 대신 `<Tab>`·`<C-y>` 사용 |
+| `mini.surround` | `gsa` / `gsd` / `gsr` 대신 `ys` / `ds` / `cs` 사용 |
+
 Spark 쪽 파일은 `lua/config/keymaps.lua`와 `lua/plugins/`의 `harpoon` `outline` `rust` `surround` `ufo`
-`blink` `treesitter` `sidekick` `markdown.lua`입니다.
+`blink` `treesitter` `sidekick` `markdown` `cmake` `lsp.lua`입니다.
 
 | 구분 | 키 | 내용 |
 | :--- | :--- | :--- |
-| 같음(macOS가 LazyVim에 맞춤) | `<leader>ff` `fb` `fr` `fc` `sg` `sw` `sh` `sk` `sR` `ss` `sS` `sD` `sd`, `<leader>cd`, `<leader>.`, `<leader>ft`(루트 기준) | 검색 도구만 다름: macOS는 `fzf-lua`, Spark는 `snacks.picker` |
+| 같은 기능·키(macOS가 LazyVim에 맞춤) | `<leader>ff` `fb` `fr` `fc` `sg` `sw` `sh` `sk` `sR` `ss` `sS` `sD` `sd`, `<leader>cd`, `<leader>.`, `<leader>ft`(루트 기준) | 검색 도구는 macOS `fzf-lua`, Spark `snacks.picker`. macOS `ff`·`sg`에는 별도 `cwd` 지정이 없으므로 검색 범위까지 같다는 뜻은 아님 |
 | 같음 | 텍스트 오브젝트 `af` `ac` `ao` `au` `aa`, 이동 `]f` `]c` `]a`, `gcc` | `mini.ai`·`nvim-treesitter-textobjects` |
 | 같음 | Git `<leader>ghs` `ghr` `ghp` `ghd` `gb` | macOS가 `gh*` 체계로 변경(이전 `gs` `gr` `gp` `gd`). Spark의 `gs`(Git Status) `gd`(Git Diff) `gp`(GitHub PR)는 LazyVim 기본 |
 | 같음 | 디버거 `db` `dc` `di` `do` `dt` `du` `dO` `dT` `dB` `dC` `dl` `dP` `dg` `dj` `dk` `ds` `dr` `da` `de` `dw` | `do` = Step Over, `dt` = Step Out은 macOS 방식(Spark를 맞춤), LazyVim의 Terminate는 `dT`로 이동 |
@@ -232,8 +245,23 @@ Spark 쪽 파일은 `lua/config/keymaps.lua`와 `lua/plugins/`의 `harpoon` `out
 | 미적용(결정) | Obsidian `<leader>on` `oo` `os` `ob` `ot`, `<leader>ip` | Spark에 vault(`~/Github/sejong-wiki`)가 없어 미적용 |
 | Spark에 추가 | CMake `<leader>cmg` `cmb` `cmr` `cmd` `cmt`, Clangd `<leader>caS` | `lua/plugins/cmake.lua`. LazyVim의 `<leader>cm`(Mason)과 접두사가 같아 `cm` 단독 입력은 timeout 후 Mason이 열림(기능은 유지). macOS는 반대로 `cm` 단독 키가 없어 Mason은 `:Mason` |
 
-> macOS 쪽 변경은 구문만 확인했고 실행은 확인하지 못했습니다. Spark는 `maparg`로 키 등록을 확인했습니다.
-> Spark에서 Rust(`rust-analyzer`)와 C/C++(`clangd`) 서버가 붙은 버퍼의 키 등록은 확인했습니다. 실제 기능 동작은 확인하지 못했습니다.
+### 검증 범위
+
+macOS에서는 Lua 31개 파일의 구문을 확인했고, 변경된 키맵의 대화형 동작은 아직 검증하지 않았습니다.
+아래 Spark 결과는 [2026-12-21 작업 로그](../../logs/spark-2026-12-06.md#clangdrust-analyzer-설치와-cmake-키-추가)의
+후속 검증 기록 기준입니다. 이번 macOS 세션에서 Spark 동작을 다시 실행한 결과는 아닙니다.
+
+| 대상 | 확인한 결과 |
+| :--- | :--- |
+| Spark clangd | 서버 연결·키 등록, 오류 진단 3건, 자동완성 38개 항목 반환 |
+| Spark rust-analyzer | 서버 연결·Rust Debuggables 키 등록, 타입 오류 진단 |
+| Spark CMakeGenerate | `CMakeCache.txt`·`Makefile`·`compile_commands.json` 링크 생성 |
+| Spark CMakeBuild | tmux 안의 Neovim에서 `demo` 타깃 선택 후 `<leader>cmb`로 실행 파일 재생성·실행 확인 |
+| Spark 남은 검증 | Sidekick 실제 실행·tmux 연동, Tab·Shift+Tab 완성 수락, ufo의 LSP 접기 |
+
+CMakeBuild의 초기 headless 점검은 빌드 타깃 선택 창에서 멈췄습니다.
+처음 빌드할 때 타깃을 선택해야 하며, `:CMakeSelectBuildTarget`으로 선택한 뒤 빌드할 수 있습니다.
+macOS에서 확인할 항목은 [검증 체크리스트](../../logs/macos-2026-12-21.md#macos-검증-체크리스트-spark에서-변경한-키맵-정렬-전체)를 따릅니다.
 
 ---
 

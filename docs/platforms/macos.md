@@ -31,9 +31,14 @@ bash scripts/setup.sh platform macos --package home --package nvim
 Stow 연결만으로 앱 설치나 MCP 서버 연결이 완료되지는 않습니다.
 
 [앱별 키맵 가이드](../apps/README.md)는 macOS 설정 기준입니다. Neovim은 macOS 커스텀 구성이고
-DGX Spark의 LazyVim 구성과 다릅니다. [tmux](../apps/tmux.md)는 기본 키맵에 macOS Prefix `Ctrl+s`를
+DGX Spark의 LazyVim 구성과 다릅니다. 두 플랫폼의 공통 키와 재정의 예외는
+[Neovim 키맵 대응표](../apps/nvim.md#3-1-sparklazyvim와의-키맵-대응)에 정리했습니다.
+[tmux](../apps/tmux.md)는 기본 키맵에 macOS Prefix `Ctrl+s`를
 적용해 읽습니다. [Herdr TUI](../apps/herdr.md)는 설치된 `0.9.5`의 기본 키맵을 정리했으며,
 현재 Herdr 설정은 이 저장소의 Stow 관리 대상이 아닙니다.
+
+[Yazi 단축키](../apps/yazi.md)는 설치된 `26.9.1` 기본값과 macOS 재정의를 구분합니다.
+`z`는 fzf, `Z`는 zoxide이며, `l`·`m`·`f` 등은 저장소 키맵을 우선합니다.
 
 **설정과 설치의 차이:** 현재 `.zshrc`에는 `~/miniforge3`의 Conda 초기화가 남아 있지만,
 설치 모듈은 pyenv·uv를 구성합니다. 기존 원본의 불일치이며 이번 문서 작업에서 설정 파일은

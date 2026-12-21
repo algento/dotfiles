@@ -13,7 +13,7 @@
 | [Herdr](herdr.md) | 저장소 관리 원본 없음 | TUI 기본 Prefix `Ctrl+b`, 워크스페이스·탭·패널 키맵 |
 | [Lazygit](lazygit.md) | `lazygit/.config/lazygit/config.yml` | 기본 이동·스테이징·커밋·브랜치·원격 키맵, Neovim 편집기 지정 |
 | [Lazydocker](lazydocker.md) | `lazydocker/.config/lazydocker/config.yml` | 기본 패널 이동·로그·컨테이너·Compose 조작 키맵 |
-| [Yazi](yazi.md) | `yazi/.config/yazi/` | `smart-enter`·`bookmarks`·`compress` 플러그인, 커스텀 키맵, 파일 opener |
+| [Yazi](yazi.md) | `yazi/.config/yazi/` | 기본 이동·선택·파일 조작·검색·탭 키맵, macOS 재정의·북마크·압축 |
 | [Kitty](kitty.md) | `kitty/.config/kitty/kitty.conf` | Catppuccin Mocha, `splits`/`stack` 레이아웃, 창·탭·리사이즈 키맵 |
 | [Ghostty](ghostty.md) | `ghostty/.config/ghostty/config` | Catppuccin Mocha, 4방향 분할, Kitty와 통일된 키맵 체계, Inspector |
 | [AeroSpace](aerospace.md) | `aerospace/.config/aerospace/aerospace.toml` | `Alt` 기반 타일링 창 관리, 1~9 워크스페이스, 앱 자동 배치·플로팅 규칙 |
