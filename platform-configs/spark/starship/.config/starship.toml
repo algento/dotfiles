@@ -1,4 +1,112 @@
+"$schema" = 'https://starship.rs/config-schema.json'
+
+# DGX Spark starship 설정 (bash + ble.sh)
+# - 한 줄 프롬프트. 형식은 `format`에 나열한 모듈만 보여 줍니다.
+# - Nerd Font 글리프(git 브랜치 등)를 그대로 씁니다. 글꼴은 `install.sh --fonts`로 설치합니다.
+# - 색은 tmux·yazi·bat과 맞춰 Catppuccin Mocha 팔레트를 씁니다.
+# 확인: starship timings / starship explain / starship config
+
+palette = "catppuccin_mocha"
 add_newline = false
+
+format = """
+$username\
+$hostname\
+$directory\
+$git_branch\
+$git_state\
+$git_status\
+$python\
+$rust\
+$c\
+$cmake\
+$docker_context\
+$cmd_duration\
+$jobs\
+$status\
+$character"""
 
 [line_break]
 disabled = true
+
+# SSH 접속 중일 때만 보입니다(기본 동작). 접속 위치를 구분하려고 호스트도 같이 표시합니다.
+[username]
+style_user = "bold peach"
+style_root = "bold red"
+format = "[$user]($style) in "
+
+[hostname]
+ssh_only = true
+style = "bold green"
+format = "[$ssh_symbol$hostname]($style) in "
+
+[directory]
+style = "bold sapphire"
+truncation_length = 3
+truncation_symbol = "…/"
+# 저장소 안에서도 전체 경로를 보여 줍니다(기본값은 저장소 루트부터만 표시해 "…/dotfiles"처럼 보임).
+truncate_to_repo = false
+read_only_style = "red"
+
+[git_branch]
+style = "bold mauve"
+
+[git_status]
+style = "bold red"
+
+# 프로젝트 이름·버전(📦 v0.1.0)은 노이즈라 숨깁니다.
+[package]
+disabled = true
+
+[python]
+style = "yellow"
+
+[rust]
+style = "peach"
+
+[cmd_duration]
+min_time = 3000
+style = "yellow"
+format = "took [$duration]($style) "
+
+[jobs]
+style = "bold blue"
+
+# 직전 명령이 실패하면 종료 코드를 보여 줍니다.
+[status]
+disabled = false
+symbol = "✘ "
+style = "bold red"
+format = "[$symbol$status]($style) "
+
+[character]
+success_symbol = "[❯](bold green)"
+error_symbol = "[❯](bold red)"
+
+[palettes.catppuccin_mocha]
+rosewater = "#f5e0dc"
+flamingo = "#f2cdcd"
+pink = "#f5c2e7"
+mauve = "#cba6f7"
+red = "#f38ba8"
+maroon = "#eba0ac"
+peach = "#fab387"
+yellow = "#f9e2af"
+green = "#a6e3a1"
+teal = "#94e2d5"
+sky = "#89dceb"
+sapphire = "#74c7ec"
+blue = "#89b4fa"
+lavender = "#b4befe"
+text = "#cdd6f4"
+subtext1 = "#bac2de"
+subtext0 = "#a6adc8"
+overlay2 = "#9399b2"
+overlay1 = "#7f849c"
+overlay0 = "#6c7086"
+surface2 = "#585b70"
+surface1 = "#45475a"
+surface0 = "#313244"
+base = "#1e1e2e"
+mantle = "#181825"
+crust = "#11111b"

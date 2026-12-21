@@ -22,7 +22,7 @@ DGX Spark(aarch64, DGX OS 7 · Ubuntu 24.04, Bash) 장비의 구성 요약입니
 | `home` | `.stow-local-ignore` | Stow 기본 무시 목록에서 `\.gitignore`만 뺀 목록. 기본값이면 `~/.gitignore`가 연결되지 않음 |
 | `lazygit` | `~/.config/lazygit/config.yml` | `editPreset: nvim` |
 | `bat` | `~/.config/bat/` | 테마 `Catppuccin Mocha`. 테마 파일(`themes/*.tmTheme`)은 [catppuccin/bat](https://github.com/catppuccin/bat)에서 받은 것이고, 새로 연결한 뒤 `bat cache --build` 필요 |
-| `starship` | `~/.config/starship.toml` | 한 줄 프롬프트, 추가 줄바꿈 없음 |
+| `starship` | `~/.config/starship.toml` | 한 줄 프롬프트. `format`으로 모듈 순서를 고정(사용자·호스트·경로·git·python·rust·c·cmake·docker·소요 시간·작업·종료 코드). Catppuccin Mocha 팔레트, Nerd Font 글리프 사용, `package` 숨김, 경로 3단계 축약(저장소 안에서도 전체 경로), 3초 이상 걸린 명령만 소요 시간 표시, 실패 시 종료 코드 표시 |
 | `ghostty` | `~/.config/ghostty/config` | GTK 단일 인스턴스, 마지막 창을 닫아도 프로세스 유지. 글꼴은 macOS 설정을 따름: JetBrainsMono Nerd Font + Noto Sans CJK KR, 14pt, 셀 너비 -6%, 합자(calt·liga·dlig). `config.ghostty`(0바이트)가 같이 있으나 영향 없음 |
 | `kitty` | `~/.config/kitty/kitty.conf` | 글꼴만 macOS 설정에서 가져옴: JetBrainsMono Nerd Font 14pt, `modify_font cell_width 94%`(kitty 0.32.2에서 파싱 확인). 테마·창·키 매핑은 적용하지 않음 |
 | `nvim` | `~/.config/nvim/` | [LazyVim starter](https://github.com/LazyVim/starter) + `vim-tmux-navigator`(macOS와 같은 파일, `C-h/j/k/l`로 nvim 창과 tmux 패널을 이어서 이동). `lazy-lock.json`으로 플러그인 버전 고정 |
