@@ -26,6 +26,7 @@ brew "lazydocker"
 brew "btop"
 brew "bat"         # cat 대체, 구문 강조
 brew "markdownlint-cli2"  # 마크다운 린터(Neovim lang.markdown, node 의존성 포함)
+brew "llvm"  # clangd·clang-tidy 포함(Neovim lang.clangd, Mason에 arm64 clangd 없음)
 brew "eza"         # ls 대체
 brew "git-delta"   # git diff pager (.gitconfig의 core.pager)
 brew "yq"          # YAML 처리
