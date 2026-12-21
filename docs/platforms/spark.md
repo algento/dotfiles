@@ -47,6 +47,7 @@ bash scripts/setup.sh platform spark --package home --package starship
 | ble.sh | `~/.local/share/blesh/` | 외부 저장소를 clone·make하여 설치. 로드는 `home` 패키지의 `.bashrc` | 수동 설치 |
 | bob | `~/.local/share/bob/`, `/usr/local/bin/nvim` | Neovim `0.12.0` 선택. `/usr/local/bin/nvim`은 bob 실행 파일로의 링크 | 수동 구성 |
 | GitHub 인증 | `~/.config/gh/hosts.yml` | gh 토큰은 **평문 파일**에 저장(아래 보안 참고). git의 credential helper 설정은 `home` 패키지의 `.gitconfig` | 미관리 |
+| Neovim LSP 서버(clangd·rust-analyzer) | `/home/linuxbrew/.linuxbrew/bin/clangd`(brew `llvm` 23.1.8), `~/.cargo/bin/rust-analyzer`(rustup 컴포넌트 1.100.1) | Mason에 arm64용 clangd가 없어 `.Brewfile`의 `llvm`을 쓰고 `lua/plugins/lsp.lua`에서 `clangd = { mason = false }`로 직접 활성화. rust-analyzer는 `rust.sh`의 `rustup component add rust-analyzer`. C++·Rust 버퍼에서 서버 연결 확인 | 스크립트 관리 |
 | tmux 플러그인(TPM) | `~/.tmux/plugins/` | `core.sh`가 TPM을 clone하고 `post_setup.sh`가 플러그인을 설치(수동은 tmux에서 `C-s I`) | 스크립트 관리 |
 | btop·lazydocker | `~/.config/btop/`, `~/.config/lazydocker/` | btop은 자동 생성 설정, lazydocker는 장비에 있는 설정 | 미관리 |
 | Isaac ROS | `~/workspaces/isaac_ros-dev/` | 경로는 `.bashrc`의 `ISAAC_ROS_WS` | 수동 구성 |

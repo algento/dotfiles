@@ -227,38 +227,13 @@ Spark 쪽 파일은 `lua/config/keymaps.lua`와 `lua/plugins/`의 `harpoon` `out
 | Spark에 추가 | `a=` `i=` `l=` `r=` | 대입문 텍스트 오브젝트(`lookahead`·주변 공백 포함은 macOS와 같음) |
 | Spark에 추가 | `nvim-ufo`, `zR` `zM` | macOS와 같은 설정(LSP 우선·들여쓰기, `foldcolumn=1`, `foldlevel=99`) |
 | Spark를 macOS에 맞춤 | 자동완성 `<Tab>` `<S-Tab>` | blink `super-tab`. LazyVim의 `<CR>` 수락은 쓰지 않고 `<C-y>` 수락은 유지 |
-| macOS 전용 | `-`(Oil), `<D-s>`, `<leader>fl`, `<leader>na` `pa` `nm` `pm`(스왑) | `<D-s>`는 `<C-s>`가 tmux 접두사라 제외 |
-| 보류 | Obsidian `<leader>on` `oo` `os` `ob` `ot`, `<leader>ip` | Spark에 vault(`~/Github/sejong-wiki`)가 없어 미적용 |
-| 미정 | CMake `<leader>cmg` `cmb` `cmr` `cmd` `cmt`, Clangd `<leader>caS` | LazyVim의 `<leader>cm`(Mason)과 접두사 충돌. Spark는 clangd도 미설치 |
+| Spark에 추가 | `<leader>na` `pa` `nm` `pm` | 인자·함수 스왑(`lua/plugins/treesitter.lua`). `<leader>n`(알림 기록)과 접두사가 같아 `<leader>n` 단독 입력은 timeout 후 실행됨(양쪽 동일) |
+| macOS 전용 | `-`(Oil), `<D-s>`, `<leader>fl` | `<D-s>`는 `<C-s>`가 tmux 접두사라 제외 |
+| 미적용(결정) | Obsidian `<leader>on` `oo` `os` `ob` `ot`, `<leader>ip` | Spark에 vault(`~/Github/sejong-wiki`)가 없어 미적용 |
+| Spark에 추가 | CMake `<leader>cmg` `cmb` `cmr` `cmd` `cmt`, Clangd `<leader>caS` | `lua/plugins/cmake.lua`. LazyVim의 `<leader>cm`(Mason)과 접두사가 같아 `cm` 단독 입력은 timeout 후 Mason이 열림(기능은 유지). macOS는 반대로 `cm` 단독 키가 없어 Mason은 `:Mason` |
 
 > macOS 쪽 변경은 구문만 확인했고 실행은 확인하지 못했습니다. Spark는 `maparg`로 키 등록을 확인했습니다.
-> Spark에는 `rust-analyzer` 컴포넌트가 없어 Rust LSP 키(`dr` 등)는 서버 연결 후 확인하지 못했습니다.
-
---- | :--- | :--- |
-| 같은 키·같은 기능 | `<leader>ff` `fb` `fr` `fc` `sg` `sw` `sh` `sk` `ss` `sS` `sD` `sd` `sR`, `<leader>cd`, `<leader>.`, `<leader>ft`(루트 기준), 텍스트 오브젝트 `af` `ac` `ao` `au` `aa` | LazyVim 기본. macOS가 여기에 맞춤(검색 도구는 다름: macOS는 `fzf-lua`, Spark는 `snacks.picker`) |
-| 예외(macOS 방식 유지) | `<leader>/` | 현재 버퍼 줄 검색. Spark는 `Snacks.picker.lines()`로 덮어쓰며 프로젝트 grep은 `<leader>sg` |
-| Spark에 추가 | `<leader>sx` | 커서 아래 WORD 검색(LazyVim에 대응 키 없음) |
-| Spark에 추가 | `<leader>h` `<leader>y` `<leader>df` `<leader>lg` `<C-n>` `<leader>rn` `<leader>D` `<leader>th` | macOS와 같은 키(`<leader>th`는 Snacks 인레이 힌트 토글) |
-| Spark에 추가 | `<leader>ha` `hm` `h1`~`h4`, `<leader>o` | Harpoon, 아웃라인(`outline.nvim`) |
-| Spark에 추가 | `<leader>rb` `rt` `rr` `re` `rc` | Rust 버퍼 전용(`lua/plugins/rust.lua`). cargo build/test(플로트 터미널)·runnables·매크로 전개·Cargo.toml. `<leader>dr`(Debuggables)은 LazyVim 기본과 같음 |
-| Spark에 추가 | `<leader>cL` | 수동 린트(`nvim-lint`). macOS도 `<leader>l`에서 `cL`로 변경 |
-| Spark에서 macOS에 맞춤 | `<leader>do` `dt` `dT` | `do` = Step Over, `dt` = Step Out(macOS와 같음). LazyVim의 Terminate는 `dT`로 이동, Step Over는 `dO`도 유지 |
-| macOS 전용 | `-`(Oil), `<D-s>`, `<leader>fl`, Obsidian·`img-clip`·Sidekick(`<leader>o*` `ip` `a*`) | Spark 미적용(`<D-s>`는 `<C-s>`가 tmux 접두사라 제외, Obsidian은 vault 경로 의존) |
-| macOS를 LazyVim에 맞춤 | Git `<leader>ghs` `ghr` `ghp` `ghd`(이전 `gs` `gr` `gp` `gd`), `<leader>gb` | Spark는 LazyVim 기본(`gh*`, Git Status `gs`, Git Diff `gd`, GitHub PR `gp`)을 그대로 씀 |
-| macOS를 LazyVim에 맞춤 | 디버거 `dO` `dT` `dB` `dC` `dl` `dP` `dg` `dj` `dk` `ds` `dr` `da` `de` `dw` | LazyVim dap.core와 같은 키를 macOS에 추가. `do`/`dt`는 macOS 방식(Step Over/Out)을 Spark가 따르므로 양쪽 같음 |
-| macOS를 LazyVim에 맞춤 | Flash `s` `S` `r` `R` `<C-Space>`, 참조 이동 `]]` `[[` `<A-n>` `<A-p>` | Spark는 LazyVim 기본 |
-| Spark에 추가 | `ys` `ds` `cs` | `mini.surround`(`lua/plugins/surround.lua`). LazyVim extra의 `gsa`/`gsd`/`gsr` 대신 macOS 키 사용 |
-| Spark를 macOS에 맞춤 | 자동완성 `<Tab>`/`<S-Tab>` | blink `super-tab`(`lua/plugins/blink.lua`). LazyVim의 `<CR>` 수락은 쓰지 않으며 `<C-y>` 수락은 유지 |
-| Spark에 추가 | `a=` `i=` `l=` `r=` | 대입문 텍스트 오브젝트(`lua/plugins/treesitter.lua`, `lookahead`·주변 공백 포함은 macOS와 같음) |
-| Spark에 추가 | `nvim-ufo`, `zR` `zM` | `lua/plugins/ufo.lua`. macOS와 같은 설정(LSP 우선·들여쓰기, `foldcolumn=1`, `foldlevel=99`) |
-| macOS를 LazyVim에 맞춤 | Sidekick `<C-.>` | 토글에서 포커스 이동으로 변경(열고 닫기는 `<leader>aa`) |
-| Spark에 추가 | Sidekick `<leader>aa` `as` `ad` `at` `af` `av` `ap` `ac`, `<C-.>` | `ai.sidekick` extra(`lazyvim.json`) + `lua/plugins/sidekick.lua`(NES 끔, tmux, `ac` 추가). macOS와 같은 설정 |
-| 보류 | Obsidian `<leader>on` `oo` `os` `ob` `ot`, `<leader>ip` | Spark에 vault(`~/Github/sejong-wiki`)가 없어 미적용 |
-| 차이 유지 | `<leader>na` `pa` `nm` `pm` | macOS 전용(스왑) |
-| macOS를 LazyVim에 맞춤 | Python 테스트 디버그 `<leader>dPt` `dPc` | 이전 `<leader>dpr`. Spark는 LazyVim lang.python 기본 |
-| macOS를 LazyVim에 맞춤 | `<leader>cS` | Trouble LSP 패널(이전 `<leader>cl`). Spark는 LazyVim 기본 `cS`, `cl`은 LSP Info |
-
-> macOS 쪽 변경은 구문만 확인했고 실행은 확인하지 못했습니다. Spark는 `maparg`로 키 등록을 확인했습니다.
+> Spark에서 Rust(`rust-analyzer`)와 C/C++(`clangd`) 서버가 붙은 버퍼의 키 등록은 확인했습니다. 실제 기능 동작은 확인하지 못했습니다.
 
 ---
 
