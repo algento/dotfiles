@@ -13,7 +13,7 @@
 | Neovim | `nvim/.config/nvim/` | `~/.config/nvim/`에 Stow 연결 | Neovim 0.12 네이티브 LSP, Treesitter `main`, C/C++·Rust·Python 스택 ([상세·키맵](../apps/nvim.md)) |
 | 창·키보드 | `aerospace/.config/aerospace/`, `karabiner/.config/karabiner/` | 해당 `~/.config/` 폴더에 연결 | AeroSpace 창 관리·Karabiner 키보드 설정 |
 | 터미널 | `ghostty/.config/ghostty/`, `kitty/.config/kitty/` | 해당 `~/.config/` 폴더에 연결 | 터미널 표시·입력 설정 |
-| CLI·미디어 | `bat`, `lazygit`, `lazydocker`, `yazi`, `mpv` 패키지 | 각 `~/.config/<도구>/`에 연결 | bat 테마와 각 도구 설정 |
+| CLI·미디어 | `bat`, `lazygit`, `lazydocker`, `yazi`, `mpv` 패키지 | 각 `~/.config/<도구>/`에 연결 | bat 테마와 각 도구 설정. [Lazygit 기본 키맵](../apps/lazygit.md) · [Lazydocker 기본 키맵](../apps/lazydocker.md) |
 | 문서 검사 | `vale/.vale.ini` | `~/.vale.ini`에 연결 | Vale 검사 설정 |
 | 에이전트 | `agents/` | Stow와 `sync-agents` 병합 | 공용 스킬·MCP·사용자 설정. Codex·Claude 런타임 설정은 로컬 실파일 유지 |
 | 설치 목록 | `home/.Brewfile`, `Brewfile.common`, `Brewfile.vscode` | 홈 연결 및 설치 모듈에서 원본 읽기 | GUI 앱·공용 CLI·VS Code 확장 선언 |
@@ -29,6 +29,11 @@ bash scripts/setup.sh platform macos --package home --package nvim
 
 에이전트의 관리 키 병합·백업은 [에이전트 설정 관리](../agents/global-management.md)를 따릅니다.
 Stow 연결만으로 앱 설치나 MCP 서버 연결이 완료되지는 않습니다.
+
+[앱별 키맵 가이드](../apps/README.md)는 macOS 설정 기준입니다. Neovim은 macOS 커스텀 구성이고
+DGX Spark의 LazyVim 구성과 다릅니다. [tmux](../apps/tmux.md)는 기본 키맵에 macOS Prefix `Ctrl+s`를
+적용해 읽습니다. [Herdr TUI](../apps/herdr.md)는 설치된 `0.9.5`의 기본 키맵을 정리했으며,
+현재 Herdr 설정은 이 저장소의 Stow 관리 대상이 아닙니다.
 
 **설정과 설치의 차이:** 현재 `.zshrc`에는 `~/miniforge3`의 Conda 초기화가 남아 있지만,
 설치 모듈은 pyenv·uv를 구성합니다. 기존 원본의 불일치이며 이번 문서 작업에서 설정 파일은

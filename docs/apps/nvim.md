@@ -5,6 +5,9 @@
 - **버전 기준:** Neovim `v0.12.0` (`bob` 관리), `lazy.nvim` 직접 구성
 - **플랫폼 차이:** DGX Spark는 [LazyVim starter](../platforms/spark.md) 기반이며, macOS는 기존 키맵과 Obsidian·Oil·Sidekick 워크플로우를 유지하는 커스텀 구성입니다.
 
+이 문서의 키맵은 **macOS 설정 원본 기준**입니다. Neovim 기본 키맵과 플러그인·사용자 키맵을 포함하며,
+DGX Spark·Ubuntu·Windows·WSL에 동일하게 적용된다고 가정하지 않습니다.
+
 ---
 
 ## 1. 디렉터리 구조

@@ -8,7 +8,7 @@
 | 문서 | 읽는 때 |
 | :--- | :--- |
 | [플랫폼별 설정](platforms/README.md) | macOS·Ubuntu ARM·Windows 11·WSL·DGX Spark의 설정 위치와 적용 범위를 확인할 때 |
-| [앱별 설정 · 키맵](apps/README.md) | Neovim·tmux·Yazi·Kitty·Ghostty·AeroSpace의 커스텀 설정과 단축키를 찾아볼 때 |
+| [앱별 설정 · 키맵](apps/README.md) | macOS 기준 Neovim·tmux·Herdr·Lazygit·Lazydocker·Yazi·Kitty·Ghostty·AeroSpace의 설정과 기본·커스텀 키맵을 찾아볼 때 |
 | [에이전트 설정 관리](agents/global-management.md) | Stow와 관리 항목 병합의 역할, 적용·복구 명령을 확인할 때 |
 | [MCP 설정](agents/global-mcp.md) | 서버 명세·출처·인증 참조와 연결 검사 범위를 확인할 때 |
 | [공유 스킬 관리](agents/shared-skills.md) | 공용 원본·에이전트 연결·선택 설치·갱신 기준을 확인할 때 |
@@ -26,6 +26,7 @@ DGX Spark는 [구성 요약](platforms/spark.md)과 [수동 설정 상세 기록
 
 | 로그 | 내용 |
 | :--- | :--- |
+| [macos-2026-12-21](../logs/macos-2026-12-21.md) | Neovim Rust 안내, macOS 문서 범위 명시, tmux·Herdr·Lazygit·Lazydocker 기본 키맵 |
 | [spark-2026-12-06](../logs/spark-2026-12-06.md) | DGX Spark 설정 실측, Stow 패키지 적용, 설치 스크립트 셸 분기, Rust 설치 |
 
 ## 과거 기록
