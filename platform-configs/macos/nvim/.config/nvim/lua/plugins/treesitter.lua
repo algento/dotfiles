@@ -106,23 +106,13 @@ return {
       local swap = require("nvim-treesitter-textobjects.swap")
       local move = require("nvim-treesitter-textobjects.move")
 
+      -- 함수·클래스·조건문·반복문·인자 오브젝트는 mini.ai(editting.lua)가 담당합니다(LazyVim과 같은 키).
+      -- 여기에는 mini.ai에 없는 대입문 오브젝트만 둡니다.
       local select_maps = {
         ["a="] = { "@assignment.outer", "Select outer assignment" },
         ["i="] = { "@assignment.inner", "Select inner assignment" },
         ["l="] = { "@assignment.lhs", "Select assignment LHS" },
         ["r="] = { "@assignment.rhs", "Select assignment RHS" },
-        ["aa"] = { "@parameter.outer", "Select outer parameter" },
-        ["ia"] = { "@parameter.inner", "Select inner parameter" },
-        ["ai"] = { "@conditional.outer", "Select outer conditional" },
-        ["ii"] = { "@conditional.inner", "Select inner conditional" },
-        ["al"] = { "@loop.outer", "Select outer loop" },
-        ["il"] = { "@loop.inner", "Select inner loop" },
-        ["af"] = { "@call.outer", "Select outer function call" },
-        ["if"] = { "@call.inner", "Select inner function call" },
-        ["am"] = { "@function.outer", "Select outer function def" },
-        ["im"] = { "@function.inner", "Select inner function def" },
-        ["ac"] = { "@class.outer", "Select outer class" },
-        ["ic"] = { "@class.inner", "Select inner class" },
       }
       for lhs, spec in pairs(select_maps) do
         vim.keymap.set({ "x", "o" }, lhs, function()
@@ -146,8 +136,8 @@ return {
 
       -- Move
       local move_next_start = {
-        ["]f"] = { "@call.outer", "textobjects", "Next function call start" },
-        ["]m"] = { "@function.outer", "textobjects", "Next function def start" },
+        ["]f"] = { "@function.outer", "textobjects", "Next function start" },
+        ["]a"] = { "@parameter.inner", "textobjects", "Next parameter start" },
         ["]c"] = { "@class.outer", "textobjects", "Next class start" },
         ["]i"] = { "@conditional.outer", "textobjects", "Next conditional start" },
         ["]l"] = { "@loop.outer", "textobjects", "Next loop start" },
@@ -161,8 +151,8 @@ return {
       end
 
       local move_next_end = {
-        ["]F"] = { "@call.outer", "Next function call end" },
-        ["]M"] = { "@function.outer", "Next function def end" },
+        ["]F"] = { "@function.outer", "Next function end" },
+        ["]A"] = { "@parameter.inner", "Next parameter end" },
         ["]C"] = { "@class.outer", "Next class end" },
         ["]I"] = { "@conditional.outer", "Next conditional end" },
         ["]L"] = { "@loop.outer", "Next loop end" },
@@ -174,8 +164,8 @@ return {
       end
 
       local move_prev_start = {
-        ["[f"] = { "@call.outer", "Prev function call start" },
-        ["[m"] = { "@function.outer", "Prev function def start" },
+        ["[f"] = { "@function.outer", "Prev function start" },
+        ["[a"] = { "@parameter.inner", "Prev parameter start" },
         ["[c"] = { "@class.outer", "Prev class start" },
         ["[i"] = { "@conditional.outer", "Prev conditional start" },
         ["[l"] = { "@loop.outer", "Prev loop start" },
@@ -187,8 +177,8 @@ return {
       end
 
       local move_prev_end = {
-        ["[F"] = { "@call.outer", "Prev function call end" },
-        ["[M"] = { "@function.outer", "Prev function def end" },
+        ["[F"] = { "@function.outer", "Prev function end" },
+        ["[A"] = { "@parameter.inner", "Prev parameter end" },
         ["[C"] = { "@class.outer", "Prev class end" },
         ["[I"] = { "@conditional.outer", "Prev conditional end" },
         ["[L"] = { "@loop.outer", "Prev loop end" },

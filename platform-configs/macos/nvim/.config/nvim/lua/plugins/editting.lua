@@ -33,11 +33,34 @@ return {
       },
     },
   },
-  -- mini.ai (확장 텍스트 오브젝트)
+  -- mini.ai (확장 텍스트 오브젝트): 키는 LazyVim(Spark)과 같게 맞춤
+  --   f 함수 정의 / c 클래스 / o 블록·조건문·반복문 / u·U 함수 호출 / t 태그 / d 숫자 / e 대소문자 단어
+  --   (이전 macOS: am·im 함수 정의, af·if 함수 호출, ai·al 조건문·반복문 → 위 키로 변경)
   {
     "nvim-mini/mini.ai",
     event = "VeryLazy",
-    opts = { n_lines = 500 },
+    opts = function()
+      local ai = require("mini.ai")
+      return {
+        n_lines = 500,
+        custom_textobjects = {
+          o = ai.gen_spec.treesitter({
+            a = { "@block.outer", "@conditional.outer", "@loop.outer" },
+            i = { "@block.inner", "@conditional.inner", "@loop.inner" },
+          }),
+          f = ai.gen_spec.treesitter({ a = "@function.outer", i = "@function.inner" }),
+          c = ai.gen_spec.treesitter({ a = "@class.outer", i = "@class.inner" }),
+          t = { "<([%p%w]-)%f[^<%w][^<>]->.-</%1>", "^<.->().*()</[^/]->$" },
+          d = { "%f[%d]%d+" },
+          e = {
+            { "%u[%l%d]+%f[^%l%d]", "%f[%S][%l%d]+%f[^%l%d]", "%f[%P][%l%d]+%f[^%l%d]", "^[%l%d]+%f[^%l%d]" },
+            "^().*()$",
+          },
+          u = ai.gen_spec.function_call(),
+          U = ai.gen_spec.function_call({ name_pattern = "[%w_]" }),
+        },
+      }
+    end,
   },
   -- Code Folding (기존 nvim-ufo 유지)
   {

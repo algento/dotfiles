@@ -166,8 +166,9 @@ rust-analyzer 클라이언트를 확인한 뒤 `K`, `gd`, `<Space>ca`를 시험�
 | `gcc` / `gc` | Normal / Visual | 줄 / 선택 영역 주석 (Neovim 내장 + `ts-comments`) | `comments.lua` |
 | `ys` / `ds` / `cs` | Normal | 둘러싸기 추가 / 삭제 / 변경 (`mini.surround`) | `editting.lua` |
 | `zR` / `zM` | Normal | 모든 코드 폴딩 열기 / 닫기 (`nvim-ufo`) | `editting.lua` |
-| `am`/`im`, `ac`/`ic`, `af`/`if`, `aa`/`ia` | Visual, Operator | 함수 정의 / 클래스 / 호출 / 인자 선택 | `treesitter.lua` |
-| `]m`/`[m`, `]c`/`[c`, `]f`/`[f` | Normal, Visual | 다음 / 이전 함수·클래스·호출 이동 | `treesitter.lua` |
+| `af`/`if`, `ac`/`ic`, `ao`/`io`, `au`/`iu`, `aa`/`ia` | Visual, Operator | 함수 정의 / 클래스 / 블록·조건문·반복문 / 함수 호출 / 인자 선택 (`mini.ai`, LazyVim과 같은 키. 이전 `am`·`im`은 `af`·`if`로, 이전 `af`·`if`(호출)는 `au`·`iu`로, `ai`·`al`은 `ao`로 변경) | `editting.lua` |
+| `a=`/`i=`/`l=`/`r=` | Visual, Operator | 대입문 전체 / 안쪽 / 좌변 / 우변 선택 | `treesitter.lua` |
+| `]f`/`[f`, `]c`/`[c`, `]a`/`[a` | Normal, Visual | 다음 / 이전 함수·클래스·인자 이동 (이전 `]m`·`[m`은 `]f`·`[f`로 변경, 호출 이동 제거) | `treesitter.lua` |
 | `<leader>na`/`pa`, `<leader>nm`/`pm` | Normal | 인자 / 함수 위치 스왑 | `treesitter.lua` |
 
 ### Obsidian · 마크다운 · AI (`obsidian.nvim`, `img-clip`, `sidekick.nvim`)
