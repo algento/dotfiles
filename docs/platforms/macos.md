@@ -8,7 +8,7 @@
 | 설정 | 원본 — `platform-configs/macos/` 기준 | 적용 위치·방법 | 주요 구성 |
 | :--- | :--- | :--- | :--- |
 | 셸 | `home/.zshrc`, `.zshenv`, `.bashrc`, `.p10k.zsh`, `.fzf.*` | 홈의 같은 이름으로 Stow 연결 | Oh My Zsh·Powerlevel10k, Git·fzf·VS Code·자동완성·구문 강조 플러그인, zoxide 초기화 |
-| Git·tmux | `home/.gitconfig`, `.gitignore`, `.tmux.conf` | 홈에 Stow 연결 | Git 사용자 설정·제외 규칙·tmux 설정 |
+| Git·tmux | `home/.gitconfig`, `.gitignore`, `.tmux.conf` | 홈에 Stow 연결 | Git 사용자 설정, `pull.rebase = true`, 제외 규칙, tmux 설정 |
 | 편집·포맷 | `home/.vimrc`, `.editorconfig`, `.gdbinit`, `.cmake-format.yaml` | 홈에 Stow 연결 | Vim·EditorConfig·GDB·CMake 포맷 설정 |
 | Neovim | `nvim/.config/nvim/` | `~/.config/nvim/`에 Stow 연결 | Neovim 0.12 네이티브 LSP, Treesitter `main`, C/C++·Rust·Python 스택 ([상세·키맵](../apps/nvim.md)) |
 | 창·키보드 | `aerospace/.config/aerospace/`, `karabiner/.config/karabiner/` | 해당 `~/.config/` 폴더에 연결 | AeroSpace 창 관리·Karabiner 키보드 설정 |
