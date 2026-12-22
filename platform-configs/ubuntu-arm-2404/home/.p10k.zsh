@@ -1,0 +1,1 @@
+../../macos/home/.p10k.zsh

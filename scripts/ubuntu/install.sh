@@ -7,6 +7,25 @@
 # Exit immediately if a command exits with a non-zero status
 set -e
 
+case "${1:-}" in
+    --tiling)
+        shift
+        exec bash "$(dirname "${BASH_SOURCE[0]}")/../install.sh" --tiling "$@" --ubuntu-version 24.04
+        ;;
+    -h|--help)
+        echo "Ubuntu 24.04 VMware 초기 설정: bash scripts/ubuntu/install.sh (재부팅 포함)"
+        echo "Forge 설치: bash scripts/ubuntu/install.sh --tiling [--dry-run]"
+        echo "일반 데스크톱 설치 계획: bash scripts/ubuntu/install-24.04.sh --dry-run"
+        exit 0
+        ;;
+    "")
+        ;;
+    *)
+        echo "지원하지 않는 옵션입니다: $1. --help를 확인하세요." >&2
+        exit 1
+        ;;
+esac
+
 echo '-- Update and Upgrade apt'
 sudo apt update
 sudo apt upgrade

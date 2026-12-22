@@ -121,14 +121,19 @@ bash scripts/setup.sh app cpp --target /tmp/my-cpp-project
 bash scripts/install.sh --help
 bash scripts/install.sh --macos --core --python --rust --dry-run
 bash scripts/install.sh --macos --core --python --rust
+# Ubuntu GNOME Desktop: 개발 환경, 데스크톱 앱, 터미널, 창 관리
+bash scripts/ubuntu/install-24.04.sh --dry-run
+bash scripts/ubuntu/install-26.04.sh --dry-run
 # Ubuntu/WSL: --macos 대신 --ubuntu 사용, 기본 셸은 --shell bash|zsh로 선택
 # DGX Spark: bash 고정, Spark Brewfile 사용 (docs/platforms/spark.md)
 ```
 
 `--macos`·`--ubuntu` 설치 단계는 `setup.sh platform`을 통해 홈 설정도 연결합니다.
-앱별 설정은 대상 경로가 다르므로 bootstrap에서 자동 적용하지 않습니다.
-`scripts/ubuntu/`의 개별 스크립트는 패키지 설치·재부팅 등 별도 작업이 포함된 수동 도구이며,
-공통 bootstrap이 자동으로 호출하지 않습니다. `scripts/legacy/`와 `backup/`도 자동 적용하지 않습니다.
+Ubuntu Desktop bootstrap은 새 VS Code 프로필과 기존 Obsidian vault의 누락된 스니펫도 설정합니다.
+Ubuntu GNOME에서 창 타일링만 추가하려면 `bash scripts/install.sh --tiling`을 실행합니다.
+버전별 설치 범위와 실행 조건은 [Ubuntu 설치 안내](docs/platforms/ubuntu-arm-2404.md#install)에 있습니다.
+`scripts/ubuntu/install.sh`의 기본 실행은 VMware 도구 설치와 재부팅을 포함합니다.
+Docker·NVIDIA용 보조 스크립트와 `scripts/legacy/`, `backup/`은 개별 작업에 사용합니다.
 
 ## 에이전트 설정
 

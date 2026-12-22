@@ -59,7 +59,7 @@ if [ "$OS_TYPE" != "macOS" ]; then
 
     if has_command python3; then
         run_cmd python3 - "$HOME/.claude/settings.json" <<'PY'
-import json, sys
+import json, os, sys
 from pathlib import Path
 path = Path(sys.argv[1])
 data = json.loads(path.read_text()) if path.exists() else {}
@@ -67,10 +67,11 @@ want = {"theme": "auto", "statusLine": {"type": "command", "command": "bash ~/.c
 added = [k for k in want if k not in data]
 for k in added:
     data[k] = want[k]
-perms = data.setdefault("permissions", {})
-if "defaultMode" not in perms:
-    perms["defaultMode"] = "auto"
-    added.append("permissions.defaultMode")
+if os.environ.get("UBUNTU_DESKTOP") != "1":
+    perms = data.setdefault("permissions", {})
+    if "defaultMode" not in perms:
+        perms["defaultMode"] = "auto"
+        added.append("permissions.defaultMode")
 if added:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n")

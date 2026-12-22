@@ -1,0 +1,2 @@
+# Ubuntu GNOME 데스크톱에만 설치합니다.
+cask "zotero"

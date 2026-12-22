@@ -1,4 +1,10 @@
 #------------------------------------------------------------------------------#
+# Ubuntu CLI 경로는 Oh My Zsh 플러그인보다 먼저 로드합니다.
+export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$HOME/.local/share/bob/nvim-bin:$PATH"
+if [[ -x /home/linuxbrew/.linuxbrew/bin/brew ]]; then
+    eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+fi
+
 # Path to your oh-my-zsh installation.
 #------------------------------------------------------------------------------#
 export ZSH=$HOME/.oh-my-zsh
@@ -65,7 +71,7 @@ fi
 #------------------------------------------------------------------------------#
 # update your ~/.zshrc file
 # [ -f ~/.fzf.zsh ] && source ~/.fzf.zsh
-# eval "$(fzf --zsh)"
+# command -v fzf >/dev/null 2>&1 && eval "$(fzf --zsh)"
 plugins=(
   git
   fzf
@@ -114,57 +120,17 @@ source $ZSH/oh-my-zsh.sh
 #------------------------------------------------------------------------------#
 # Python
 #------------------------------------------------------------------------------#
-# Conda
-export CONDA_HOME="$HOME/miniforge3"
-export PATH="$CONDA_HOME/bin:$PATH"
-source ${CONDA_HOME}/etc/profile.d/conda.sh
-
-# commented out by conda initialize
-# >>> conda initialize >>>
-# !! Contents within this block are managed by 'conda init' !!
-
-# __conda_setup="$('$CONDA_HOME/bin/conda' 'shell.zsh' 'hook' 2> /dev/null)"
-# if [ $? -eq 0 ]; then
-#     eval "$__conda_setup"
-# else
-#     if [ -f "$CONDA_HOME/etc/profile.d/conda.sh" ]; then
-# # . "$CONDA_HOME/etc/profile.d/conda.sh"  # commented out by conda initialize  # commented out by conda initialize
-#     else
-#        export PATH="$CONDA_HOME/bin:$PATH"  # commented out by conda initialize
-#     fi
-# fi
-# unset __conda_setup
-
-#<<< conda initialize <<<
-
-# for UV
-export PATH="$HOME/.local/bin:$PATH" # for uv
-
-#------------------------------------------------------------------------------#
-# C/C++
-#------------------------------------------------------------------------------#
-export PATH="/opt/homebrew/opt/llvm/bin:$PATH"
-# To install symlinks for compilers that will automatically use ccache
-export PATH="/opt/homebrew/opt/ccache/libexec/:$PATH"
-export LDFLAGS="-L/opt/homebrew/opt/llvm/lib"
-export CPPFLAGS="-I/opt/homebrew/opt/llvm/include"
-
+export PYENV_ROOT="$HOME/.pyenv"
+[[ ! -d "$PYENV_ROOT/bin" ]] || export PATH="$PYENV_ROOT/bin:$PATH"
+if command -v pyenv >/dev/null 2>&1; then
+    eval "$(pyenv init - zsh)"
+fi
 export VCPKG_ROOT="$HOME/vcpkg"
-
-#-------------------------------------------------------------------------------
-# Rust
-#-------------------------------------------------------------------------------
-export PATH="$PATH:$HOME/.cargo/bin"
-
-#------------------------------------------------------------------------------#
-# Latex setting
-#------------------------------------------------------------------------------#
-export PATH="/usr/local/texlive/2025/bin/universal-darwin:$PATH"
 
 #------------------------------------------------------------------------------#
 # fzf/fd
 #------------------------------------------------------------------------------#
-eval "$(fzf --zsh)"
+command -v fzf >/dev/null 2>&1 && eval "$(fzf --zsh)"
 
 # -- Use fd instead of fzf --
 export FZF_DEFAULT_COMMAND="fd --hidden --strip-cwd-prefix --exclude .git"
@@ -194,7 +160,7 @@ cyan="#2CF9ED"
 export FZF_DEFAULT_OPTS="--color=fg:${fg},bg:${bg},hl:${purple},fg+:${fg},bg+:${bg_highlight},hl+:${purple},info:${blue},prompt:${cyan},pointer:${cyan},marker:${cyan},spinner:${cyan},header:${cyan}"
 
 # --- setup fzf-git ---
-source ${ZSH_CUSTOM}/fzf-git/fzf-git.sh
+[[ ! -r "${ZSH_CUSTOM:-$ZSH/custom}/fzf-git/fzf-git.sh" ]] || source "${ZSH_CUSTOM:-$ZSH/custom}/fzf-git/fzf-git.sh"
 
 # --- setup fzf previewer ---
 show_file_or_dir_preview="if [ -d {} ]; then eza --tree --color=always {} | head -200; else bat -n --color=always --line-range :500 {}; fi"
@@ -232,14 +198,16 @@ alias ls="eza --color=always --long --git --icons=always --no-user"
 #------------------------------------------------------------------------------#
 # Zoxide (better cd)
 #------------------------------------------------------------------------------#
-eval "$(zoxide init zsh)"
+command -v zoxide >/dev/null 2>&1 && eval "$(zoxide init zsh)"
 # alias cd="z"
 
 #------------------------------------------------------------------------------#
 # thefuck
 #------------------------------------------------------------------------------#
-eval $(thefuck --alias)
-eval $(thefuck --alias fk)
+if command -v thefuck >/dev/null 2>&1; then
+    eval "$(thefuck --alias)"
+    eval "$(thefuck --alias fk)"
+fi
 
 #------------------------------------------------------------------------------#
 # Git
@@ -264,30 +232,10 @@ function y() {
     rm -f -- "$tmp"
 }
 
-export XDG_CONFIG_HOME="$HOME/.config"
+export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 
 #------------------------------------------------------------------------------#
-# brew setting
-#------------------------------------------------------------------------------#
-export PATH="/opt/homebrew/sbin:$PATH"
-export PATH="/opt/homebrew/bin:$PATH"
-
-#-------------------------------------------------------------------------------
-# Docker
-#-------------------------------------------------------------------------------
-
-# The following lines have been added by Docker Desktop to enable Docker CLI completions.
-fpath=(/Users/sejong/.docker/completions $fpath)
-autoload -Uz compinit
-compinit
-# End of Docker CLI completions
-
 export MY_VAULT="$HOME/Github/docs/obsidian-sync"
-
-#------------------------------------------------------------------------------#
-#- MATLAB Setting
-#------------------------------------------------------------------------------#
-# export PATH="/Applications/MATLAB_R2021b.app/bin:$PATH"
 
 #------------------------------------------------------------------------------#
 # MLOpsND protobuf error

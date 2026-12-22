@@ -53,6 +53,7 @@ trap_error() {
 detect_os() {
     export OS_TYPE="Unknown"
     export IS_WSL=0
+    export UBUNTU_VERSION=""
     
     local system_os
     system_os="$(uname -s)"
@@ -60,10 +61,13 @@ detect_os() {
     if [ "$system_os" = "Darwin" ]; then
         export OS_TYPE="macOS"
     elif [ "$system_os" = "Linux" ]; then
-        if [ -f /etc/os-release ]; then
-            . /etc/os-release
+        local os_release="${OS_RELEASE_FILE:-/etc/os-release}"
+        if [ -f "$os_release" ]; then
+            local ID="" VERSION_ID=""
+            . "$os_release"
             if [ "$ID" = "ubuntu" ]; then
                 export OS_TYPE="Ubuntu"
+                export UBUNTU_VERSION="$VERSION_ID"
             else
                 export OS_TYPE="Linux-Other"
             fi

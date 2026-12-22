@@ -14,7 +14,7 @@ Spark의 긴 명령·문제 해결 과정은 [상세 기록](references/spark-se
 | 플랫폼 | 설정 원본 | 적용 방식 | 문서 |
 | :--- | :--- | :--- | :--- |
 | macOS | `platform-configs/macos/` | Stow와 bootstrap 지원 | [macOS](macos.md) |
-| Ubuntu ARM | `platform-configs/ubuntu-arm-2404/` | Stow와 Ubuntu bootstrap 지원 | [Ubuntu ARM](ubuntu-arm-2404.md) |
+| Ubuntu 24.04·26.04 | `platform-configs/ubuntu-arm-2404/` | 공통 Stow 설정과 버전별 데스크톱 설치 | [Ubuntu](ubuntu-arm-2404.md) |
 | Windows 11 | `platform-configs/windows11/` | 파일 보관, 앱별 수동 적용 | [Windows 11](windows11.md) |
 | WSL | `platform-configs/wsl/`은 현재 비어 있음 | Ubuntu 배포판은 기존 Ubuntu 설정 공유 | [WSL](wsl.md) |
 | DGX Spark | `platform-configs/spark/` | Stow 지원, 설치는 수동 | [DGX Spark](spark.md) |

@@ -7,7 +7,7 @@ Ubuntu 배포판 안의 설정·설치 기준입니다. Windows 호스트 구성
 | 설정 | 원본 | 적용 위치·방법 | 현재 관리 상태 |
 | :--- | :--- | :--- | :--- |
 | WSL 전용 설정 | `platform-configs/wsl/` | 아직 적용 대상 없음 | 폴더가 비어 있음 |
-| 셸·Git·tmux | `platform-configs/ubuntu-arm-2404/home/` 공유 | WSL Ubuntu의 홈에 Stow 연결 | Ubuntu 원본과 동일, Conda·macOS 경로의 불일치도 공유 |
+| 셸·Git·tmux | `platform-configs/ubuntu-arm-2404/home/` 공유 | WSL Ubuntu의 홈에 Stow 연결 | Linuxbrew PATH, GitHub CLI 인증 헬퍼, tmux 사용자 설정 공유 |
 | Neovim | Ubuntu의 `nvim/` 패키지 공유 | WSL Ubuntu의 `~/.config/nvim/`에 연결 | 필요한 패키지만 선택 가능 |
 | 터미널·CLI·미디어 | Ubuntu의 `ghostty`, `kitty`, `lazygit`, `lazydocker`, `yazi`, `mpv` 공유 | 해당 Linux 사용자 설정 경로에 연결 | GUI 도구 필요 여부는 환경별 확인 |
 | Windows 터미널·앱 | `platform-configs/windows11/` | Windows 호스트에서 수동 적용 | Linux 홈 연결과 별도 |

@@ -1,59 +1,84 @@
-# Ubuntu ARM
+# Ubuntu
 
-`ubuntu-arm-2404`는 기존 설정 모음의 이름이며 현재 Ubuntu bootstrap도 이 경로를 사용합니다.
-아래는 설정 원본과 설치 스크립트 기준입니다. 실제 Ubuntu ARM 장비의 현재 상태를 새로 실측하지 않았습니다.
+`ubuntu-arm-2404`는 기존 설정 모음의 이름입니다. Ubuntu 24.04·26.04는 amd64·arm64에서
+이 경로를 공유합니다. apt, Snap, Homebrew, uv가 각 장비의 아키텍처에 맞는 패키지를 선택합니다.
 
 ## Platform config
 
-| 설정 | 원본 — `platform-configs/ubuntu-arm-2404/` 기준 | 적용 위치·방법 | 주요 구성·확인할 점 |
-| :--- | :--- | :--- | :--- |
-| 셸 | `home/.bashrc`, `.zshrc`, `.fzf.*` | 홈에 Stow 연결 | Bash·zsh 설정. zsh는 Oh My Zsh·Powerlevel10k와 자동완성 플러그인 참조 |
-| Git·tmux | `home/.gitconfig`, `.gitignore`, `.tmux.conf` | 홈에 Stow 연결 | Git·tmux 사용자 설정 |
-| 편집·포맷 | `home/.vimrc`, `.editorconfig`, `.gdbinit`, `.cmake-format.yaml` | 홈에 Stow 연결 | Vim·EditorConfig·GDB·CMake 포맷 설정 |
-| Neovim | `nvim/.config/nvim/` | `~/.config/nvim/`에 연결 | Neovim 사용자 설정 |
-| 터미널 | `ghostty/.config/ghostty/`, `kitty/.config/kitty/` | 해당 `~/.config/` 폴더에 연결 | 터미널 표시·입력 설정 |
-| CLI·미디어 | `lazygit`, `lazydocker`, `yazi`, `mpv` 패키지 | 각 `~/.config/<도구>/`에 연결 | 각 도구 사용자 설정 |
-| 보관된 Brewfile | `home/.Brewfile` | `~/.Brewfile`로 연결 | bootstrap의 Ubuntu 패키지 입력과는 별개 |
+| 설정 | 원본 | 적용 위치·방법 |
+| :--- | :--- | :--- |
+| 셸·Git·tmux | `platform-configs/ubuntu-arm-2404/home/` | Stow로 홈에 연결합니다. zsh는 Mac과 같은 Powerlevel10k 설정을 공유하고 Bash는 ble.sh·Starship을 사용합니다. GitHub의 Git 인증 헬퍼는 PATH의 `gh`를 사용합니다. |
+| Neovim·Yazi·Lazygit | `platform-configs/ubuntu-arm-2404/`의 각 패키지 | `~/.config/`에 Stow로 연결합니다. Neovim은 apt의 clangd와 rustup의 rust-analyzer를 사용할 수 있습니다. |
+| 터미널 | `kitty/`·`ghostty/`의 사용자 설정 | `~/.config/`에 Stow로 연결합니다. 두 터미널 설정을 보관하며, 데스크톱 bootstrap은 버전에 맞는 터미널을 설치합니다. |
+| GNOME과 한글 입력 | [gnome-settings.py](../../scripts/ubuntu/gnome-settings.py) | 로그인한 사용자에게 한글 입력 소스, 창 단축키, 앱 실행 키 및 워크스페이스를 설정합니다. |
+| VS Code | [settings.json](../../app-configs/vscode/settings.json) 및 [공유 확장 목록](../../platform-configs/macos/home/Brewfile.vscode) | zsh를 선택했고 사용자 설정 파일이 없으면 `${XDG_CONFIG_HOME:-$HOME/.config}/Code/User/settings.json`에 복사합니다. Bash에서는 VS Code의 자동 프로필 선택을 사용합니다. |
+| Obsidian | [CSS 스니펫](../../app-configs/obsidian/snippets/) | 기존 vault의 `.obsidian/snippets/`에 없는 파일만 복사합니다. 기본 vault는 `~/Github/docs/obsidian-sync`이며 실행할 때 `OBSIDIAN_VAULT=/경로`로 지정할 수 있습니다. 복사 후 Obsidian의 테마 설정에서 원하는 스니펫을 활성화합니다. |
 
-```bash
-bash scripts/setup.sh platform ubuntu-arm-2404 --dry-run
-bash scripts/setup.sh platform ubuntu-arm-2404
-```
+### GNOME 단축키
 
-**설정과 설치의 차이:** `.zshrc`에는 Miniforge/Conda 초기화와 `/opt/homebrew`·
-macOS용 TeX 경로가 남아 있습니다. 설치 모듈의 Python 구성은 pyenv·uv이며, 이 Ubuntu
-설정에 모든 macOS 경로가 맞는다고 볼 수는 없습니다. 원본 보존 상태를 문서화한 것으로,
-이번 작업에서 이 설정들을 자동 수정하지 않았습니다.
+| 기능 | 키 |
+| :--- | :--- |
+| 포커스 / 창 위치 이동 | `Alt+h/j/k/l` / `Alt+Shift+h/j/k/l` |
+| Forge 스택 / O-Tiling 탭 스택 전환 | `Alt+,` |
+| 번호별 워크스페이스 전환 / 창 보내기 | `Alt+1…5` / `Alt+Shift+1…5` |
+| 터미널 / Obsidian / VS Code 열기 | `Alt+t` / `Alt+o` / `Alt+v` |
+
+워크스페이스는 고정 방식으로 전환하고 개수를 최소 5개로 지정합니다. 이름이 비어 있는 앞 5개에
+`work`, `note`, `code`, `research`, `develop`을 설정합니다. 기존 한글·영문 입력 소스와
+단축키 별칭을 유지하며, 같은 키를 쓰는 사용자 지정 앱 실행 단축키가 있으면 기존 항목을 우선합니다.
 
 ## Install
 
-| 설치 대상 | 설치 방법·버전 | 선언·실행 위치 | 적용 조건 |
-| :--- | :--- | :--- | :--- |
-| Homebrew 기반 | apt로 빌드 도구·curl·file·Git 등을 준비한 뒤 Linuxbrew 설치 | `modules/brew.sh` | `--ubuntu` |
-| 공용 CLI | `brew bundle`로 Git·tmux·Stow·bob·개발 도구·검색·파일 도구 등 설치 | [macOS 폴더의 Brewfile.common](../../platform-configs/macos/home/Brewfile.common) 공유 | `--ubuntu` |
-| Ubuntu 핵심 도구 | apt로 Git·tmux·curl·Stow·build-essential(zsh 선택 시 zsh) 설치, `--shell`로 고른 셸로 로그인 셸 변경 | `modules/core.sh` | `--core`; 패키지 중 하나라도 없을 때 apt 단계 실행 |
-| 셸 테마·플러그인 | zsh: Oh My Zsh·Powerlevel10k·자동완성·구문 강조·fzf-git 준비 / bash: ble.sh 빌드·설치 | `modules/core.sh` | `--core` |
-| Neovim | bob으로 `0.12.0` 설치·선택 | `modules/core.sh` | `--core`, bob 사용 가능 시 |
-| Python | apt로 빌드 의존성 준비, pyenv로 `3.11.11` 설치·글로벌 선택, uv 설치 | `modules/python.sh` | `--python` |
-| Rust | rustup 설치·`stable` 기본 툴체인 선택 | `modules/rust.sh` | `--rust` |
-| VS Code | 없고 `DISPLAY`가 있으면 Snap 설치; 확장은 공유 Brewfile로 동기화 | `modules/brew.sh`, [Brewfile.vscode](../../platform-configs/macos/home/Brewfile.vscode) | `--ubuntu`, GUI·code 감지에 따라 실행 |
-| Docker 엔진 | Docker apt 저장소·엔진·Compose 플러그인 설치 | `scripts/ubuntu/docker-setup.sh` | 별도 수동 실행, bootstrap에 미연결 |
-| NVIDIA 컨테이너 | apt 저장소·Toolkit 설치, Docker 런타임 구성·재시작 | `scripts/ubuntu/nvidia-setup.sh` | 별도 수동 실행, bootstrap에 미연결 |
-| 장비·개발 환경 | VMware 도구·폰트·LLVM·CMake·Ghostty 등, 재부팅 포함 | `scripts/ubuntu/install.sh` | 별도 수동 도구, 일괄 실행 전 단계 확인 |
+| 설치 대상 | 24.04 Desktop | 26.04 Desktop |
+| :--- | :--- | :--- |
+| 창 관리 | [Forge](https://extensions.gnome.org/extension/4481/forge/) | [O-Tiling](https://extensions.gnome.org/extension/9875/o-tiling/) |
+| 터미널 | Ubuntu apt의 [kitty](https://packages.ubuntu.com/noble/kitty) | Ubuntu apt의 [Ghostty](https://discourse.ubuntu.com/t/ghostty-comes-to-ubuntu/80740) |
+| 한글·클립보드·글꼴 | `ibus-hangul`, `wl-clipboard`, Noto CJK, Fira Code, JetBrainsMono Nerd Font | 동일 |
+| 개발 기반 | apt로 Git·tmux·Stow·clangd·CMake·Ninja 등 설치. Linuxbrew로 bob·Yazi·fzf·ripgrep·Codex CLI·Claude Code 등 설치. bob으로 Neovim 0.12.0 선택 | 동일 |
+| 언어 런타임 | uv 관리 Python 3.11.15. Rust stable, `rust-analyzer`, `rust-src` | 동일 |
+| 데스크톱 앱 | VS Code·Obsidian Snap, Linuxbrew의 Zotero cask | 동일 |
+
+GNOME에 로그인한 일반 사용자로 설치 계획을 확인한 뒤 해당 버전을 실행합니다.
+
+```bash
+bash scripts/ubuntu/install-24.04.sh --dry-run
+bash scripts/ubuntu/install-24.04.sh --shell zsh
+
+bash scripts/ubuntu/install-26.04.sh --dry-run
+bash scripts/ubuntu/install-26.04.sh --shell zsh
+```
+
+새 타일링 확장을 설치할 때는 GNOME 대화상자에서 **설치**를 선택합니다. 스크립트는
+`/etc/skel/.bashrc`와 일치하는 기본 홈 파일을 비교·백업한 뒤 Stow로 연결합니다. 사용자가 수정한
+홈 파일과 충돌하면 Stow가 중단되므로 내용을 비교하고 백업한 뒤 다시 실행합니다.
+로그인 셸을 변경했다면 로그아웃 후 다시 로그인합니다.
+
+Linuxbrew에서 설치할 항목은 [Ubuntu CLI Brewfile](../../platform-configs/ubuntu-arm-2404/home/.Brewfile)과
+[데스크톱 Brewfile](../../platform-configs/ubuntu-arm-2404/Brewfile.desktop)에서 줄 앞에 `#`을 붙여 조절합니다.
+기존 설치에서 확장만 추가하려면 `bash scripts/install.sh --tiling`을 실행합니다.
+설치한 확장에 데스크톱 단축키 설정만 다시 적용하려면 GNOME 사용자 세션에서
+`/usr/bin/python3 scripts/ubuntu/gnome-settings.py 24.04` 또는 `26.04`를 지정해 실행합니다.
+
+서버나 WSL에서는 공통 bootstrap을 사용합니다. 공통 `--python` 옵션은 기존 방식대로 pyenv의
+Python 3.11.11과 uv를 설치합니다. DGX Spark는 [전용 구성](spark.md#bootstrap)을 따릅니다.
 
 ```bash
 bash scripts/install.sh --ubuntu --core --python --rust --dry-run
 bash scripts/install.sh --ubuntu --core --python --rust
-# bash를 기본 셸로 쓰려면: zsh·Oh My Zsh 대신 ble.sh 설치
-bash scripts/install.sh --ubuntu --core --shell bash
 ```
 
-`--core`는 `--shell`로 고른 셸을 로그인 셸로 지정합니다. 생략하면 터미널에서는 물어보고,
-비대화형 실행에서는 기존처럼 zsh를 사용합니다. DGX Spark 장비는 이 문서 대신
-[DGX Spark](spark.md#bootstrap)의 규칙(bash 고정)을 따릅니다.
+### 필요한 장비에서 추가
 
-공용 Brewfile의 모든 항목이 각 Ubuntu 환경에서 설치 가능하다는 검증을 뜻하지 않습니다.
-기존 프로젝트에는 Ubuntu 22.04·24.04·26.04 Docker 검증이 있으며, 이번 문서 개정에서는
-ARM 장비의 설치·셸 로그인·GUI 앱을 다시 실행하지 않았습니다.
+| 대상 | 적용 방법 |
+| :--- | :--- |
+| Docker·NVIDIA | [Docker 엔진·Compose](../../scripts/ubuntu/docker-setup.sh)와 [NVIDIA Container Toolkit](../../scripts/ubuntu/nvidia-setup.sh)은 필요한 장비에서 개별 적용합니다. |
+| TeX·PDF | LaTeX용 `texlive-latex-extra`, `latexmk` 등 프로젝트에 필요한 패키지를 apt로 추가합니다. VS Code의 LaTeX Workshop은 공용 확장 목록에 있습니다. |
+| TickTick·Slack·Google Drive·Office | 웹 앱을 먼저 사용합니다. 필요할 때 [TickTick](https://ticktick.com/download) 또는 [Slack](https://slack.com/help/articles/212924728-Download-Slack-for-Linux--beta-.)의 Linux 앱을 추가합니다. |
+| DEVONthink·Zotero | DEVONthink는 Mac에서 유지하고 필요한 자료를 내보냅니다. Zotero는 로그인 후 라이브러리·첨부 동기화 설정을 확인합니다. |
+| AI·클라우드 | Codex와 Claude Code는 장비에서 로그인합니다. 공용 MCP·스킬은 [에이전트 설정 적용 절차](../../README.md#에이전트-설정)를 사용합니다. Antigravity, `gcloud`, `runpodctl`은 프로젝트에 맞춰 추가합니다. |
+| VMware 게스트 | [별도 스크립트](../../scripts/ubuntu/install.sh)의 기본 실행은 VMware 도구 설정과 재부팅을 포함합니다. |
+
+Ubuntu 버전별 설치 계획과 사용자 설정 병합은 macOS에서 모의 검증했습니다.
+실제 Ubuntu 설치와 GNOME에서 스택 창 앞뒤 전환은 장비에서 확인할 항목입니다.
 
 [플랫폼 목록](README.md) · [원본 폴더](../../platform-configs/ubuntu-arm-2404/)

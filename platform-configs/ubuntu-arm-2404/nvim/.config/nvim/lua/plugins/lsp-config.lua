@@ -36,9 +36,13 @@ return {
       -- { "j-hui/fidget.nvim", opts = {} },
     },
     config = function()
+      local system_clangd = vim.fn.executable("/usr/bin/clangd") == 1
+      local system_clang_format = vim.fn.executable("/usr/bin/clang-format") == 1
       -- Ensure the servers and tools are installed
       require("mason-tool-installer").setup({
-        ensure_installed = {
+        ensure_installed = vim.tbl_filter(function(tool)
+          return not (tool == "clangd" and system_clangd or tool == "clang-format" and system_clang_format)
+        end, {
           -- lua
           "stylua",
           "lua_ls",
@@ -70,7 +74,7 @@ return {
           "django-template-lsp",
           -- docker
           "hadolint",
-        },
+        }),
       })
 
       --  This function gets run when an LSP attaches to a particular buffer.
@@ -274,7 +278,6 @@ return {
           filetypes = { "c", "cpp", "objc", "objcpp", "cuda", "proto" },
           on_attach = function(client, bufnr)
             client.server_capabilities.signatureHelperProvider = false
-            require("clangd_extensions").setup()
           end,
           keys = {
             {
@@ -284,7 +287,7 @@ return {
             },
           },
           cmd = {
-            "clangd",
+            system_clangd and "/usr/bin/clangd" or "clangd",
             "--log=verbose",
             "--background-index",
             "--clang-tidy",
@@ -295,7 +298,6 @@ return {
             "--function-arg-placeholders",
             "--fallback-style=llvm",
             --"--query-driver=/usr/bin/gcc,/usr/bin/g++
-            --,/usr/local/gcc-15,/usr/bin/clang, /Library/Developer/CommandLineTools/usr/bin/c++",
             --"--compile-commands-dir=build",
           },
           init_options = {
@@ -306,18 +308,28 @@ return {
         },
       }
 
+      local function setup_server(server_name)
+        local server = servers[server_name] or {}
+        server.capabilities = vim.tbl_deep_extend("force", {}, capabilities, server.capabilities or {})
+        require("lspconfig")[server_name].setup(server)
+      end
+
+      if system_clangd then
+        setup_server("clangd")
+      end
+      if vim.fn.executable("rust-analyzer") == 1 then
+        setup_server("rust_analyzer")
+      end
+
       require("mason-lspconfig").setup({
         -- explicitly set to an empty table (done via mason-tool-installer)
         ensure_installed = {},
         automatic_installation = false,
         handlers = {
           function(server_name)
-            local server = servers[server_name] or {}
-            -- This handles overriding only values explicitly passed
-            -- by the server configuration above. Useful when disabling
-            -- certain features of an LSP (for example, turning off formatting for ts_ls)
-            server.capabilities = vim.tbl_deep_extend("force", {}, capabilities, server.capabilities or {})
-            require("lspconfig")[server_name].setup(server)
+            if not (server_name == "clangd" and system_clangd or server_name == "rust_analyzer") then
+              setup_server(server_name)
+            end
           end,
         },
       })

@@ -11,6 +11,17 @@ if [ -f "$SCRIPT_DIR/lib/utils.sh" ]; then
 fi
 
 log_info "modules/python.sh 실행 중..."
+
+if [ "${UBUNTU_DESKTOP:-0}" = "1" ]; then
+    # Desktop은 저장소에 기록된 Python을 uv로 설치해 시스템 Python과 분리합니다.
+    export PATH="$HOME/.local/bin:$PATH"
+    if [ "${DRY_RUN:-0}" = "1" ] || ! has_command uv; then
+        run_cmd env UV_NO_MODIFY_PATH=1 bash -o pipefail -c 'curl -LsSf https://astral.sh/uv/install.sh | sh'
+    fi
+    run_cmd uv python install 3.11.15
+    exit 0
+fi
+
 log_info "pyenv 및 uv 패키지 매니저를 구성하고 파이썬 글로벌 버전을 설정합니다."
 
 # ==============================================================================
@@ -29,7 +40,7 @@ if ! has_command pyenv; then
         run_cmd sudo apt update -y
         run_cmd sudo apt install -y make build-essential libssl-dev zlib1g-dev \
             libbz2-dev libreadline-dev libsqlite3-dev wget curl llvm \
-            libncursesw5-dev xz-utils tk-dev libxml2-dev libxmlsec1-dev libffi-dev liblzma-dev
+            libncurses-dev xz-utils tk-dev libxml2-dev libxmlsec1-dev libffi-dev liblzma-dev
         run_cmd bash -c 'curl https://pyenv.run | bash'
     fi
 else

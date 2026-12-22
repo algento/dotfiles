@@ -35,9 +35,14 @@ show_help() {
                   생략하면 터미널에서는 물어보고, 비대화형 실행에서는 zsh를 사용합니다.
   --macos         Homebrew, AeroSpace, Ghostty, Yazi 등 macOS용 도구를 설치합니다.
   --ubuntu        apt 패키지 및 Ubuntu 전용 설정을 설치합니다.
+  --ubuntu-desktop
+                  Ubuntu 24.04·26.04 GNOME 데스크톱과 개발 환경을 구성합니다.
+  --ubuntu-version VERSION
+                  현재 Ubuntu 버전이 지정한 값과 일치할 때만 진행합니다.
+  --tiling        GNOME 데스크톱에 Forge(24.04) 또는 O-Tiling(26.04)을 설치합니다.
   --python        pyenv 및 uv를 사용하여 파이썬 개발 환경을 구축합니다.
   --rust          rustup 및 stable 툴체인을 설치합니다.
-  --terminals     kitty(apt)와 Ghostty(외부 설치 스크립트)를 설치합니다. Ubuntu/Spark 전용.
+  --terminals     kitty와 Ghostty를 별도 배포판으로 함께 설치합니다. Ubuntu/Spark 전용.
   --fonts         Nerd Font(JetBrainsMono)를 설치합니다. macOS는 Brewfile cask를 사용하므로 건너뜁니다.
 
 설정 파일만 적용하려면 bash scripts/setup.sh --help 를 확인하세요.
@@ -56,8 +61,11 @@ INSTALL_PYTHON=0
 INSTALL_RUST=0
 INSTALL_FONTS=0
 INSTALL_TERMINALS=0
+INSTALL_TILING=0
+export UBUNTU_DESKTOP=0
 HAS_FLAG=0
 REQUESTED_SHELL=""
+REQUESTED_UBUNTU_VERSION=""
 
 # Parse Command Line Arguments
 while [[ $# -gt 0 ]]; do
@@ -82,6 +90,27 @@ while [[ $# -gt 0 ]]; do
             ;;
         --ubuntu)
             INSTALL_UBUNTU=1
+            HAS_FLAG=1
+            shift
+            ;;
+        --ubuntu-desktop)
+            export UBUNTU_DESKTOP=1
+            INSTALL_UBUNTU=1
+            INSTALL_CORE=1
+            INSTALL_PYTHON=1
+            INSTALL_RUST=1
+            INSTALL_TILING=1
+            INSTALL_FONTS=1
+            HAS_FLAG=1
+            shift
+            ;;
+        --ubuntu-version)
+            [[ $# -ge 2 ]] || error_exit "--ubuntu-version 값이 필요합니다 (24.04 또는 26.04)."
+            case "$2" in 24.04|26.04) REQUESTED_UBUNTU_VERSION="$2" ;; *) error_exit "지원하지 않는 설치 대상: $2" ;; esac
+            shift 2
+            ;;
+        --tiling)
+            INSTALL_TILING=1
             HAS_FLAG=1
             shift
             ;;
@@ -119,10 +148,17 @@ done
 # Perform Pre-flight Check (OS & Shell Check)
 pre_flight_check
 
+if [ -n "$REQUESTED_UBUNTU_VERSION" ] && [ "$UBUNTU_VERSION" != "$REQUESTED_UBUNTU_VERSION" ]; then
+    error_exit "이 설치 스크립트는 Ubuntu $REQUESTED_UBUNTU_VERSION 전용입니다. 현재: ${UBUNTU_VERSION:-$OS_TYPE}"
+fi
+
 # 플랫폼(설정 모음) 결정: macOS → macos, Ubuntu → spark 또는 ubuntu-arm-2404
 PLATFORM="$(platform_for_os "$OS_TYPE")"
 export PLATFORM
 log_info "플랫폼: ${PLATFORM}"
+if [ "$UBUNTU_DESKTOP" = "1" ] && { [ "$PLATFORM" != "ubuntu-arm-2404" ] || [ "$IS_WSL" = "1" ]; }; then
+    error_exit "Ubuntu GNOME 데스크톱 프로필은 일반 Ubuntu Desktop에서 실행하세요."
+fi
 
 # Handle Default Installation Selection (No flags provided)
 if [ "$HAS_FLAG" = "0" ]; then
@@ -179,6 +215,15 @@ log_info "기본 셸: ${TARGET_SHELL}"
 # ==============================================================================
 log_info "설치를 시작합니다..."
 
+if [ "$INSTALL_TILING" = "1" ]; then
+    # 모듈이 OS와 사용자 세션을 검사하고 dry-run을 처리합니다.
+    bash "$SCRIPT_DIR/modules/tiling.sh"
+fi
+
+if [ "$UBUNTU_DESKTOP" = "1" ]; then
+    bash "$SCRIPT_DIR/modules/ubuntu_desktop.sh"
+fi
+
 # 1. OS-specific / Common Package Manager Setup
 if { [ "$INSTALL_MACOS" = "1" ] && [ "$OS_TYPE" = "macOS" ]; } || { [ "$INSTALL_UBUNTU" = "1" ] && [ "$OS_TYPE" = "Ubuntu" ]; }; then
     run_cmd bash "$SCRIPT_DIR/modules/brew.sh"
@@ -225,6 +270,11 @@ fi
 # 5. Fonts (opt-in: GUI 터미널을 직접 쓰는 장비에서만 필요)
 if [ "$INSTALL_FONTS" = "1" ]; then
     run_cmd bash "$SCRIPT_DIR/modules/fonts.sh"
+fi
+
+if [ "$UBUNTU_DESKTOP" = "1" ]; then
+    run_cmd bash "$SCRIPT_DIR/modules/ubuntu_desktop.sh" configure-apps
+    run_cmd /usr/bin/python3 "$SCRIPT_DIR/ubuntu/gnome-settings.py" "$UBUNTU_VERSION"
 fi
 
 log_success "모든 설치 태스크가 정상 완료되었습니다!"

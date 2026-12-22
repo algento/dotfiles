@@ -1,13 +1,17 @@
 """Check install.sh platform/shell selection without installing anything (--dry-run)."""
 import os
+import runpy
 from pathlib import Path
 import platform
 import re
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import Mock
 
 INSTALL = Path(__file__).resolve().parents[1] / "install.sh"
+UBUNTU_INSTALLERS = INSTALL.parent / "ubuntu"
+MODULES = INSTALL.parent / "modules"
 
 
 def is_ubuntu():
@@ -75,6 +79,165 @@ class InstallSelectionTests(unittest.TestCase):
         out = self.run_install("--terminals", spark=True)
         self.assertIn("modules/terminals.sh", out)
         self.assertNotIn("modules/post_setup.sh", out)
+
+
+class UbuntuDesktopInstallTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory(prefix="dotfiles-ubuntu-desktop-")
+        self.addCleanup(temp.cleanup)
+        self.bin = Path(temp.name)
+        self.release = self.bin / "os-release"
+        self.home = self.bin / "home"
+        self.home.mkdir()
+        self.env = dict(os.environ, HOME=str(self.home), PATH=f"{self.bin}:{os.environ['PATH']}",
+                        OS_RELEASE_FILE=str(self.release),
+                        DGX_RELEASE_FILE=str(self.bin / "no-dgx-release"))
+        self.stub("uname", 'printf "Linux\\n"')
+        for command in ("sudo", "gnome-extensions", "gdbus"):
+            self.stub(command, 'echo "unexpected command" >&2\nexit 99')
+
+    def stub(self, command, script):
+        path = self.bin / command
+        path.write_text(f"#!/bin/bash\n{script}\n")
+        path.chmod(0o755)
+
+    def run_script(self, script, version, *args, dry_run=True):
+        self.release.write_text(f'ID=ubuntu\nVERSION_ID="{version}"\n')
+        argv = ["/bin/bash", str(script), *args]
+        if dry_run:
+            argv.append("--dry-run")
+        result = subprocess.run(argv, env=self.env, text=True, capture_output=True,
+                                stdin=subprocess.DEVNULL)
+        self.assertNotIn("unexpected command", result.stderr)
+        return result
+
+    def test_release_entry_points_select_extension_and_common_modules(self):
+        for version, uuid, terminal in (("24.04", "forge@jmmaranan.com", "kitty"),
+                                        ("26.04", "o-tiling@oliwebd.github.com", "ghostty")):
+            with self.subTest(version=version):
+                result = self.run_script(UBUNTU_INSTALLERS / f"install-{version}.sh", version)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn(uuid, result.stdout)
+                for module in ("brew", "core", "python", "rust", "fonts", "ubuntu_desktop"):
+                    self.assertIn(f"modules/{module}.sh", result.stdout)
+                self.assertRegex(result.stdout, rf"apt-get install -y {terminal} ibus-hangul")
+                self.assertNotIn("modules/terminals.sh", result.stdout)
+                self.assertIn("snap install obsidian --classic", result.stdout)
+                self.assertIn(f"gnome-settings.py {version}", result.stdout)
+
+    def test_desktop_uses_ubuntu_brewfiles_and_managed_python(self):
+        self.stub("brew", 'echo "unexpected command" >&2; exit 99')
+        self.stub("code", 'exit 0')
+        self.env.update(DRY_RUN="1", UBUNTU_DESKTOP="1")
+        for version in ("24.04", "26.04"):
+            with self.subTest(version=version):
+                result = self.run_script(MODULES / "brew.sh", version, dry_run=False)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn("ubuntu-arm-2404/home/.Brewfile", result.stdout)
+                self.assertIn("ubuntu-arm-2404/Brewfile.desktop", result.stdout)
+                self.assertIn("Brewfile.vscode", result.stdout)
+                self.assertNotIn("Brewfile.common", result.stdout)
+                result = self.run_script(MODULES / "python.sh", version, dry_run=False)
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn("uv python install 3.11.15", result.stdout)
+                self.assertNotIn("pyenv global", result.stdout)
+
+    def test_configure_apps_copies_missing_files_and_preserves_existing_settings(self):
+        code = self.home / ".config/Code/User/settings.json"
+        existing_snippet = self.home / "vault/.obsidian/snippets/list_style.css"
+        existing_snippet.parent.mkdir(parents=True)
+        existing_snippet.write_text("existing obsidian snippet\n")
+        self.env.update(XDG_CONFIG_HOME=str(self.home / ".config"),
+                        OBSIDIAN_VAULT=str(self.home / "vault"), TARGET_SHELL="zsh")
+        for _ in range(2):
+            result = self.run_script(MODULES / "ubuntu_desktop.sh", "24.04",
+                                     "configure-apps", dry_run=False)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertEqual(existing_snippet.read_text(), "existing obsidian snippet\n")
+            self.assertTrue(existing_snippet.with_name("table-styles.css").is_file())
+            self.assertTrue(code.is_file())
+            code.write_text("existing VS Code settings\n")
+        self.assertEqual(code.read_text(), "existing VS Code settings\n")
+
+    def test_wrong_release_stops_before_installation(self):
+        result = self.run_script(UBUNTU_INSTALLERS / "install-26.04.sh", "24.04")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Ubuntu 26.04 전용", result.stderr)
+        self.assertNotIn("Would execute", result.stdout)
+
+    def test_legacy_vm_script_can_plan_forge_only(self):
+        result = self.run_script(UBUNTU_INSTALLERS / "install.sh", "24.04", "--tiling")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("forge@jmmaranan.com", result.stdout)
+        self.assertNotIn("modules/brew.sh", result.stdout)
+        result = self.run_script(UBUNTU_INSTALLERS / "install.sh", "24.04")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertNotIn("Update and Upgrade", result.stdout)
+
+    def test_common_bootstrap_keeps_tiling_optional(self):
+        result = self.run_script(INSTALL, "24.04", "--ubuntu")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotIn("InstallRemoteExtension", result.stdout)
+        result = self.run_script(INSTALL, "22.04", "--tiling")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("24.04·26.04", result.stderr)
+
+    @unittest.skipIf(os.geteuid() == 0, "GNOME 확장은 일반 사용자 세션에서 설치")
+    def test_remote_install_reports_success_and_cancellation(self):
+        self.stub("gnome-extensions", '[[ "$*" == "list" ]]')
+        for status in ("successful", "cancelled"):
+            with self.subTest(status=status):
+                self.stub("gdbus", '[[ "${@: -1}" == "o-tiling@oliwebd.github.com" ]] || exit 99\n'
+                          + f'printf "%s\\n" "(\'{status}\',)"')
+                result = self.run_script(INSTALL, "26.04", "--tiling", dry_run=False)
+                self.assertEqual(result.returncode == 0, status == "successful",
+                                 result.stdout + result.stderr)
+                output = result.stdout if status == "successful" else result.stderr
+                self.assertIn("설치를 완료" if status == "successful" else "설치가 취소", output)
+
+    @unittest.skipIf(os.geteuid() == 0, "GNOME 확장은 일반 사용자 세션에서 설치")
+    def test_installed_extension_is_enabled_without_reinstalling(self):
+        self.stub("gnome-extensions", """case "$*" in
+    list) echo forge@jmmaranan.com ;;
+    'list --enabled') ;;
+    'enable forge@jmmaranan.com') echo "enabled Forge" ;;
+    *) exit 99 ;;
+esac""")
+        result = self.run_script(INSTALL, "24.04", "--tiling", dry_run=False)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("enabled Forge", result.stdout)
+
+
+class UbuntuGnomeSettingsTests(unittest.TestCase):
+    def setUp(self):
+        self.settings = runpy.run_path(str(UBUNTU_INSTALLERS / "gnome-settings.py"))
+
+    def test_tiling_profiles_select_the_expected_stack_action(self):
+        for version, stack_action in (("24.04", "con-stacked-layout-toggle"),
+                                      ("26.04", "toggle-stacking-global")):
+            with self.subTest(version=version):
+                _, _, focus, move, stack, _ = self.settings["EXTENSIONS"][version]
+                bindings = dict(self.settings["tiling_shortcuts"](focus, move, stack))
+                self.assertEqual(len(bindings), 9)
+                self.assertEqual(bindings[stack_action], "<Alt>comma")
+                self.assertEqual(bindings[focus.format("down")], "<Alt>j")
+                self.assertEqual(bindings[move.format("up")], "<Alt><Shift>k")
+
+    def test_shortcut_preserves_aliases_and_is_idempotent(self):
+        preferences = Mock()
+        preferences.get_strv.side_effect = [["<Super>h"], ["<Super>h", "<Alt>h"]]
+        for _ in range(2):
+            self.settings["add_binding"](preferences, "focus-left", "<Alt>h")
+        preferences.set_strv.assert_called_once_with("focus-left", ["<Super>h", "<Alt>h"])
+
+    def test_hangul_append_preserves_the_current_input_sources(self):
+        gio = Mock()
+        keyboard = gio.Settings.new.return_value
+        keyboard.get_value.return_value.unpack.return_value = [("xkb", "us"), ("xkb", "kr")]
+        glib = Mock()
+        self.settings["configure_hangul"](gio, glib)
+        glib.Variant.assert_called_once_with("a(ss)", [("xkb", "us"), ("xkb", "kr"), ("ibus", "hangul")])
+        keyboard.set_value.assert_called_once_with("sources", glib.Variant.return_value)
 
 
 if __name__ == "__main__":
