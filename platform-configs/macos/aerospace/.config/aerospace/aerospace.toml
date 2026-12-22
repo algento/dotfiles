@@ -4,6 +4,14 @@
 # It's not necessary to copy all keys to your config.
 # If the key is missing in your config, "default-config.toml" will serve as a fallback
 
+config-version = 2
+
+# Keep the same workspaces that config version 1 inferred from the bindings.
+persistent-workspaces = [
+    '1.work', '2.note', '3.code', '4.research', '5.develop',
+    '6.book', '7.prod', '8.etc', '9.media',
+]
+
 # You can use it to add commands that run after login to macOS user session.
 # 'start-at-login' needs to be 'true' for 'after-login-command' to work
 # Available commands: https://nikitabobko.github.io/AeroSpace/commands
