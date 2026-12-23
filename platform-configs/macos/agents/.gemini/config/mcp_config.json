@@ -19,6 +19,32 @@
       "args": [
         "/Users/sejong/.cargo/bin/zotero-mcp"
       ]
+    },
+    "gemini-notebook": {
+      "command": "/Users/sejong/.local/bin/uv",
+      "args": [
+        "run",
+        "--script",
+        "/Users/sejong/.agents/mcp/google-readonly.py",
+        "gemini-notebook",
+        "--credentials",
+        "/Users/sejong/.config/sejong-wiki/gemini-notebook/authorized-user.json",
+        "--project",
+        "psyched-myth-518606-q8"
+      ]
+    },
+    "google-drive": {
+      "command": "/Users/sejong/.local/bin/uv",
+      "args": [
+        "run",
+        "--script",
+        "/Users/sejong/.agents/mcp/google-readonly.py",
+        "google-drive",
+        "--credentials",
+        "/Users/sejong/.config/sejong-mcp/google-drive-authorized-user.json",
+        "--project",
+        "psyched-myth-518606-q8"
+      ]
     }
   }
 }

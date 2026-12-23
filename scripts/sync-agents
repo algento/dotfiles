@@ -238,11 +238,14 @@ def merge_settings_into_doc(doc, fmt, desired, previous):
 
 
 class Sync:
-    def __init__(self, home, manifest, sources, settings_manifest=None):
+    def __init__(self, home, manifest, sources, settings_manifest=None, *, mcp_only=False):
         self.home = Path(home).absolute()
         self.manifest = Path(manifest).absolute()
         self.sources = Path(sources).absolute()
-        self.settings_manifest = Path(settings_manifest).absolute() if settings_manifest is not None else None
+        self.mcp_only = mcp_only
+        self.settings_manifest = (
+            Path(settings_manifest).absolute() if settings_manifest is not None and not mcp_only else None
+        )
         self.directory = self.home / ".local/state/sync-agents"
         self.state_path = self.directory / "state.json"
 
@@ -384,13 +387,15 @@ class Sync:
         state = self.state()
         has_previous_settings = any(
             spec["keys"] or spec["tables"] for spec in state["managed_settings"].values())
-        settings_active = has_settings_manifest or has_previous_settings
+        settings_active = not self.mcp_only and (has_settings_manifest or has_previous_settings)
         input_paths = [self.manifest, self.sources, self.state_path]
         if self.settings_manifest is not None:
             input_paths.append(self.settings_manifest)
         plan = {"schema_version": 1, "home": str(self.home),
                 "inputs": [snapshot(p) for p in input_paths],
                 "prerequisites": prerequisites, "targets": [], "connection": "unverified"}
+        if self.mcp_only:
+            plan["scope"] = "mcp"
         rendered = {}
         rendered_settings = {}
         codex_settings_entry = None
@@ -469,7 +474,7 @@ class Sync:
             plan["settings"] = {"targets": settings_targets}
         skills_dir = self.home / ".agents/skills"
         claude_skills_dir = self.home / ".claude/skills"
-        if skills_dir.is_dir():
+        if not self.mcp_only and skills_dir.is_dir():
             desired_skills = sorted(p.name for p in skills_dir.iterdir()
                                     if (p.is_dir() or p.is_symlink()) and not p.name.startswith("."))
             previous_skills = sorted(state.get("managed_skills", []))
@@ -763,6 +768,7 @@ def main(argv=None):
     parser.add_argument("--manifest", type=Path, default=ROOT / "platform-configs/macos/agents/.agents/mcp/servers.json")
     parser.add_argument("--sources", type=Path, default=ROOT / "platform-configs/macos/agents/.agents/mcp/sources.json")
     parser.add_argument("--settings", type=Path, default=None)
+    parser.add_argument("--mcp-only", action="store_true", help="Manage MCP entries without merging settings or skill links.")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("check")
     sub.add_parser("plan").add_argument("--output", type=Path, required=True)
@@ -771,7 +777,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     default_settings = ROOT / "platform-configs/macos/agents/.agents/settings/manifest.json"
     settings_path = args.settings if args.settings is not None else (default_settings if default_settings.exists() else None)
-    sync = Sync(args.home, args.manifest, args.sources, settings_manifest=settings_path)
+    sync = Sync(args.home, args.manifest, args.sources, settings_manifest=settings_path, mcp_only=args.mcp_only)
     try:
         if args.command in {"check", "plan"}:
             plan, _ = sync.build()

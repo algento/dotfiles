@@ -36,6 +36,22 @@
       "local_modifications": null,
       "evidence": "docs/agents/global-mcp.md: 2026-10-05 SDK 2.3.0 initialize/tools/list rerun; scripts/tests/verify_mcp_connection.py",
       "limitations": "Original commit and local modifications unconfirmed; existing binary preserved."
+    },
+    "google-drive": {
+      "source": "https://developers.google.com/workspace/drive/api/reference/rest/v3/files/list",
+      "source_status": "local stdio wrapper around the official REST API",
+      "installation": "agents Stow package and sync-agents; uv prepares pinned script dependencies",
+      "executable": "${HOME}/.agents/mcp/google-readonly.py",
+      "evidence": "docs/agents/global-mcp.md",
+      "limitations": "Read-only metadata. Each workstation must authorize the intended Google account."
+    },
+    "gemini-notebook": {
+      "source": "https://developers.google.com/notebook/reference/rest/v1/notebooks/list",
+      "source_status": "local stdio wrapper around the official REST API",
+      "installation": "agents Stow package and sync-agents; uv prepares pinned script dependencies",
+      "executable": "${HOME}/.agents/mcp/google-readonly.py",
+      "evidence": "docs/agents/global-mcp.md",
+      "limitations": "Read-only metadata. Each workstation must authorize the intended Google account."
     }
   }
 }

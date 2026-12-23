@@ -6,7 +6,7 @@
 
 ## 관리 범위
 
-현재 공통 명세의 서버는 DEVONthink·Raindrop·Zotero입니다. `sync-agents`는
+공통 명세에는 DEVONthink·Raindrop·Zotero·Google Drive·Gemini Notebook을 등록합니다. `sync-agents`는
 Codex·Claude Code·Antigravity의 stdio 서버 설정을 지원합니다. 실제 적용 대상과
 활성 여부는 명세의 `targets`와 `enabled`가 결정합니다.
 
@@ -36,6 +36,69 @@ Zotero의 Antigravity 실행에는 [호환 스크립트](../../scripts/mcp-legac
 연결되어 있습니다. 명세의 앱별 실행 인자를 확인하세요. 이 스크립트는 초기화 전
 구형 `server/discover` 요청을 처리하고 나머지 표준 통신을 기존 서버로 전달합니다.
 서버 바이너리 자체를 교체하지 않습니다.
+
+## Google Drive와 Gemini Notebook
+
+두 서버는 [공용 실행 파일](../../platform-configs/macos/agents/.agents/mcp/google-readonly.py)로
+Google의 공식 REST API를 호출합니다. 에이전트는 로컬 표준 입출력(stdio)으로 연결하고,
+실행 파일이 Google OAuth 액세스 토큰을 갱신합니다. Codex의 Google Drive 플러그인은
+Docs·Sheets·Slides를 다룰 때 함께 사용할 수 있습니다.
+
+| 서버 | 제공 도구 | OAuth 권한 | 로컬 로그인 파일 |
+| :--- | :--- | :--- | :--- |
+| Google Drive | `search_drive_files`로 파일명 접두어 또는 MIME 유형 검색. 제목·링크·수정 시각 조회 | `drive.metadata.readonly` | `~/.config/sejong-mcp/google-drive-authorized-user.json` |
+| Gemini Notebook | `find_notebooks`로 제목 검색. `list_notebook_sources`로 출처 제목과 원본 링크 조회 | `notebook.readonly` | `~/.config/sejong-wiki/gemini-notebook/authorized-user.json` |
+
+Drive 본문 읽기와 다운로드는 별도의 권한이 필요합니다. Notebook 검색은 제목에
+한정되며 출처 중에는 API가 원본 URL을 제공하지 않는 항목도 있습니다.
+[Drive 파일 목록](https://developers.google.com/workspace/drive/api/reference/rest/v3/files/list) ·
+[Notebook 인증](https://developers.google.com/notebook/docs/authentication)
+
+### 로그인과 복구
+
+1. MCP 명세의 `--project`와 같은 Cloud 프로젝트에서 `drive.googleapis.com`과
+   `notebook.googleapis.com`을 켭니다. OAuth 앱이 테스트 중이면 개인 계정을
+   테스트 사용자에 추가합니다. 데스크톱 OAuth 클라이언트 JSON은 로컬에 둡니다.
+2. [에이전트 설정 관리](global-management.md)의 홈 연결을 적용합니다.
+   명세는 GUI에서 셸의 PATH에 의존하지 않도록 `~/.local/bin/uv`를 사용합니다.
+   아래 명령에는 내려받은 OAuth 클라이언트 JSON의 실제 경로를 넣습니다.
+
+```bash
+oauth_client="$HOME/.config/sejong-wiki/gemini-notebook/oauth-client.json"
+google_mcp="$HOME/.agents/mcp/google-readonly.py"
+"$HOME/.local/bin/uv" run --script "$google_mcp" google-drive \
+  --credentials "$HOME/.config/sejong-mcp/google-drive-authorized-user.json" \
+  --login "$oauth_client"
+
+# 새 Mac이거나 Notebook 로그인이 만료됐을 때 실행합니다.
+"$HOME/.local/bin/uv" run --script "$google_mcp" gemini-notebook \
+  --credentials "$HOME/.config/sejong-wiki/gemini-notebook/authorized-user.json" \
+  --login "$oauth_client"
+```
+
+3. 브라우저에서 자료를 보관한 개인 계정으로 각각 동의합니다. 토큰 파일은 권한
+   `0600`으로 로컬에 저장됩니다. 테스트 중인 OAuth 앱의 새로 고침 토큰이
+   만료되면 해당 서비스의 로그인 명령을 다시 실행합니다.
+   [Google 토큰 만료 조건](https://developers.google.com/identity/protocols/oauth2#expiration)
+4. `sync-agents --mcp-only plan`에서 세 앱에 두 서버를 추가하는 항목을 확인합니다.
+   적용과 확인에도 같은 `--mcp-only` 옵션을 사용합니다.
+   앱의 새 세션에서 Drive 파일 하나를 검색하고, Notebook 하나를 찾아 출처를 열어 봅니다.
+   기존 Codex 플러그인과 구분해 Drive 조회에는 `google-drive` MCP를 지정합니다.
+
+### Antigravity CLI
+
+`agy mcp list`에서 `google-drive`와 `gemini-notebook`이 활성화됐는지 확인합니다.
+대화형 세션에서 이 도구의 사용을 요청하면 앱의 권한 설정에 따라 승인 창이 뜹니다.
+`agy --print`는 승인 창을 띄울 수 없습니다. 자동 실행에 검색 도구가 필요하면
+해당 실행에만 필요한 권한을 `--settings`로 넘깁니다.
+
+```bash
+agy --settings='{"permissions":{"allow":["mcp(google-drive/search_drive_files)","mcp(gemini-notebook/find_notebooks)"]}}' \
+  --print='두 MCP로 __mcp_connection_probe__를 검색하고 결과 수만 알려주세요.'
+```
+
+출처 목록 자동 조회가 필요한 실행에는 `mcp(gemini-notebook/list_notebook_sources)`를
+추가합니다.
 
 ## 검증 범위
 

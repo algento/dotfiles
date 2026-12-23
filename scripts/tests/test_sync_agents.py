@@ -504,6 +504,34 @@ class SettingsSyncTests(unittest.TestCase):
     def apply(self):
         return self.sync.apply(self.plan())
 
+    def test_mcp_only_applies_with_unrelated_settings_conflict(self):
+        self.apply()
+        codex_path = self.home / '.codex/config.toml'
+        current = m.parse(codex_path.read_bytes(), 'codex')
+        current['model'] = 'local-model'
+        codex_path.write_text(m.tomlkit.dumps(current))
+
+        definitions = json.loads(self.manifest.read_bytes())
+        definitions['servers']['shared']['args'] = ['-c', 'printf ok']
+        self.manifest.write_bytes(m.encode(definitions))
+        before = self.sync.state()
+
+        scoped = m.Sync(
+            self.home, self.manifest, self.sources, settings_manifest=self.settings_manifest, mcp_only=True,
+        )
+        plan = scoped.build()[0]
+        self.assertNotIn('settings', plan)
+        self.assertNotIn('skills', plan)
+        with self.assertRaisesRegex(m.SyncError, 'stale or modified'):
+            self.sync.apply(plan)
+        scoped.apply(plan)
+
+        updated = m.parse(codex_path.read_bytes(), 'codex')
+        self.assertEqual(updated['model'], 'local-model')
+        self.assertEqual(list(updated['mcp_servers']['shared']['args']), ['-c', 'printf ok'])
+        self.assertEqual(scoped.state()['managed_settings'], before['managed_settings'])
+        self.assertEqual(scoped.state()['managed_skills'], before['managed_skills'])
+
     def test_settings_add_change_remove_preserve_and_restore(self):
         codex_path = self.home / '.codex/config.toml'
         orig_codex = codex_path.read_bytes()
