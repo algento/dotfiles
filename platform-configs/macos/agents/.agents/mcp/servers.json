@@ -68,6 +68,27 @@
         "antigravity"
       ]
     },
+    "google-drive-content": {
+      "transport": "stdio",
+      "command": "${HOME}/.local/bin/uv",
+      "args": [
+        "run",
+        "--script",
+        "${HOME}/.agents/mcp/google-readonly.py",
+        "google-drive-content",
+        "--credentials",
+        "${HOME}/.config/sejong-mcp/google-drive-readonly-authorized-user.json",
+        "--project",
+        "psyched-myth-518606-q8"
+      ],
+      "auth_file": "${HOME}/.config/sejong-mcp/google-drive-readonly-authorized-user.json",
+      "enabled": true,
+      "targets": [
+        "codex",
+        "claude",
+        "antigravity"
+      ]
+    },
     "gemini-notebook": {
       "transport": "stdio",
       "command": "${HOME}/.local/bin/uv",

@@ -45,6 +45,14 @@
       "evidence": "docs/agents/global-mcp.md",
       "limitations": "Read-only metadata. Each workstation must authorize the intended Google account."
     },
+    "google-drive-content": {
+      "source": "https://developers.google.com/workspace/drive/api/guides/manage-downloads",
+      "source_status": "local stdio wrapper around the official Drive REST API",
+      "installation": "agents Stow package and sync-agents; separate Drive read-only login",
+      "executable": "${HOME}/.agents/mcp/google-readonly.py",
+      "evidence": "docs/agents/global-mcp.md",
+      "limitations": "Google Docs text export and stored file download. Uses a drive.readonly token."
+    },
     "gemini-notebook": {
       "source": "https://developers.google.com/notebook/reference/rest/v1/notebooks/list",
       "source_status": "local stdio wrapper around the official REST API",

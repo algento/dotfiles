@@ -45,6 +45,19 @@
         "--project",
         "psyched-myth-518606-q8"
       ]
+    },
+    "google-drive-content": {
+      "command": "/Users/sejong/.local/bin/uv",
+      "args": [
+        "run",
+        "--script",
+        "/Users/sejong/.agents/mcp/google-readonly.py",
+        "google-drive-content",
+        "--credentials",
+        "/Users/sejong/.config/sejong-mcp/google-drive-readonly-authorized-user.json",
+        "--project",
+        "psyched-myth-518606-q8"
+      ]
     }
   }
 }

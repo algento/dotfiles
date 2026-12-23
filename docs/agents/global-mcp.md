@@ -47,12 +47,34 @@ Docs·Sheets·Slides를 다룰 때 함께 사용할 수 있습니다.
 | 서버 | 제공 도구 | OAuth 권한 | 로컬 로그인 파일 |
 | :--- | :--- | :--- | :--- |
 | Google Drive | `search_drive_files`로 파일명 접두어 또는 MIME 유형 검색. 제목·링크·수정 시각 조회 | `drive.metadata.readonly` | `~/.config/sejong-mcp/google-drive-authorized-user.json` |
+| Google Drive 본문 | `read_drive_document`로 Google Docs 본문 읽기. `download_drive_file`로 저장 파일 내려받기 | `drive.readonly` | `~/.config/sejong-mcp/google-drive-readonly-authorized-user.json` |
 | Gemini Notebook | `find_notebooks`로 제목 검색. `list_notebook_sources`로 출처 제목과 원본 링크 조회 | `notebook.readonly` | `~/.config/sejong-wiki/gemini-notebook/authorized-user.json` |
 
 Drive 본문 읽기와 다운로드는 별도의 권한이 필요합니다. Notebook 검색은 제목에
 한정되며 출처 중에는 API가 원본 URL을 제공하지 않는 항목도 있습니다.
 [Drive 파일 목록](https://developers.google.com/workspace/drive/api/reference/rest/v3/files/list) ·
 [Notebook 인증](https://developers.google.com/notebook/docs/authentication)
+
+### Drive 본문 읽기와 다운로드
+
+Drive 파일을 찾은 뒤 결과의 `id`를 `google-drive-content` 서버의 도구에
+넘깁니다. Google Docs는 `read_drive_document`로 일반 텍스트를 읽습니다. 응답에
+`next_offset`이 있으면 다음 호출의 `offset`에 넣습니다. PDF 등 Drive에
+저장한 파일은 `download_drive_file`로 50 MiB까지 내려받고 로컬 경로를 받습니다.
+다운로드는 `~/.local/state/sejong-mcp/drive-downloads/` 아래에 권한 `0600`으로
+저장됩니다. 다운로드 도구는 파일 내용을 에이전트 응답에 넣지 않습니다.
+[Drive 내보내기](https://developers.google.com/workspace/drive/api/reference/rest/v3/files/export) ·
+[Drive 다운로드](https://developers.google.com/workspace/drive/api/guides/manage-downloads)
+
+본문 도구의 토큰이 필요하거나 만료되면 **Google 인증 플랫폼 → 데이터 액세스**에
+`https://www.googleapis.com/auth/drive.readonly`을 등록한 뒤 기존 데스크톱
+클라이언트 JSON으로 다시 로그인합니다.
+
+```bash
+"$HOME/.local/bin/uv" run --script "$HOME/.agents/mcp/google-readonly.py" google-drive-content \
+  --credentials "$HOME/.config/sejong-mcp/google-drive-readonly-authorized-user.json" \
+  --login "$HOME/.config/sejong-wiki/gemini-notebook/oauth-client.json"
+```
 
 ### 로그인과 복구
 
@@ -80,10 +102,24 @@ google_mcp="$HOME/.agents/mcp/google-readonly.py"
    `0600`으로 로컬에 저장됩니다. 테스트 중인 OAuth 앱의 새로 고침 토큰이
    만료되면 해당 서비스의 로그인 명령을 다시 실행합니다.
    [Google 토큰 만료 조건](https://developers.google.com/identity/protocols/oauth2#expiration)
-4. `sync-agents --mcp-only plan`에서 세 앱에 두 서버를 추가하는 항목을 확인합니다.
+4. `sync-agents --mcp-only plan`에서 세 앱에 공용 서버를 추가하는 항목을 확인합니다.
    적용과 확인에도 같은 `--mcp-only` 옵션을 사용합니다.
    앱의 새 세션에서 Drive 파일 하나를 검색하고, Notebook 하나를 찾아 출처를 열어 봅니다.
    기존 Codex 플러그인과 구분해 Drive 조회에는 `google-drive` MCP를 지정합니다.
+
+### Gemini Notebook 읽기·쓰기 권한
+
+노트북 생성과 출처 추가에는 `https://www.googleapis.com/auth/notebook` 권한이
+필요합니다. Google 인증 플랫폼의 **데이터 액세스**에 범위를 추가한 뒤, 로컬에서
+그 범위를 요청하는 새 OAuth 동의를 받습니다. Cloud 콘솔에 저장한 범위는 기존
+토큰에 자동으로 반영되지 않습니다. [Notebook 인증](https://developers.google.com/notebook/docs/authentication)
+
+개인 계정의 설정과 명령은 sejong-wiki의
+`projects/knowledge-base-improvement/docs/google-integrations-setup.md`에서 관리합니다.
+쓰기 토큰은 `authorized-user-write.json`에 별도로 저장합니다. 현재 공용 MCP와
+위의 `--login` 명령은 읽기 전용입니다. 에이전트의 생성·출처 추가에는
+쓰기 권한을 사용하는 도구 연결이 별도로 필요합니다.
+[공식 Notebook MCP 도구](https://developers.google.com/notebook/docs/mcp#available_mcp_tools)
 
 ### Antigravity CLI
 
