@@ -1,13 +1,2 @@
-# Setup fzf
-# ---------
-if [[ ! "$PATH" == */Users/sejongheo/.fzf/bin* ]]; then
-  PATH="${PATH:+${PATH}:}/Users/sejongheo/.fzf/bin"
-fi
-
-# Auto-completion
-# ---------------
-[[ $- == *i* ]] && source "/Users/sejongheo/.fzf/shell/completion.bash" 2> /dev/null
-
-# Key bindings
-# ------------
-source "/Users/sejongheo/.fzf/shell/key-bindings.bash"
+# Setup fzf (PATH의 fzf가 제공하는 키 바인딩과 자동 완성)
+command -v fzf >/dev/null 2>&1 && eval "$(fzf --bash)"

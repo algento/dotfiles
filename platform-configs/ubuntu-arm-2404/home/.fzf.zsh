@@ -1,14 +1,2 @@
-# Setup fzf
-FZF_BASE="/usr/locla/opt/fzf"
-# ---------
-if [[ ! "$PATH" == *$FZF_BASE/bin* ]]; then
-  PATH="${PATH:+${PATH}:}$FZF_BASE/bin"
-fi
-
-# Auto-completion
-# ---------------
-[[ $- == *i* ]] && source "$FZF_BASE/shell/completion.zsh" 2> /dev/null
-
-# Key bindings
-# ------------
-source "$FZF_BASE/shell/key-bindings.zsh"
+# Setup fzf (PATH의 fzf가 제공하는 키 바인딩과 자동 완성)
+command -v fzf >/dev/null 2>&1 && eval "$(fzf --zsh)"
