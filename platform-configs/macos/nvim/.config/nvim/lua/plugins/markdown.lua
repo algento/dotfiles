@@ -122,7 +122,7 @@ return {
     opts = {
       default = {
         prompt_for_file_name = false,
-        dir_path = "/Users/sejong/Github/sejong-wiki/resources/figs", -- obsidian inbox 기준의 상대 경로
+        dir_path = "/Users/sejong/Github/docs/sejong-wiki/resources/figs", -- obsidian inbox 기준의 상대 경로
         -- relative_to_current_file = true, -- 현재 노트 기준 상대경로로 삽입
         insert_mode_after_paste = true,
         use_absolute_path = false,
@@ -158,8 +158,8 @@ return {
       -- refer to `:h file-pattern` for more examples
       --   "BufReadPre path/to/my-vault/*.md",
       --   "BufNewFile path/to/my-vault/*.md",
-      "BufReadPre " .. vim.fn.expand("~") .. "/Github/sejong-wiki/**.md",
-      "BufNewFile " .. vim.fn.expand("~") .. "/Github/sejong-wiki/**.md",
+      "BufReadPre " .. vim.fn.expand("~") .. "/Github/docs/sejong-wiki/**.md",
+      "BufNewFile " .. vim.fn.expand("~") .. "/Github/docs/sejong-wiki/**.md",
     },
     dependencies = {
       "nvim-lua/plenary.nvim",
@@ -170,7 +170,7 @@ return {
       workspaces = {
         {
           name = "2ndbrain",
-          path = vim.fn.expand("~/Github/sejong-wiki/"), -- Obsidian vault 경로
+          path = vim.fn.expand("~/Github/docs/sejong-wiki/"), -- Obsidian vault 경로
         },
       },
       ui = {

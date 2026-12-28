@@ -1,6 +1,6 @@
 -- lua/config/autocmds.lua
 _G.SNACKS_RESOLVE = function(path)
-  local vault_root = vim.fn.expand("~/Github/sejong-wiki")
+  local vault_root = vim.fn.expand("~/Github/docs/sejong-wiki")
   local attachments_dir = vault_root .. "/resources/figs"
 
   local function file_exists(p)

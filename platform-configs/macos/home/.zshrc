@@ -284,7 +284,7 @@ autoload -Uz compinit
 compinit
 # End of Docker CLI completions
 
-export MY_VAULT="$HOME/Github/sejong-wiki"
+export MY_VAULT="$HOME/Github/docs/sejong-wiki"
 export PATH="/usr/local/bin:$PATH"
 
 #------------------------------------------------------------------------------#

@@ -76,7 +76,7 @@ return {
       image = {
         enabled = true,
         img_dirs = {
-          "/Users/sejong/Github/sejong-wiki/resources/figs",
+          "/Users/sejong/Github/docs/sejong-wiki/resources/figs",
         },
         -- max_width = 0,
         -- max_height = 0,
