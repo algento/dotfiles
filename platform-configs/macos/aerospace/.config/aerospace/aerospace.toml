@@ -156,6 +156,15 @@ run = ['move-node-to-workspace 2.note']
 
 # --------------------------------------------#
 [[on-window-detected]]
+if.app-id = "com.google.antigravity-ide"
+run = ['move-node-to-workspace 3.code']
+
+[[on-window-detected]]
+if.app-id = "com.microsoft.VSCode"
+run = ['move-node-to-workspace 3.code']
+
+# --------------------------------------------#
+[[on-window-detected]]
 if.app-id = "org.zotero.zotero"
 run = ['move-node-to-workspace 4.research']
 
@@ -165,11 +174,17 @@ run = ['move-node-to-workspace 4.research']
 
 # --------------------------------------------#
 [[on-window-detected]]
-if.app-id = "com.ridi.books"
+if.app-id = "com.initialcoms.BOM"
+# if.app-id = "com.ridi.books"
 run = ['move-node-to-workspace 6.book']
+
 
 [[on-window-detected]]
 if.app-id = "kr.co.millie.MillieShelf"
+run = ['move-node-to-workspace 6.book']
+
+[[on-window-detected]]
+if.app-id = "com.nhncorp.NaverBooks"
 run = ['move-node-to-workspace 6.book']
 
 # --------------------------------------------#
