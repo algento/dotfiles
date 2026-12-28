@@ -11,6 +11,7 @@ VS Code·Git·AutoHotkey 설정은 `scripts/windows.ps1`로 복사해 맞춥니�
 | Git | `git/.gitconfig`, `git/.gitignore` | `windows.ps1 apply` → 홈 | 인증·사내 서버와 저장소와 다른 계정은 `~/.gitconfig.local`. 2026-12-28 적용 |
 | AutoHotkey | `autohotkey/win2mac.ahk` | `windows.ps1 apply` → `문서\AutoHotkey\`, 시작 프로그램 등록 | 2026-12-28 적용 |
 | Alacritty | `alacritty/alacritty.yml`, `alacritty.toml`, `themes/` | 앱 버전에 맞는 형식·사용자 설정 경로를 확인해 수동 적용 | 설정·테마 보관본 |
+| WezTerm | `wezterm/.wezterm.lua` | `windows.ps1 apply` → 홈 | WSL Ubuntu로 바로 접속. 2026-12-28 적용 |
 | Windows Terminal | `windows-terminal/settings.json` | `windows.ps1 apply` | 2026-12-28 장비 설정을 저장 |
 | Windows Terminal 옛 보관본 | `windows_terminal_settings.json` | 적용 대상 아님 | 이전 설정 |
 | PowerToys | `powertoys/` | `windows.ps1 apply` 뒤 PowerToys 재시작 | 전체 켜기 목록과 모듈 3개 |
@@ -52,6 +53,25 @@ powershell -ExecutionPolicy Bypass -File scripts\windows.ps1 apply -DryRun
 현재 장비의 시작 바로가기는 컴파일한 `win2mac.exe`를 실행합니다. 스크립트를 고치면 Ahk2Exe로 다시 컴파일해야 반영됩니다.
 exe는 저장소에 넣지 않습니다.
 
+### WezTerm
+
+모양(글꼴 12pt, 불투명도 90%, 80×20, Catppuccin Mocha, 제목 표시줄 탭)과 단축키는 Windows Terminal에 맞춥니다.
+최신 빌드를 쓰므로 winget 목록에 넣지 않고 [공식 설치 안내](https://wezterm.org/install/windows.html)의 nightly 설치 파일로 설치합니다.
+
+| 입력 | 동작 |
+| :--- | :--- |
+| 새 창·탭 | WSL `Ubuntu-24.04`의 홈에서 시작 (Windows Terminal의 기본 PowerShell과 다름) |
+| Ctrl + Shift + 1·2·3 | PowerShell·CMD·Ubuntu 새 탭 |
+| Ctrl + Alt + 1~9 | 해당 탭으로 이동 |
+| Ctrl + C / Ctrl + V, 오른쪽 클릭 | 선택이 있으면 복사 / 붙여넣기 |
+| Ctrl + Shift + F / P | 찾기 / 명령 팔레트 |
+| Alt + Shift + D, `+`, `_` | 자동·좌우·상하 분할 |
+| Alt + 방향키, Alt + Shift + 방향키 | 창 이동, 크기 조절 |
+| Ctrl + Shift + W | 창 닫기 |
+
+`win2mac.ahk`가 Alt + ←·→를 Home·End로 바꾸므로 좌우 이동은 Ctrl + Shift + ←·→를 씁니다.
+PowerShell 탭은 관리자 권한으로 열리지 않습니다. Ctrl + S는 tmux prefix라 지정하지 않았습니다.
+
 ### 새 장비 설치
 
 앱을 설치하고 한 번씩 실행한 뒤 `windows.ps1 apply`를 실행합니다. 설치되지 않았거나 실행한 적 없는 앱의 설정은 건너뜁니다.
@@ -84,9 +104,18 @@ reg import platform-configs\windows11\explorer\explorer.reg
 | 설치 대상 | 이 저장소의 설치 방법 | 설치 상태 근거 |
 | :--- | :--- | :--- |
 | delta | `winget install dandavison.delta` | 2026-12-28 설치(0.25.0). `.gitconfig`의 pager이므로 `apply` 전에 설치 |
+| WezTerm | 공식 GitHub 릴리스의 `WezTerm-nightly-setup.exe` | 2026-12-28 설치(`20261223-231546-5bd1a6af`), SHA-256 확인 |
+| herdr 앱 | 공식 설치 스크립트(아래 명령), winget·choco 목록에는 없음 | 2026-12-28 `herdr-app 0.1.21` 확인. `%LOCALAPPDATA%\Programs\herdr-app`·`herdr-core` |
 | Alacritty·Windows Terminal | 전용 설치 스크립트 없음. 앱 설치 후 위 설정 선택 적용 | 설정 파일 존재만 확인, 설치 여부 미확인 |
 | Visual Studio·CMake | 전용 설치 스크립트 없음. 참고 파일만 보관 | 설치 버전·실행 결과 미확인 |
 | WSL·Ubuntu 배포판 | Windows 측 설치 자동화 없음 | [WSL 안내](wsl.md)에 Linux 안의 구성 별도 정리 |
+
+herdr 앱은 원격 스크립트를 바로 실행하는 방식이므로 새 장비에서는 직접 실행합니다.
+macOS·Linux의 `brew "herdr"`(CLI)와는 다른 설치물입니다.
+
+```powershell
+powershell -c "irm https://releases.herdr.dev/app/install.ps1 | iex"
+```
 
 `scripts/install.sh`는 Windows 네이티브 설치를 지원하지 않습니다. 설정 보관본의 존재를
 앱 설치 완료로 표시하지 않습니다. 설치·설정 가져오기·복구는 실제 Windows 환경에서 별도 확인합니다.

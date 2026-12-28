@@ -28,6 +28,7 @@ $items = @(
     @{ Name = 'git\.gitconfig'; Target = Join-Path $HomeDir '.gitconfig' }
     @{ Name = 'git\.gitignore'; Target = Join-Path $HomeDir '.gitignore' }
     @{ Name = 'autohotkey\win2mac.ahk'; Target = Join-Path $DocumentsDir 'AutoHotkey\win2mac.ahk' }
+    @{ Name = 'wezterm\.wezterm.lua'; Target = Join-Path $HomeDir '.wezterm.lua' }
     @{ Name = 'windows-terminal\settings.json'; App = $true
        Target = Join-Path $LocalAppData 'Packages\Microsoft.WindowsTerminal_8wekyb3d8bbwe\LocalState\settings.json' }
     @{ Name = 'powertoys\settings.json'; App = $true

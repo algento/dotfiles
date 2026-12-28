@@ -19,7 +19,7 @@ class WindowsSyncTest(unittest.TestCase):
         self.repo, self.home, self.appdata = root / "repo", root / "home", root / "appdata"
         self.docs, self.startup = root / "documents", root / "startup"
         self.local = root / "localappdata"
-        for name in ("vscode", "git", "autohotkey", "windows-terminal", "powertoys"):
+        for name in ("vscode", "git", "autohotkey", "wezterm", "windows-terminal", "powertoys"):
             shutil.copytree(SOURCE / name, self.repo / "platform-configs/windows11" / name)
         self.home.mkdir()
         (self.home / ".gitconfig").write_text(
