@@ -1,7 +1,8 @@
 # macOS
 
 설정은 `platform-configs/macos/`, 설치는 `scripts/install.sh`와 설치 모듈을 기준으로 정리했습니다.
-설치 표는 저장소의 설치 선언입니다. 현재 Mac의 전체 설치 목록을 새로 실측한 결과는 아닙니다.
+설치 표는 저장소의 설치 선언입니다. 2026-12-22에 Apple Silicon Mac의 패키지와 앱 목록을
+대조했으며, 클린 macOS에서의 재설치는 검증하지 않았습니다.
 
 ## Platform config
 
@@ -52,8 +53,9 @@ DGX Spark의 LazyVim 구성과 다릅니다. 두 플랫폼의 공통 키와 재�
 | Homebrew | 없으면 공식 설치 스크립트 실행 | `modules/brew.sh` | `--macos` |
 | 개발 CLI | `brew bundle`: Git·tmux·Stow, C/C++ 도구, 검색·파일·컨테이너·언어 도구 등 | [Brewfile.common](../../platform-configs/macos/home/Brewfile.common) | `.Brewfile`이 포함 |
 | GUI 앱·폰트 | `brew bundle`: AeroSpace·Ghostty·Karabiner·VS Code·Docker Desktop·에이전트 앱·연구 도구·폰트 등 | [.Brewfile](../../platform-configs/macos/home/.Brewfile) | `--macos` |
-| App Store 앱 | `.Brewfile`의 `mas` 항목으로 설치 | `.Brewfile` | 로그인·설치 가능 여부에 따라 결과 확인 |
-| VS Code 확장 | Brewfile의 `vscode` 목록 | [Brewfile.vscode](../../platform-configs/macos/home/Brewfile.vscode) | `.Brewfile`이 포함 |
+| App Store 앱 | `.Brewfile`의 `mas` 항목으로 설치 | `.Brewfile` | 기존 Apple 계정으로 로그인한 뒤 구입 항목 확인 |
+| VS Code 확장 | 공용 확장과 macOS의 Codex Audio | [Brewfile.vscode](../../platform-configs/macos/home/Brewfile.vscode), [.Brewfile](../../platform-configs/macos/home/.Brewfile) | `--macos` |
+| 전역 npm 도구 | Antigravity Claude Proxy·Bright Data CLI | `Brewfile.common`, `.Brewfile` | Homebrew로 Node.js 준비 |
 | 셸 테마·플러그인 | Oh My Zsh 설치, Powerlevel10k·자동완성·구문 강조·fzf-git 저장소 준비 | `modules/core.sh` | `--core`, 기존 폴더는 건너뜀 |
 | Neovim | Homebrew로 bob 준비 후 `bob install/use 0.12.0` | `modules/core.sh` | `--core` |
 | Python | pyenv 설치 후 Python `3.11.11`을 글로벌로 선택, uv 설치 | `modules/python.sh` | `--python` |
@@ -71,7 +73,37 @@ bash scripts/install.sh --macos --core --python --rust --dry-run
 bash scripts/install.sh --macos --core --python --rust
 ```
 
-`--macos`는 설치와 함께 Stow 연결·시스템 환경설정도 적용합니다. 이번 문서 개정에서
-패키지 설치·OS 설정 변경은 재실행하지 않았습니다. 앱별 `app-configs` 복사는 별도입니다.
+`--macos`는 Stow 연결과 시스템 환경설정까지 적용합니다. VS Code·Sublime Text·Obsidian의
+개별 설정을 가져오려면 [앱 설정 적용 안내](../../README.md)를 따릅니다.
+bootstrap은 Brewfile 설치 오류를 경고로 보고하고 다음 단계로 넘어갑니다.
+설치 후 아래 명령으로 선언한 패키지의 설치 상태를 확인합니다.
+
+```bash
+brew bundle check --verbose --file=platform-configs/macos/home/.Brewfile
+```
+
+### 클린 설치 후 복구 항목
+
+| 대상 | 복구 방법 |
+| :--- | :--- |
+| VMware Fusion | [Broadcom 설치 안내](https://community.broadcom.com/vmware-cloud-foundation/blogs/jahnin-rajamoni/2026/12/01/download-and-install-vmware-fusion)에 따라 설치한 뒤 백업한 VM을 불러옵니다. |
+| NVIDIA Sync·Isaac Sim WebRTC Streaming Client | [NVIDIA Sync](https://build.nvidia.com/spark/connect-to-your-spark/sync)와 [Isaac Sim 다운로드](https://docs.isaacsim.omniverse.nvidia.com/6.0.0/installation/download.html)에서 macOS 설치 파일을 받습니다. WebRTC 클라이언트는 대조 당시 2.0.0이었습니다. |
+| Hermes Agent·Cua Driver | [Hermes](https://hermes-agent.nousresearch.com/)와 [Cua Driver](https://cua.ai/docs/cua-driver/quickstart)의 설치 안내를 따릅니다. Hermes 사용자 프로필과 실행 래퍼는 별도 백업에서 복구하고, Cua Driver는 초기 실행 안내에 따라 필요한 macOS 권한을 확인합니다. |
+| Microsoft Defender Shim·LogiPluginService | 각각 Defender 및 Logitech 설치에 딸린 구성 요소입니다. 사용 중인 관리 정책이나 장치에 맞는 [Defender](https://support.microsoft.com/en-us/defender/getting-started-with-microsoft-defender)·[Logitech 설치](https://www.logi.com/en-us/discover/a/options-plus-guide)를 통해 복구합니다. 설치 제품의 세부 배포 경로는 미확인입니다. |
+| Google Docs·Sheets·Slides 앱 아이콘 | [Google Drive for desktop](https://knowledge.workspace.google.com/admin/drive/set-up-drive-for-desktop-for-your-organization)에서 제공하는 바로가기입니다. Google Drive를 설치하고 로그인한 뒤 확인합니다. |
+| Safari·Office·MacTeX·Karabiner의 구성 앱 | Safari는 macOS 기본 앱입니다. Word·Excel·PowerPoint는 `microsoft-office`, TeXShop 등 TeX 폴더 앱은 `mactex`, EventViewer와 VirtualHIDDevice Manager는 `karabiner-elements`로 복구합니다. Claude Code URL Handler는 Claude Code 실행 후 확인합니다. |
+| Texifier | Brewfile의 cask가 기본 설치 경로입니다. 구입한 버전이 [Mac App Store판](https://apps.apple.com/us/app/texifier-latex-editor/id458866234?mt=12)이면 기존 계정의 구입 항목에서 그 버전을 설치합니다. |
+| uv와 별도 Python 도구 | bootstrap의 `--python`을 실행한 뒤 `uv python install 3.11.15`, `uv tool install zotero-mcp-server==0.6.2`를 실행합니다. [SkillSpector](https://github.com/NVIDIA/skillspector)는 확인된 소스로 `uv tool install 'git+https://github.com/NVIDIA/skillspector.git@16cf2c354ef3d690d6e8e98e0f3b11e75e47eb16'`을 실행합니다. |
+| oh-my-wiki | 기존 패키지 인덱스로 `pipx install oh-my-wiki==2.54.0`을 실행합니다. 소스는 [oh-my-wiki 저장소](https://github.com/dandacompany/oh-my-wiki)입니다. |
+| Rust 도구 | `rustup component add rust-src clippy rustfmt`로 기존 구성과 맞춥니다. Cargo로 빌드한 `zotero-mcp` 0.4.0은 위의 Python 서버와 별개입니다. 설치 기록에 남은 로컬 소스가 현재 없어, 기존 소스를 복원한 경우 그 디렉터리에서 `cargo install --path . --locked`를 실행합니다. |
+| `icu4c@77` | 기존 Mac에서 발견된 77.1_1 구버전 라이브러리입니다. [Homebrew 배포 종료](https://formulae.brew.sh/formula/icu4c@77)가 공지됐고 설치된 formula에서 이를 참조하는 항목은 확인되지 않았습니다. 정확히 이 버전에 링크한 프로젝트가 있다면 해당 프로젝트의 아카이브와 함께 복구합니다. |
+
+앱 라이선스·계정 로그인·시스템 권한은 새 Mac에서 설정합니다. VM, Zotero 라이브러리,
+DEVONthink 데이터베이스 등 앱 데이터는 각 앱의 백업에서 복구합니다.
+
+설치 목록을 다시 대조할 때는 `brew bundle dump --file=/tmp/macos-installed.Brewfile`로
+현재 패키지를 임시 파일에 출력하고, 저장소 Brewfile과 비교합니다. `code --list-extensions`와
+`npm ls -g --depth=0`으로 확장과 전역 npm 도구를, `/Applications`와 `~/Applications`에서
+수동 설치 앱을 확인합니다.
 
 [플랫폼 목록](README.md) · [앱별 설정 · 키맵](../apps/README.md) · [원본 폴더](../../platform-configs/macos/)

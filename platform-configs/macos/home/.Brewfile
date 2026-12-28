@@ -4,17 +4,27 @@ instance_eval(File.read(File.expand_path("../Brewfile.common", __FILE__)))
 instance_eval(File.read(File.expand_path("../Brewfile.vscode", __FILE__)))
 
 tap "nikitabobko/tap", trusted: true
+tap "runpod/runpodctl"
+
+# CLI tools included in the macOS setup
+brew "googleworkspace-cli"
+brew "herdr"
+brew "pipx"
+brew "python@3.14"
+brew "runpod/runpodctl/runpodctl"
 
 # AeroSpace is an i3-like tiling window manager for macOS
 cask "nikitabobko/tap/aerospace", trusted: true
 # Agent orchestration platform
 cask "antigravity"
+cask "antigravity-ide"
 # Terminal interface for Antigravity agents
 cask "antigravity-cli"
 # 3D creation suite
 cask "blender"
 # Web browser focusing on privacy
 cask "brave-browser"
+cask "chatgpt"
 # Anthropic's official Claude AI desktop app
 cask "claude"
 # Terminal-based AI coding assistant
@@ -25,6 +35,7 @@ cask "codex"
 cask "devonthink"
 # App to build and share containerised applications and microservices
 cask "docker-desktop"
+cask "etcher"
 # Download manager with a torrent client
 cask "folx"
 cask "font-d2coding"
@@ -38,12 +49,14 @@ cask "font-noto-sans-mono-cjk-kr"
 cask "font-symbols-only-nerd-font"
 # Terminal emulator that uses platform-native UI and GPU acceleration
 cask "ghostty"
+cask "gcloud-cli"
 # Desktop client for GitHub repositories
 cask "github"
 # Web browser
 cask "google-chrome"
 # Client for the Google Drive storage service
 cask "google-drive"
+cask "google-gemini" if Hardware::CPU.arm?
 # Desktop automation application
 cask "hammerspoon"
 # Free and open-source media player
@@ -54,6 +67,7 @@ cask "input-source-pro"
 cask "karabiner-elements"
 # Blocks all Keyboard and TouchBar input
 cask "keyboardcleantool"
+cask "kitty"
 # Full TeX Live distribution with GUI applications
 cask "mactex"
 # Provides updates to various Microsoft products
@@ -80,12 +94,15 @@ cask "pinta"
 cask "raycast"
 # Ebook reader
 cask "ridibooks"
+cask "rustdesk"
+cask "slack"
 # Text editor for code, markup and prose
 cask "sublime-text"
 # Messaging app
 cask "telegram"
 # Cleanup and system status tool
 cask "tencent-lemon"
+cask "texifier"
 # To-do & task list manager
 cask "ticktick"
 # Multi-platform VNC client and server
@@ -99,7 +116,9 @@ cask "xquartz"
 # Collect, organise, cite, and share research sources
 cask "zotero"
 mas "BitPerfect", id: 455545700
+mas "Bitdefender Virus Scanner", id: 500154009
 mas "Caffeinated", id: 1362171212
+mas "DaisyDisk", id: 411643860
 mas "Dropover", id: 1355679052
 mas "Goodnotes", id: 1444383602
 mas "Hex Fiend", id: 1342896380
@@ -113,3 +132,6 @@ mas "Numbers", id: 409203825
 mas "Pages", id: 409201541
 mas "Unclutter", id: 577085396
 mas "Save to Raindrop.io", id: 1549370672
+
+npm "@brightdata/cli"
+vscode "openai.codex-audio"
