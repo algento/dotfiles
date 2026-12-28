@@ -1,0 +1,59 @@
+# Windows 11 Git 설정. 공개 저장소이므로 토큰·인증 헬퍼·사내 서버는 여기에 적지 않습니다.
+# 장비별 값은 맨 아래에서 불러오는 ~/.gitconfig.local 에 둡니다.
+[user]
+	name = Sejong Heo
+	email = tromberx@gmail.com
+[init]
+	defaultBranch = main
+[core]
+	editor = code --wait
+	excludesfile = ~/.gitignore
+	quotepath = false
+	pager = delta
+[column]
+	ui = auto
+[branch]
+	sort = -committerdate
+[tag]
+	sort = version:refname
+[diff]
+	algorithm = histogram
+	colorMoved = default
+	mnemonicPrefix = true
+	renames = true
+[merge]
+	conflictstyle = diff3
+[pull]
+	rebase = true
+[push]
+	default = simple
+	autoSetupRemote = true
+	followTags = true
+[fetch]
+	prune = true
+	pruneTags = true
+	all = true
+[rebase]
+	autoSquash = true
+	autoStash = true
+	updateRefs = true
+[rerere]
+	enabled = true
+	autoupdate = true
+[commit]
+	verbose = true
+[help]
+	autocorrect = prompt
+# delta (winget install dandavison.delta)
+[interactive]
+	diffFilter = delta --color-only
+[delta]
+	navigate = true
+	side-by-side = true
+[filter "lfs"]
+	required = true
+	clean = git-lfs clean -- %f
+	smudge = git-lfs smudge -- %f
+	process = git-lfs filter-process
+[include]
+	path = ~/.gitconfig.local
