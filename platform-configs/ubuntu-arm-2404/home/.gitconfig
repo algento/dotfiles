@@ -57,7 +57,7 @@
     # (just 'diff3' if git version < 2.3)
     # conflictstyle = zdiff3
 [pull]
-    # rebase = true
+    rebase = true
 
 # git delta
 [core]
@@ -84,3 +84,7 @@
 	clean = git-lfs clean -- %f
 	smudge = git-lfs smudge -- %f
 	process = git-lfs filter-process
+
+# 장비별 값(계정, 인증 헬퍼, 사내 서버). 저장소에 넣지 않으며 파일이 없으면 무시됩니다.
+[include]
+	path = ~/.gitconfig.local

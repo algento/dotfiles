@@ -264,3 +264,6 @@ export MY_VAULT="$HOME/Github/docs/obsidian-sync"
 #-------------------------------------------------------------------------------
 
 # source ~/.swiftly/env.sh
+
+# 장비별 설정(별칭·PATH 등)은 저장소 밖의 파일에 둡니다.
+[[ ! -f ~/.zshrc.local ]] || source ~/.zshrc.local

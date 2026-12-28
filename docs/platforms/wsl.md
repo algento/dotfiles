@@ -18,6 +18,9 @@ bash scripts/setup.sh platform ubuntu-arm-2404 --package home --dry-run
 bash scripts/setup.sh platform ubuntu-arm-2404 --package home
 ```
 
+WSL의 계정 외 값(인증 헬퍼 등)은 저장소에 넣지 않고 `~/.gitconfig.local`에 둡니다. 2026-12-28 관측: `~/.gitconfig`는 링크가 아닌
+실파일이고 저장소 복제본이 없습니다. credential helper가 가리키는 `gh`와 `git-lfs`는 설치되어 있지 않습니다.
+
 OS 감지는 WSL 여부를 기록하지만 전용 설정 원본을 선택하지 않습니다.
 `setup.sh platform wsl`은 지원하지 않습니다. 자세한 공유 파일 구성은 [Ubuntu ARM](ubuntu-arm-2404.md)을 따릅니다.
 
