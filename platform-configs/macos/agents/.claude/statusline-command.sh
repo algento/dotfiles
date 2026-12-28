@@ -80,7 +80,7 @@ parts=()
 if [ -n "$cwd" ]; then
   dir_name=$(basename "$cwd")
   [ "$cwd" = "$HOME" ] && dir_name="~"
-  loc="${BLUE}$(hostname -s):${dir_name}${RST}"
+  loc="${BLUE}$(hostname -s 2>/dev/null || hostname):${dir_name}${RST}"
 
   branch="$wt_branch"
   if [ -z "$branch" ] && command -v git >/dev/null 2>&1; then
