@@ -7,6 +7,7 @@ brew "bob"
 brew "eza"
 brew "fd"
 brew "fzf"
+brew "herdr"       # 터미널용 에이전트 멀티플렉서
 brew "ripgrep"
 brew "starship"
 brew "tlrc"

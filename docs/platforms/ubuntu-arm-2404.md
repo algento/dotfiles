@@ -34,7 +34,7 @@
 | 창 관리 | [Forge](https://extensions.gnome.org/extension/4481/forge/) | [O-Tiling](https://extensions.gnome.org/extension/9875/o-tiling/) |
 | 터미널 | Ubuntu apt의 [kitty](https://packages.ubuntu.com/noble/kitty) | Ubuntu apt의 [Ghostty](https://discourse.ubuntu.com/t/ghostty-comes-to-ubuntu/80740) |
 | 한글·클립보드·글꼴 | `ibus-hangul`, `wl-clipboard`, Noto CJK, Fira Code, JetBrainsMono Nerd Font | 동일 |
-| 개발 기반 | apt로 Git·tmux·Stow·clangd·CMake·Ninja 등 설치. Linuxbrew로 bob·Yazi·fzf·ripgrep·Codex CLI·Claude Code 등 설치. bob으로 Neovim 0.12.0 선택 | 동일 |
+| 개발 기반 | apt로 Git·tmux·Stow·clangd·CMake·Ninja 등 설치. Linuxbrew로 bob·herdr·Yazi·fzf·ripgrep·Codex CLI·Claude Code 등 설치. bob으로 Neovim 0.12.0 선택 | 동일 |
 | 언어 런타임 | uv 관리 Python 3.11.15. Rust stable, `rust-analyzer`, `rust-src` | 동일 |
 | 데스크톱 앱 | VS Code·Obsidian Snap, Linuxbrew의 Zotero cask | 동일 |
 

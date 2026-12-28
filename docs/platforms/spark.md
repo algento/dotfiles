@@ -82,6 +82,7 @@ bash scripts/setup.sh platform spark --package home --package starship
 | 시스템·빌드 기본 | apt로 업데이트·로케일·build-essential·procps·curl·file·Git 준비 | 수동 실행 기록 |
 | Homebrew | Linuxbrew 설치 후 `/home/linuxbrew/.linuxbrew/`를 셸에서 초기화 | 설치·사용 기록 |
 | CLI | brew로 yazi·lazygit·lazydocker·tmux·tmuxinator·fzf·zoxide·btop·bat·eza·git-delta·yq·tlrc 등 설치 | 설치 기록. bat `0.27.0`·eza `0.23.5`·delta `0.23.0`·yq `4.54.3`·tlrc `1.13.1`은 2026-12-06 설치 |
+| herdr | Spark Brewfile의 `brew "herdr"` | 2026-12-28 선언 추가. Spark 장비 설치는 미확인 |
 | GNU Stow | `brew install stow` | `2.4.1` 설치(2026-12-06). `setup.sh platform spark`에 필요 |
 | Neovim | `brew install bob`, bob으로 설치·선택 | Neovim `0.12.0` 실행 확인 기록 |
 | Nerd Font | `scripts/install.sh --fonts` (`modules/fonts.sh`) | JetBrainsMono Nerd Font, 2026-12-06 이후 설치(릴리스 `latest`, 체크섬 확인). macOS Ghostty 설정과 같은 글꼴 |

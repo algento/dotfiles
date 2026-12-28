@@ -17,6 +17,7 @@ brew "bob"
 # ── 터미널 도구 ──
 brew "tmux"
 brew "tmuxinator"
+brew "herdr"       # 터미널용 에이전트 멀티플렉서
 brew "yazi"
 brew "fd"         # yazi 파일 검색
 brew "ripgrep"    # yazi 내용 검색

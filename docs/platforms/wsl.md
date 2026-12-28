@@ -41,6 +41,7 @@ WSL 설치 모듈은 `ubuntu-arm-2404`의 `home`·`lazydocker`·`lazygit`·`nvim
 | :--- | :--- | :--- |
 | WSL·Ubuntu 배포판 | Windows에서 별도 준비 | 저장소에 호스트 설치 스크립트 없음 |
 | 개발 CLI·셸·Neovim | Ubuntu의 apt·Linuxbrew·Oh My Zsh·bob 경로 공유 | `--ubuntu --core` 선택 |
+| herdr | Ubuntu Brewfile의 `brew "herdr"` | 2026-12-28 WSL에서 `0.9.5` 설치 확인 |
 | Python | Ubuntu 모듈의 pyenv·Python `3.11.11`·uv | `--python` 선택 |
 | Rust | rustup·`stable` | `--rust` 선택 |
 | VS Code | Windows의 VS Code가 WSL 확장으로 접속 | WSL에서는 확장 목록을 자동 설치하지 않음 |
