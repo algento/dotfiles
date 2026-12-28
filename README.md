@@ -75,9 +75,9 @@ bash scripts/setup.sh platform spark --dry-run
 추가로 변경하지 않습니다.
 
 `ubuntu-arm-2404`는 기존 Ubuntu 설정 모음의 이름입니다. 이 명령은 패키지를 설치하거나
-CPU·OS 버전 호환성을 검증하지 않습니다. Windows11은 설정 보관 상태이고
-WSL 전용 설정은 없으므로, 두 이름은 자동 적용 명령에서 거부합니다. Ubuntu/WSL bootstrap은
-`ubuntu-arm-2404`를, `/etc/dgx-release`가 DGX Spark인 장비는 `spark` 설정 모음을 사용합니다.
+CPU·OS 버전 호환성을 검증하지 않습니다. Windows11은 Stow 대상이 아니라서 자동 적용 명령에서
+거부합니다. `wsl`은 WSL 전용 추가분입니다. Ubuntu/WSL bootstrap은
+`ubuntu-arm-2404`(WSL은 `wsl` 추가)를, `/etc/dgx-release`가 DGX Spark인 장비는 `spark` 설정 모음을 사용합니다.
 
 ## 앱 설정 적용
 

@@ -125,7 +125,7 @@ export PYENV_ROOT="$HOME/.pyenv"
 if command -v pyenv >/dev/null 2>&1; then
     eval "$(pyenv init - zsh)"
 fi
-export VCPKG_ROOT="$HOME/vcpkg"
+[[ ! -d "$HOME/vcpkg" ]] || export VCPKG_ROOT="$HOME/vcpkg"
 
 #------------------------------------------------------------------------------#
 # fzf/fd
@@ -235,7 +235,7 @@ function y() {
 export XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 
 #------------------------------------------------------------------------------#
-export MY_VAULT="$HOME/Github/docs/obsidian-sync"
+[[ ! -d "$HOME/Github/docs/obsidian-sync" ]] || export MY_VAULT="$HOME/Github/docs/obsidian-sync"
 
 #------------------------------------------------------------------------------#
 # MLOpsND protobuf error
@@ -264,6 +264,9 @@ export MY_VAULT="$HOME/Github/docs/obsidian-sync"
 #-------------------------------------------------------------------------------
 
 # source ~/.swiftly/env.sh
+
+# WSL 전용 설정(platform-configs/wsl)은 연결된 장비에서만 읽습니다.
+[[ ! -f ~/.zshrc.wsl ]] || source ~/.zshrc.wsl
 
 # 장비별 설정(별칭·PATH 등)은 저장소 밖의 파일에 둡니다.
 [[ ! -f ~/.zshrc.local ]] || source ~/.zshrc.local

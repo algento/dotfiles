@@ -26,6 +26,10 @@ vim.opt.breakindent = true -- Enable break indent
 -- # setting editor ----------------------------------------------------#
 -- Always show relative line numbers
 vim.opt.number = true
+-- WSL에서는 yank·paste를 Windows 클립보드와 공유합니다(wl-clipboard).
+if vim.env.WSL_DISTRO_NAME then
+	vim.opt.clipboard = "unnamedplus"
+end
 vim.opt.relativenumber = true
 
 -- Show line under cursor

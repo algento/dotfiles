@@ -16,8 +16,8 @@ dotfiles는 세 가지를 보관합니다.
 코드는 `scripts/`(설치·적용·테스트)에 있고, 지난 작업 기록은 `logs/`와 `docs/archive/`에 있습니다.
 `backup/`과 `scripts/legacy/`는 과거 보관본이며 현재 절차가 아닙니다.
 
-플랫폼은 `macos`, `ubuntu-arm-2404`, `windows11`, `spark`(DGX Spark)와 `wsl`입니다. `wsl`은 폴더 없이
-`ubuntu-arm-2404` 설정을 공유합니다. 이름은 `platform-configs/`의 폴더와 `docs/platforms/`의 문서에 대응합니다.
+플랫폼은 `macos`, `ubuntu-arm-2404`, `windows11`, `spark`(DGX Spark)와 `wsl`입니다. `wsl`은
+`ubuntu-arm-2404` 설정을 공유하고 WSL 전용 추가분만 `platform-configs/wsl/`에 둡니다. 이름은 `platform-configs/`의 폴더와 `docs/platforms/`의 문서에 대응합니다.
 
 ### 공유 원본 (플랫폼 이름과 다른 경우)
 

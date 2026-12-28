@@ -74,7 +74,7 @@ detect_os() {
         fi
         
         # Check if running under WSL
-        if grep -qi "microsoft" /proc/version 2>/dev/null; then
+        if grep -qi "microsoft" "${PROC_VERSION_FILE:-/proc/version}" 2>/dev/null; then
             export IS_WSL=1
         fi
     fi

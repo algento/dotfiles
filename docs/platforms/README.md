@@ -16,12 +16,12 @@ Spark의 긴 명령·문제 해결 과정은 [상세 기록](references/spark-se
 | macOS | `platform-configs/macos/` | Stow와 bootstrap 지원 | [macOS](macos.md) |
 | Ubuntu 24.04·26.04 | `platform-configs/ubuntu-arm-2404/` | 공통 Stow 설정과 버전별 데스크톱 설치 | [Ubuntu](ubuntu-arm-2404.md) |
 | Windows 11 | `platform-configs/windows11/` | 파일 보관, 앱별 수동 적용 | [Windows 11](windows11.md) |
-| WSL | `platform-configs/wsl/`은 현재 비어 있음 | Ubuntu 배포판은 기존 Ubuntu 설정 공유 | [WSL](wsl.md) |
+| WSL | `platform-configs/wsl/`(추가분) | Ubuntu 설정 공유에 WSL 전용 설정을 Stow로 추가 | [WSL](wsl.md) |
 | DGX Spark | `platform-configs/spark/` | Stow 지원, 설치는 수동 | [DGX Spark](spark.md) |
 
-`setup.sh platform`이 직접 받는 이름은 `macos`·`ubuntu-arm-2404`·`spark`입니다.
+`setup.sh platform`이 직접 받는 이름은 `macos`·`ubuntu-arm-2404`·`spark`·`wsl`입니다.
 플랫폼 폴더가 있다는 사실만으로 자동 적용을 지원하는 것은 아닙니다.
-`windows11`·`wsl` 전용 적용은 아직 구현되어 있지 않습니다.
+`windows11`의 Stow 적용은 아직 구현되어 있지 않습니다.
 
 ## 공통 적용 방식
 

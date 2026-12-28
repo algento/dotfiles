@@ -91,7 +91,10 @@ class UbuntuDesktopInstallTests(unittest.TestCase):
         self.home.mkdir()
         self.env = dict(os.environ, HOME=str(self.home), PATH=f"{self.bin}:{os.environ['PATH']}",
                         OS_RELEASE_FILE=str(self.release),
-                        DGX_RELEASE_FILE=str(self.bin / "no-dgx-release"))
+                        DGX_RELEASE_FILE=str(self.bin / "no-dgx-release"),
+                        # 테스트를 WSL에서 실행해도 일반 Ubuntu로 판별합니다.
+                        PROC_VERSION_FILE=str(self.bin / "proc-version"))
+        (self.bin / "proc-version").write_text("Linux version generic\n")
         self.stub("uname", 'printf "Linux\\n"')
         for command in ("sudo", "gnome-extensions", "gdbus"):
             self.stub(command, 'echo "unexpected command" >&2\nexit 99')

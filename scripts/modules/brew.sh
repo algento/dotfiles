@@ -41,7 +41,10 @@ load_brew_env
 if [ "$PLATFORM" = "ubuntu-arm-2404" ]; then
     # Stow는 --core 없이 --ubuntu만 실행할 때도 필요합니다.
     missing=()
-    for package in git tmux stow clangd clang-format cmake ninja-build ccache; do
+    apt_list=(git tmux stow clangd clang-format cmake ninja-build ccache)
+    # WSL: WSLg를 통해 Windows 클립보드를 쓰고, UTF-8 로캘을 생성합니다.
+    [ "${IS_WSL:-0}" != "1" ] || apt_list+=(wl-clipboard locales)
+    for package in "${apt_list[@]}"; do
         if [ "$DRY_RUN" = "1" ] || ! dpkg-query -W -f='${Status}\n' "$package" 2>/dev/null | grep -qx 'install ok installed'; then
             missing+=("$package")
         fi
@@ -49,6 +52,9 @@ if [ "$PLATFORM" = "ubuntu-arm-2404" ]; then
     if [ "${#missing[@]}" -gt 0 ]; then
         run_cmd sudo apt-get update
         run_cmd sudo apt-get install -y "${missing[@]}"
+    fi
+    if [ "${IS_WSL:-0}" = "1" ] && { [ "$DRY_RUN" = "1" ] || ! locale -a 2>/dev/null | grep -qix 'en_US.utf-\?8'; }; then
+        run_cmd sudo locale-gen en_US.UTF-8
     fi
 fi
 
@@ -134,6 +140,8 @@ fi
 # ==============================================================================
 if [ "$PLATFORM" = "spark" ]; then
     log_info "DGX Spark는 Mac의 VS Code Remote-SSH로 접속하므로 VS Code 설치를 건너뜁니다."
+elif [ "${IS_WSL:-0}" = "1" ]; then
+    log_info "WSL은 Windows의 VS Code가 접속하므로 Mac 확장 목록을 설치하지 않습니다."
 elif [ "$OS_TYPE" = "Ubuntu" ]; then
     export PATH="$PATH:/snap/bin"
     # If code command is not present, check GUI environment and install via snap
