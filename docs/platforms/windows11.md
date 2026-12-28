@@ -72,6 +72,23 @@ exe는 저장소에 넣지 않습니다.
 `win2mac.ahk`가 Alt + ←·→를 Home·End로 바꾸므로 좌우 이동은 Ctrl + Shift + ←·→를 씁니다.
 PowerShell 탭은 관리자 권한으로 열리지 않습니다. Ctrl + S는 tmux prefix라 지정하지 않았습니다.
 
+### 에이전트 CLI
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\windows-install.ps1 -DryRun
+```
+
+| 항목 | 동작 (`-DryRun`을 빼면 적용) |
+| :--- | :--- |
+| CLI 3종 | 없을 때만 공식 설치 스크립트 실행 (원격 스크립트를 내려받아 실행) |
+| `jq` | 없으면 winget으로 설치. 상태줄에 필요 |
+| PATH | 사용자 PATH에 `~/.local/bin`이 없으면 추가 (`claude`) |
+| Claude 상태줄 | 공용 `statusline-command.sh`를 `~/.claude/`에 LF로 복사 |
+| Claude `settings.json` | `theme`·`statusLine` 중 없는 키만 추가. 기존 값과 권한 설정은 건드리지 않음 |
+
+로그인은 각 CLI에서 직접 합니다. MCP·스킬 병합(`sync-agents`)은 Windows를 지원하지 않고,
+Codex·Antigravity의 설정 파일은 이 스크립트가 바꾸지 않습니다.
+
 ### 새 장비 설치
 
 앱을 설치하고 한 번씩 실행한 뒤 `windows.ps1 apply`를 실행합니다. 설치되지 않았거나 실행한 적 없는 앱의 설정은 건너뜁니다.
@@ -105,6 +122,7 @@ reg import platform-configs\windows11\explorer\explorer.reg
 | :--- | :--- | :--- |
 | delta | `winget install dandavison.delta` | 2026-12-28 설치(0.25.0). `.gitconfig`의 pager이므로 `apply` 전에 설치 |
 | WezTerm | 공식 GitHub 릴리스의 `WezTerm-nightly-setup.exe` | 2026-12-28 설치(`20261223-231546-5bd1a6af`), SHA-256 확인 |
+| Claude Code·Codex CLI·Antigravity CLI | `scripts/windows-install.ps1`(각 공식 설치 스크립트) | 2026-12-28 확인: Codex `0.180.0`, `agy 1.6.4`, `claude.exe`는 `~/.local/bin` |
 | herdr 앱 | 공식 설치 스크립트(아래 명령), winget·choco 목록에는 없음 | 2026-12-28 `herdr-app 0.1.21` 확인. `%LOCALAPPDATA%\Programs\herdr-app`·`herdr-core` |
 | Alacritty·Windows Terminal | 전용 설치 스크립트 없음. 앱 설치 후 위 설정 선택 적용 | 설정 파일 존재만 확인, 설치 여부 미확인 |
 | Visual Studio·CMake | 전용 설치 스크립트 없음. 참고 파일만 보관 | 설치 버전·실행 결과 미확인 |

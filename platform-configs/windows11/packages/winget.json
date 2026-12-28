@@ -4,6 +4,9 @@
     {
       "Packages": [
         {
+          "PackageIdentifier": "jqlang.jq"
+        },
+        {
           "PackageIdentifier": "Anthropic.Claude"
         },
         {
