@@ -13,7 +13,7 @@
 | Neovim | `nvim/.config/nvim/` | `~/.config/nvim/`에 Stow 연결 | Neovim 0.12 네이티브 LSP, Treesitter `main`, C/C++·Rust·Python 스택 ([상세·키맵](../apps/nvim.md)) |
 | 창·키보드 | `aerospace/.config/aerospace/`, `karabiner/.config/karabiner/` | 해당 `~/.config/` 폴더에 연결 | [AeroSpace](../apps/aerospace.md) 설정 v2·워크스페이스 1~9, Karabiner 키보드 설정 |
 | 터미널 | `ghostty/.config/ghostty/`, `kitty/.config/kitty/` | 해당 `~/.config/` 폴더에 연결 | 터미널 표시·입력 설정 |
-| CLI·미디어 | `bat`, `lazygit`, `lazydocker`, `yazi`, `mpv` 패키지 | 각 `~/.config/<도구>/`에 연결 | bat 테마와 각 도구 설정. [Lazygit 기본 키맵](../apps/lazygit.md) · [Lazydocker 기본 키맵](../apps/lazydocker.md) |
+| CLI·미디어 | `bat`, `herdr`, `lazygit`, `lazydocker`, `yazi`, `mpv` 패키지 | 각 `~/.config/<도구>/`에 연결 (`herdr`는 `config.toml` 파일만 연결) | bat 테마와 각 도구 설정. [Herdr 키맵](../apps/herdr.md) · [Lazygit 기본 키맵](../apps/lazygit.md) · [Lazydocker 기본 키맵](../apps/lazydocker.md) |
 | 문서 검사 | `vale/.vale.ini` | `~/.vale.ini`에 연결 | Vale 검사 설정 |
 | 에이전트 | `agents/` | Stow와 `sync-agents` 병합 | 공용 스킬·MCP·사용자 설정. Codex·Claude 런타임 설정은 로컬 실파일 유지 |
 | 설치 목록 | `home/.Brewfile`, `Brewfile.common`, `Brewfile.vscode` | 홈 연결 및 설치 모듈에서 원본 읽기 | GUI 앱·공용 CLI·VS Code 확장 선언 |
@@ -35,7 +35,7 @@ DGX Spark의 LazyVim 구성과 다릅니다. 두 플랫폼의 공통 키와 재�
 [Neovim 키맵 대응표](../apps/nvim.md#3-1-sparklazyvim와의-키맵-대응)에 정리했습니다.
 [tmux](../apps/tmux.md)는 기본 키맵에 macOS Prefix `Ctrl+s`를
 적용해 읽습니다. [Herdr TUI](../apps/herdr.md)는 설치된 `0.9.5`의 기본 키맵을 정리했으며,
-현재 Herdr 설정은 이 저장소의 Stow 관리 대상이 아닙니다.
+`herdr/.config/herdr/config.toml`을 Stow로 연결해 관리합니다.
 
 [Yazi 단축키](../apps/yazi.md)는 설치된 `26.9.1` 기본값과 macOS 재정의를 구분합니다.
 `z`는 fzf, `Z`는 zoxide이며, `l`·`m`·`f` 등은 저장소 키맵을 우선합니다.

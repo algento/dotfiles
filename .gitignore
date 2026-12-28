@@ -16,6 +16,14 @@ platform-configs/macos/agents/.gemini/trusted_hooks.json
 platform-configs/macos/agents/.codex/config.toml
 platform-configs/macos/agents/.claude/settings.json
 
+# Herdr runtime state (safety net in case Stow folds ~/.config/herdr on clean setup)
+platform-configs/macos/herdr/.config/herdr/*.sock
+platform-configs/macos/herdr/.config/herdr/*.sock.*
+platform-configs/macos/herdr/.config/herdr/.plugins.lock
+platform-configs/macos/herdr/.config/herdr/session.json
+platform-configs/macos/herdr/.config/herdr/session-snapshots/
+platform-configs/macos/herdr/.config/herdr/release-notes.json
+
 # Local environment configuration & logs (sensitive keys)
 .zshenv.local
 *.local

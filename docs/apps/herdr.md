@@ -4,7 +4,7 @@
 | :--- | :--- |
 | 대상 | 터미널의 `herdr` TUI. 별도 GUI 앱의 키맵은 포함하지 않음 |
 | 확인 버전 | 2026-12-21 `herdr 0.9.5` |
-| 설정 위치 | `~/.config/herdr/config.toml`. 저장소 관리 원본 없음 |
+| 설정 위치 | `~/.config/herdr/config.toml` ([저장소 원본](../../platform-configs/macos/herdr/.config/herdr/config.toml), Stow 연결) |
 | 확인 방법 | 설치된 `herdr --default-config`의 `[keys]`, 로컬 설정의 키 재정의 없음 확인 |
 | 기본 Prefix | `Ctrl+b`. 아래 `→`는 Prefix를 누르고 놓은 뒤 다음 키 입력 |
 
