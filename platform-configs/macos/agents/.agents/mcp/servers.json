@@ -36,7 +36,7 @@
       "args": [],
       "target_overrides": {
         "antigravity": {
-          "command": "${HOME}/Github/docs/dotfiles/scripts/mcp-legacy-stdio",
+          "command": "${HOME}/Github/dev-env/dotfiles/scripts/mcp-legacy-stdio",
           "args": ["${HOME}/.cargo/bin/zotero-mcp"]
         }
       },

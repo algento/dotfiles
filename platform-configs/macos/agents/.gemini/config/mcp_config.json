@@ -15,7 +15,7 @@
       ]
     },
     "zotero": {
-      "command": "/Users/sejong/Github/docs/dotfiles/scripts/mcp-legacy-stdio",
+      "command": "/Users/sejong/Github/dev-env/dotfiles/scripts/mcp-legacy-stdio",
       "args": [
         "/Users/sejong/.cargo/bin/zotero-mcp"
       ]
