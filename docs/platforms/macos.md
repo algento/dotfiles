@@ -30,6 +30,7 @@ bash scripts/setup.sh platform macos --package home --package nvim
 
 에이전트의 관리 키 병합·백업은 [에이전트 설정 관리](../agents/global-management.md)를 따릅니다.
 Stow 연결만으로 앱 설치나 MCP 서버 연결이 완료되지는 않습니다.
+Claude Code 상태줄의 `5h left`와 `weekly left`는 각 구독 한도에서 남은 비율을 표시합니다.
 
 [앱별 키맵 가이드](../apps/README.md)는 macOS 설정 기준입니다. Neovim은 macOS 커스텀 구성이고
 DGX Spark의 LazyVim 구성과 다릅니다. 두 플랫폼의 공통 키와 재정의 예외는

@@ -6,8 +6,10 @@ input=$(cat)
 
 command -v jq >/dev/null 2>&1 || { echo "statusline: jq not found"; exit 0; }
 
-IFS=$'\x1f' read -r session_name session_id cwd wt_branch model effort ctx_used five_used week_used agy_quota < <(
-  echo "$input" | jq -r '[
+IFS=$'\x1f' read -r session_name session_id cwd wt_branch model effort ctx_used five_left week_left agy_quota < <(
+  echo "$input" | jq -r '
+  def remaining_pct: if type == "number" then (100 - . | round) else "" end;
+  [
     (.session_name // .conversation_title // ""),
     (.session_id // .conversation_id // ""),
     (.workspace.current_dir // .cwd // ""),
@@ -15,8 +17,8 @@ IFS=$'\x1f' read -r session_name session_id cwd wt_branch model effort ctx_used 
     (.model.display_name // .model.id // ""),
     (.effort.level // .model.effort // ""),
     (.context_window.used_percentage // ""),
-    (.rate_limits.five_hour.used_percentage // ""),
-    (.rate_limits.seven_day.used_percentage // ""),
+    (.rate_limits.five_hour.used_percentage | remaining_pct),
+    (.rate_limits.seven_day.used_percentage | remaining_pct),
     (
       if (.quota | type) == "object" then
         [
@@ -139,13 +141,11 @@ fi
 
 # 6. 한도/쿼터 (Claude Code rate_limits + Antigravity CLI quota)
 limits=""
-if [ -n "$five_used" ]; then
-  u=$(printf '%.0f' "$five_used" 2>/dev/null)
-  [ -n "$u" ] && limits="5h $(color_used "$u")${u}%${RST}"
+if [ -n "$five_left" ]; then
+  limits="5h left $(color_left "$five_left")${five_left}%${RST}"
 fi
-if [ -n "$week_used" ]; then
-  u=$(printf '%.0f' "$week_used" 2>/dev/null)
-  [ -n "$u" ] && limits="${limits:+$limits }7d $(color_used "$u")${u}%${RST}"
+if [ -n "$week_left" ]; then
+  limits="${limits:+$limits }weekly left $(color_left "$week_left")${week_left}%${RST}"
 fi
 if [ -n "$agy_quota" ]; then
   model_lc=$(printf '%s' "$model" | tr '[:upper:]' '[:lower:]')
