@@ -1,0 +1,12 @@
+gateway:
+  multiplex_profiles: true
+platforms:
+  webhook:
+    enabled: true
+plugins:
+  enabled:
+    - google
+    - herdr-agent-state
+    - hermes-mobile-app-connector
+    - qqbot
+    - weixin

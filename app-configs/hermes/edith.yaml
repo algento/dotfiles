@@ -1,0 +1,26 @@
+model:
+  default: gpt-6.2-sol
+  provider: openai-codex
+  base_url: https://chatgpt.com/backend-api/codex
+delegation:
+  model: gpt-6-luna
+terminal:
+  cwd: .
+skills:
+  external_dirs: ~/.agents/skills
+mcp_servers:
+  devonthink:
+    command: npx
+    args:
+      - -y
+      - mcp-server-devonthink
+    enabled: true
+  raindrop:
+    command: bash
+    args:
+      - -c
+      - set -a && source ${HOME}/.config/sejong-mcp/raindrop.env && exec npx @adeze/raindrop-mcp@latest
+    enabled: true
+  zotero:
+    command: ${HOME}/.cargo/bin/zotero-mcp
+    enabled: true

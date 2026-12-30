@@ -13,6 +13,7 @@ dotfiles/
 │   ├── windows11/         # Windows 설정 보관본
 │   └── spark/             # DGX Spark 홈 설정의 Stow 패키지
 ├── app-configs/            # 별도 대상에 적용할 앱 설정과 프로젝트 템플릿
+│   ├── hermes/
 │   ├── vscode/
 │   ├── sublime/
 │   ├── obsidian/
@@ -25,6 +26,7 @@ dotfiles/
 │   ├── lib/                # 경로 탐색과 공용 함수
 │   ├── ubuntu/             # Ubuntu 개별 설치 스크립트
 │   ├── sync-agents         # 에이전트 설정의 관리 항목 병합
+│   ├── sync-hermes         # Hermes 프로필 YAML의 관리 키 병합
 │   ├── tests/              # 격리 환경에서 실행하는 테스트
 │   └── legacy/             # 과거 설치 스크립트 보관
 ├── docs/                   # 현재 사용법·수동 설정 가이드·과거 이력

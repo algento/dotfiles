@@ -10,7 +10,7 @@ dotfiles는 세 가지를 보관합니다.
 | 종류 | 위치 | 성격 |
 | :--- | :--- | :--- |
 | 플랫폼 홈 설정 | `platform-configs/<플랫폼>/<패키지>/` | GNU Stow로 홈에 심볼릭 링크. **저장소를 고치면 그 장비의 설정이 바로 바뀝니다** |
-| 앱 설정 백업 | `app-configs/` (VS Code, Sublime, Obsidian, C++·Python 템플릿) | 홈 구조가 아닌 별도 대상에 복사·적용하는 설정의 보관본 |
+| 앱 설정 백업 | `app-configs/` (Hermes, VS Code, Sublime, Obsidian, C++·Python 템플릿) | 홈 구조가 아닌 별도 대상에 복사·적용하는 설정의 보관본 |
 | 컨테이너·원격 환경 파일 | `scripts/dockerfile_runpod_*` 등 | RunPod 같은 원격 GPU 환경용 Dockerfile과 설치 스크립트 |
 
 코드는 `scripts/`(설치·적용·테스트)에 있고, 지난 작업 기록은 `logs/`와 `docs/archive/`에 있습니다.
@@ -50,8 +50,8 @@ dotfiles는 세 가지를 보관합니다.
 ## 검증과 테스트
 
 ```bash
-# 전체 테스트 (tomlkit·mcp는 uv가 임시로 준비)
-uv run --with tomlkit==0.13.3 --with mcp==2.3.0 python -B -m unittest discover -s scripts/tests
+# 전체 테스트 (tomlkit·mcp·pyyaml은 uv가 임시로 준비)
+uv run --with tomlkit==0.13.3 --with mcp==2.3.0 --with pyyaml==6.0.2 python -B -m unittest discover -s scripts/tests
 
 # 설치 스크립트의 계획만 확인
 bash scripts/install.sh --dry-run

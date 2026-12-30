@@ -26,6 +26,7 @@ DGX Spark는 [구성 요약](platforms/spark.md)과 [수동 설정 상세 기록
 
 | 로그 | 내용 |
 | :--- | :--- |
+| [macos-2026-12-30](../logs/macos-2026-12-30.md) | Claude Code 상태줄 잔여율 표시, Hermes 설정 보관본과 `sync-hermes` 병합 스크립트 추가 |
 | [macos-2026-12-21](../logs/macos-2026-12-21.md) | Neovim Rust 안내, macOS 문서 범위 명시, tmux·Herdr·Lazygit·Lazydocker 기본 키맵 |
 | [spark-2026-12-06](../logs/spark-2026-12-06.md) | DGX Spark 설정 실측, Stow 패키지 적용, 설치 스크립트 셸 분기, Rust 설치 |
 

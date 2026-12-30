@@ -1,0 +1,229 @@
+#!/usr/bin/env -S uv run --script
+# /// script
+# requires-python = ">=3.11"
+# dependencies = ["pyyaml==6.0.2"]
+# ///
+"""Merge managed Hermes YAML keys into local profile config.yaml files."""
+import argparse
+import copy
+from datetime import datetime, timezone
+import os
+from pathlib import Path
+import re
+import shutil
+import stat
+import sys
+import tempfile
+
+import yaml
+
+ROOT = Path(__file__).resolve().parent.parent
+DEFAULT_SOURCE = ROOT / "app-configs" / "hermes"
+PROFILE_RE = re.compile(r"^[a-zA-Z0-9][a-zA-Z0-9._-]*$")
+
+
+class HermesSyncError(Exception):
+    pass
+
+
+def target_path_for(home: Path, profile: str) -> Path:
+    if not PROFILE_RE.match(profile):
+        raise HermesSyncError(f"invalid profile name: {profile}")
+    if profile == "default":
+        return home / ".hermes" / "config.yaml"
+    return home / ".hermes" / "profiles" / profile / "config.yaml"
+
+
+def load_yaml_mapping(path: Path) -> dict:
+    try:
+        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    except (OSError, yaml.YAMLError) as exc:
+        raise HermesSyncError(f"failed to read YAML {path}: {exc}") from None
+    if data is None:
+        return {}
+    if not isinstance(data, dict):
+        raise HermesSyncError(f"expected YAML mapping in {path}")
+    return data
+
+
+def expand_managed(value, home: Path):
+    if isinstance(value, dict):
+        return {k: expand_managed(v, home) for k, v in value.items()}
+    if isinstance(value, list):
+        return [expand_managed(v, home) for v in value]
+    if isinstance(value, str) and value.startswith("${HOME}/"):
+        return str(home) + value[len("${HOME}"):]
+    return value
+
+
+def diff_managed(managed: dict, current: dict, prefix: str = "") -> list[dict]:
+    changes: list[dict] = []
+    for key, desired in managed.items():
+        dotted = f"{prefix}.{key}" if prefix else str(key)
+        if key not in current:
+            changes.append({"key": dotted, "action": "add"})
+            continue
+        existing = current[key]
+        if isinstance(desired, dict) and isinstance(existing, dict):
+            changes.extend(diff_managed(desired, existing, dotted))
+        elif existing != desired:
+            changes.append({"key": dotted, "action": "update"})
+    return changes
+
+
+def merge_managed(current: dict, managed: dict) -> dict:
+    merged = copy.deepcopy(current)
+    for key, desired in managed.items():
+        if isinstance(desired, dict) and isinstance(merged.get(key), dict):
+            merged[key] = merge_managed(merged[key], desired)
+        else:
+            merged[key] = copy.deepcopy(desired)
+    return merged
+
+
+def discover_profiles(source_dir: Path, requested: list[str] | None) -> list[tuple[str, Path]]:
+    if not source_dir.is_dir():
+        raise HermesSyncError(f"source directory not found: {source_dir}")
+    if requested:
+        profiles = []
+        for name in requested:
+            if not PROFILE_RE.match(name):
+                raise HermesSyncError(f"invalid profile name: {name}")
+            src = source_dir / f"{name}.yaml"
+            if not src.is_file():
+                raise HermesSyncError(f"profile template not found: {src}")
+            profiles.append((name, src))
+        return profiles
+    found = sorted(p for p in source_dir.glob("*.yaml") if p.is_file())
+    if not found:
+        raise HermesSyncError(f"no *.yaml templates found in {source_dir}")
+    return [(p.stem, p) for p in found]
+
+
+def ensure_regular_file(path: Path) -> None:
+    if path.is_symlink():
+        raise HermesSyncError(f"refusing to modify symlink: {path}")
+    if path.exists() and not path.is_file():
+        raise HermesSyncError(f"not a regular file: {path}")
+
+
+def write_yaml_atomic(target: Path, data: dict, mode: int) -> None:
+    rendered = yaml.safe_dump(data, sort_keys=False, allow_unicode=True)
+    fd, tmp_name = tempfile.mkstemp(prefix=".config.yaml.", dir=target.parent)
+    tmp_path = Path(tmp_name)
+    try:
+        os.fchmod(fd, mode)
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            handle.write(rendered)
+        os.replace(tmp_path, target)
+    except Exception:
+        tmp_path.unlink(missing_ok=True)
+        raise
+
+
+def backup_file(target: Path, backup_root: Path, profile: str) -> Path:
+    backup_root.mkdir(parents=True, exist_ok=True, mode=0o700)
+    os.chmod(backup_root, 0o700)
+    dest = backup_root / f"{profile}-config.yaml"
+    shutil.copy2(target, dest)
+    os.chmod(dest, 0o600)
+    return dest
+
+
+def run_check(home: Path, source_dir: Path, requested: list[str] | None) -> int:
+    profiles = discover_profiles(source_dir, requested)
+    drifted = False
+    for name, src in profiles:
+        target = target_path_for(home, name)
+        ensure_regular_file(target)
+        managed = expand_managed(load_yaml_mapping(src), home)
+        if not target.exists():
+            print(f"[MISSING] {name}: {target}")
+            drifted = True
+            continue
+        current = load_yaml_mapping(target)
+        changes = diff_managed(managed, current)
+        if not changes:
+            print(f"[OK] {name}: {target}")
+        else:
+            drifted = True
+            keys = ", ".join(f"{c['key']} ({c['action']})" for c in changes)
+            print(f"[DIFF] {name}: {target} -> {keys}")
+    return 1 if drifted else 0
+
+
+def run_apply(
+    home: Path,
+    source_dir: Path,
+    requested: list[str] | None,
+    dry_run: bool,
+    backup_base: Path | None = None,
+) -> int:
+    profiles = discover_profiles(source_dir, requested)
+    plan: list[tuple[str, Path, dict, list[dict]]] = []
+    for name, src in profiles:
+        target = target_path_for(home, name)
+        ensure_regular_file(target)
+        if not target.exists():
+            raise HermesSyncError(
+                f"target config does not exist for profile '{name}': {target} "
+                "(create or restore the profile first)"
+            )
+        managed = expand_managed(load_yaml_mapping(src), home)
+        current = load_yaml_mapping(target)
+        changes = diff_managed(managed, current)
+        plan.append((name, target, merge_managed(current, managed), changes))
+
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    backup_dir = (backup_base or (home / ".dotfiles-backup" / "hermes")) / f"{stamp}-{os.getpid()}"
+    backup_created = False
+
+    for name, target, merged, changes in plan:
+        if not changes:
+            print(f"[UNCHANGED] {name}: {target}")
+            continue
+        keys = ", ".join(f"{c['key']} ({c['action']})" for c in changes)
+        if dry_run:
+            print(f"[DRY-RUN] {name}: {target} -> {keys}")
+            continue
+        mode = stat.S_IMODE(target.stat().st_mode)
+        backup_path = backup_file(target, backup_dir, name)
+        backup_created = True
+        write_yaml_atomic(target, merged, mode)
+        print(f"[APPLIED] {name}: {target} -> {keys} (backup: {backup_path})")
+
+    if backup_created:
+        print(f"[BACKUP] {backup_dir}")
+    return 0
+
+
+def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
+    parser = argparse.ArgumentParser(
+        description="Check or merge managed Hermes YAML keys into local profile config.yaml files."
+    )
+    sub = parser.add_subparsers(dest="command", required=True)
+    for cmd in ("check", "apply"):
+        sp = sub.add_parser(cmd)
+        sp.add_argument("--profile", action="append", help="Profile name to process (repeatable)")
+        sp.add_argument("--home", type=Path, default=Path.home(), help="Target home directory")
+        sp.add_argument("--source", type=Path, default=DEFAULT_SOURCE, help="Directory with <profile>.yaml templates")
+        if cmd == "apply":
+            sp.add_argument("--dry-run", action="store_true", help="Show changes without modifying files")
+    return parser.parse_args(argv)
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = parse_args(argv)
+    home = args.home.expanduser().resolve()
+    source = args.source.expanduser().resolve()
+    try:
+        if args.command == "check":
+            return run_check(home, source, args.profile)
+        return run_apply(home, source, args.profile, dry_run=args.dry_run)
+    except HermesSyncError as exc:
+        print(f"[ERROR] {exc}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
