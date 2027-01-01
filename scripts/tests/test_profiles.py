@@ -204,6 +204,7 @@ class ProfileSetupAndShellTests(unittest.TestCase):
                 ".config/nvim/init.lua",
                 ".config/nvim/lazyvim.json",
                 ".config/tmuxinator/dotfiles.yml",
+                ".pam_environment",
                 *common_files,
             ],
         }
@@ -310,6 +311,26 @@ class ProfileSetupAndShellTests(unittest.TestCase):
         self.assertIn("brew install starship zsh-autosuggestions zsh-syntax-highlighting", res.stdout)
         self.assertNotIn("ohmyzsh", res.stdout)
         self.assertNotIn("powerlevel10k", res.stdout)
+
+    def test_wsl_profile_open_converts_paths_and_keeps_urls(self):
+        stubs = self.base / "wsl-stubs"
+        stubs.mkdir()
+        log = self.base / "wsl-opened"
+        for name, body in (
+            ("wslpath", 'echo "W:$2"'),
+            ("explorer.exe", f'echo "$1" >> "{log}"; exit 1'),
+        ):
+            stub = stubs / name
+            stub.write_text(f"#!/bin/sh\n{body}\n")
+            stub.chmod(0o755)
+        script = REPO_ROOT / "platform-configs/profiles/wsl/bin/.wsl/bin/open"
+        env = dict(os.environ, PATH=f"{stubs}:{os.environ['PATH']}")
+        for target in ("/tmp/a b", "https://example.test/?a=1&b=2"):
+            subprocess.run(["sh", str(script), target], env=env, check=True)
+        self.assertEqual(
+            log.read_text().splitlines(),
+            ["W:/tmp/a b", "https://example.test/?a=1&b=2"],
+        )
 
 
 if __name__ == "__main__":

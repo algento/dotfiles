@@ -1,11 +1,40 @@
 # DGX Spark
 
-DGX Spark(aarch64, DGX OS 7 · Ubuntu 24.04, Bash) 장비의 구성 요약입니다. Platform config는
-2026-12-06에 장비를 실측해 `platform-configs/spark/`로 옮긴 결과이고, Install 표는 기존
-장비 기록의 관측값입니다. 명령·로그·문제 해결 과정은
-[수동 설정 상세 기록](references/spark-setup.md)에 보존했습니다.
+DGX Spark(aarch64, DGX OS 7 · Ubuntu 24.04, Bash) 장비의 구성 요약입니다.
+4계층 프로필(`os/linux → common → profiles/spark`, `desktop/` 제외)이 준비되어 있으며,
+기존 실장비는 2026-12-06에 실측해 레거시 `platform-configs/spark/`로 적용한 상태입니다.
+**4계층 프로필의 실제 DGX Spark 장비 전환은 아직 미확인입니다.**
+명령·로그·문제 해결 과정은 [수동 설정 상세 기록](references/spark-setup.md)에 보존했습니다.
 
 ## Platform config
+
+### 4계층 프로필 기준 (신규 선언 — 실장비 미전환)
+
+| 설정 | 원본 — `platform-configs/` 기준 | 적용 위치·방법 | 주요 구성 |
+| :--- | :--- | :--- | :--- |
+| 셸 | `os/linux/shell/` (`.bash_profile`, `.bashrc`, `.inputrc`), `common/shell/`, `profiles/spark/shell/` | 홈과 `~/.config/shell/`에 Stow 연결 (`--no-folding`) | Linuxbrew·bob·`~/.local/bin` PATH, `ISAAC_ROS_WS`, ble.sh `--noattach` → zoxide → Starship → `ble-attach` 순서 유지 |
+| 프롬프트 | `common/starship/.config/starship.toml` | `~/.config/starship.toml`에 Stow 연결 | Starship `catppuccin-powerline` 프리셋 (전 플랫폼 통일) |
+| Git·tmux | `common/git/`, `os/linux/git/`, `common/tmux/` | 홈과 `~/.config/git/`에 Stow 연결 | 공통 Git + Linuxbrew `gh` 자격증명, 공통 tmux (`C-s`, Catppuccin Mocha, TPM) |
+| Neovim | `os/linux/nvim/.config/nvim/` | `~/.config/nvim/`에 Stow 연결 | LazyVim starter + `vim-tmux-navigator` + 동적 `clangd` 감지(arm64 Linuxbrew `llvm` 자동 사용) |
+| CLI·편집 | `common/{bat,editor,lazygit,lazydocker,yazi,agents}` | 각 `~/.config/<도구>/`·홈에 연결 | `bat` Catppuccin Mocha, `.markdownlint-cli2.yaml`, `lazygit`·`lazydocker`·`yazi`·공용 에이전트 설정. GUI 패키지(`desktop/`)는 제외 |
+| 로캘·세션 | `profiles/spark/locale/.pam_environment`, `profiles/spark/tmuxinator/` | `~/.pam_environment`, `~/.config/tmuxinator/`에 연결 | `en_US.UTF-8` / `ko_KR.UTF-8` 로캘, tmuxinator 세션 4개(`dotfiles`·`3dgs-lab`·`monitor`·`labs`) |
+
+```bash
+# 4계층 프로필 적용 (충돌 시뮬레이션 후 실행)
+bash scripts/setup.sh profile spark --dry-run
+bash scripts/setup.sh profile spark
+```
+
+#### 기존 레거시 Spark 장비에서 4계층으로 전환하는 절차
+
+1. 저장소를 최신화합니다: `git pull`
+2. 기존 `platform-configs/spark/` 링크를 해제합니다(먼저 `--simulate`로 확인):
+   `stow -d platform-configs/spark -t ~ -D home bat lazygit nvim starship tmuxinator yazi`
+   (기존에 `ghostty`·`kitty`를 연결해 두었다면 필요에 따라 `stow -D`로 함께 정리)
+3. `bash scripts/setup.sh profile spark --dry-run`으로 충돌이 없는지 확인한 뒤 `bash scripts/setup.sh profile spark`를 실행합니다.
+4. `bat cache --build`를 실행하고 새 로그인 셸(`bash -l`)에서 Starship·ble.sh·`ISAAC_ROS_WS`·`nvim --headless "+qa"`를 확인합니다.
+
+### 기존 실측 기록 (레거시 `platform-configs/spark/`)
 
 `platform-configs/spark/`의 Stow 패키지입니다. `scripts/lib/paths.sh`는
 `/etc/dgx-release`의 `DGX_NAME="DGX Spark"`로 이 장비를 판별해 bootstrap에서 `spark`를 고릅니다.
@@ -112,7 +141,7 @@ bash scripts/setup.sh platform spark --package home --package starship
 | :--- | :--- | :--- |
 | `brew.sh` | [Spark Brewfile](../../platform-configs/spark/home/.Brewfile) 동기화. VS Code 설치 건너뜀 | 공용 `Brewfile.common` 대신 사용. brew `docker`·`tailscale`은 DGX OS 시스템 패키지와 겹치므로 제외 |
 | `core.sh` | apt로 git·curl·build-essential, 로그인 셸이 bash인지 확인, ble.sh 빌드·설치(없을 때), bob Neovim `0.12.0`(활성 표시 `Used`·`(active)` 모두 인식), TPM clone(없을 때) | zsh·`chsh zsh`·Oh My Zsh·zsh 플러그인 없음. tmux·stow는 Brewfile로 설치 |
-| `dotfiles.sh` | `setup.sh platform spark` | 기존 파일과 충돌하면 중단 |
+| `dotfiles.sh` | `--profile spark`: `setup.sh profile spark` (기본은 `setup.sh platform spark`) | 기존 파일과 충돌하면 중단 |
 | `post_setup.sh` | dotfiles 다음에 실행. tmux 플러그인 설치(`TPM install_plugins`), `bat cache --build`, Claude Code 상태줄 링크(`~/.claude/statusline-command.sh`)와 `settings.json`에 없는 `theme`·`statusLine`·`permissions.defaultMode`만 추가 | 기존 값은 덮어쓰지 않음. macOS는 agents 패키지가 담당하므로 Claude 단계 제외. 전체 병합은 `sync-agents` |
 | `rust.sh` | 기본 세트에 포함. rustup·`stable` 툴체인을 `~/.rustup`·`~/.cargo`에 설치 | 같음. `~/.cargo/bin`은 Spark `.bashrc`가 PATH에 추가 |
 | `python.sh` | 기본 세트에서 제외. `--python`으로만 실행 | Python은 프로젝트별 uv 가상환경 사용 |
@@ -120,9 +149,9 @@ bash scripts/setup.sh platform spark --package home --package starship
 | `fonts.sh` | 기본 세트에서 제외. `--fonts`로만 실행. JetBrainsMono Nerd Font를 `~/.local/share/fonts/`에 설치하고 `fc-cache` 실행 | 릴리스 압축 파일의 SHA-256을 확인한 뒤 풀고, 이미 설치되어 있으면 건너뜀. macOS는 Brewfile cask 사용 |
 
 ```bash
-bash scripts/install.sh --dry-run            # 기본 세트: brew·core(bash)·dotfiles·post_setup·rust
-bash scripts/install.sh                      # 확인 후 실행
-bash scripts/install.sh --python --dry-run   # pyenv 추가 설치 계획 확인
+bash scripts/install.sh --profile spark --dry-run  # 4계층 프로필 세트: brew·core(bash)·dotfiles·post_setup·rust
+bash scripts/install.sh --profile spark            # 확인 후 실행
+bash scripts/install.sh --python --dry-run         # pyenv 추가 설치 계획 확인
 ```
 
 최상위 `--dry-run`은 실행할 모듈만 출력합니다. 모듈 내부 명령은 `DRY_RUN=1 bash scripts/modules/core.sh`처럼
