@@ -1,31 +1,33 @@
 # macOS
 
-설정은 `platform-configs/macos/`, 설치는 `scripts/install.sh`와 설치 모듈을 기준으로 정리했습니다.
-설치 표는 저장소의 설치 선언입니다. 2026-12-22에 Apple Silicon Mac의 패키지와 앱 목록을
-대조했으며, 클린 macOS에서의 재설치는 검증하지 않았습니다.
+설정은 4계층 프로필(`os/macos → common → profiles/macos → desktop`)과 `scripts/setup.sh profile macos`,
+설치는 `scripts/install.sh --profile macos`를 기준으로 정리했습니다.
+설치 표는 저장소의 설치 선언입니다. 2026-12-22에 Apple Silicon Mac의 패키지와 앱 목록을 대조했고,
+2027-01-01에 4계층 프로필 전환과 셸·에이전트 연결을 실측 검증했습니다. 클린 macOS에서의 재설치는 미확인입니다.
 
 ## Platform config
 
-| 설정 | 원본 — `platform-configs/macos/` 기준 | 적용 위치·방법 | 주요 구성 |
+| 설정 | 원본 — `platform-configs/` 기준 | 적용 위치·방법 | 주요 구성 |
 | :--- | :--- | :--- | :--- |
-| 셸 | `home/.zshrc`, `.zshenv`, `.bashrc`, `.p10k.zsh`, `.fzf.*` | 홈의 같은 이름으로 Stow 연결 | Oh My Zsh·Powerlevel10k, Git·fzf·VS Code·자동완성·구문 강조 플러그인, zoxide 초기화 |
-| Git·tmux | `home/.gitconfig`, `.gitignore`, `.tmux.conf` | 홈에 Stow 연결 | Git 사용자 설정, `pull.rebase = true`, 제외 규칙, tmux 설정 |
-| 편집·포맷 | `home/.vimrc`, `.editorconfig`, `.gdbinit`, `.cmake-format.yaml` | 홈에 Stow 연결 | Vim·EditorConfig·GDB·CMake 포맷 설정 |
-| Neovim | `nvim/.config/nvim/` | `~/.config/nvim/`에 Stow 연결 | Neovim 0.12 네이티브 LSP, Treesitter `main`, C/C++·Rust·Python 스택 ([상세·키맵](../apps/nvim.md)) |
-| 창·키보드 | `aerospace/.config/aerospace/`, `karabiner/.config/karabiner/` | 해당 `~/.config/` 폴더에 연결 | [AeroSpace](../apps/aerospace.md) 설정 v2·워크스페이스 1~9, Karabiner 키보드 설정 |
-| 터미널 | `ghostty/.config/ghostty/`, `kitty/.config/kitty/` | 해당 `~/.config/` 폴더에 연결 | 터미널 표시·입력 설정 |
-| CLI·미디어 | `bat`, `herdr`, `lazygit`, `lazydocker`, `yazi`, `mpv` 패키지 | 각 `~/.config/<도구>/`에 연결 (`herdr`는 `config.toml` 파일만 연결) | bat 테마와 각 도구 설정. [Herdr 키맵](../apps/herdr.md) · [Lazygit 기본 키맵](../apps/lazygit.md) · [Lazydocker 기본 키맵](../apps/lazydocker.md) |
-| 문서 검사 | `vale/.vale.ini` | `~/.vale.ini`에 연결 | Vale 검사 설정 |
-| 에이전트 | `agents/` | Stow와 `sync-agents` 병합 | 공용 스킬·MCP·사용자 설정. Codex·Claude 런타임 설정은 로컬 실파일 유지 |
-| 설치 목록 | `home/.Brewfile`, `Brewfile.common`, `Brewfile.vscode` | 홈 연결 및 설치 모듈에서 원본 읽기 | GUI 앱·공용 CLI·VS Code 확장 선언 |
-| macOS 시스템 | `scripts/modules/macos_defaults.sh` — 플랫폼 폴더 밖 | `--macos` 설치 단계에서 `defaults write` | Dock 자동 숨김, Finder 확장자·숨김 파일·경로바·상태바 표시, 키 반복 `1/15`, 탭 클릭, PNG 스크린샷을 `~/Pictures/Screenshots`에 저장 |
+| 셸 | `os/macos/shell/` (`.zshrc`, `.zshenv`), `common/shell/`, `profiles/macos/shell/` | 홈과 `~/.config/shell/`에 Stow 연결 (`--no-folding`) | 순수 zsh + Homebrew `zsh-autosuggestions`·`zsh-syntax-highlighting`, Catppuccin Mocha 셸 색상, zoxide·fzf 초기화 |
+| 프롬프트 | `common/starship/.config/starship.toml` | `~/.config/starship.toml`에 Stow 연결 | Starship `catppuccin-powerline` 프리셋 |
+| Git·tmux | `common/git/`, `os/macos/git/`, `common/tmux/`, `profiles/macos/tmux/` | 홈과 `~/.config/{git,tmux}/`에 Stow 연결 | 공통 Git 설정 + macOS `gh` 자격증명, 제외 규칙, 공통 tmux + macOS 클립보드·옵션 |
+| 편집·포맷 | `common/editor/` (`.vimrc`, `.editorconfig`, `.gdbinit`, `.cmake-format.yaml`) | 홈에 Stow 연결 | Vim(Brew fzf 자동 감지)·EditorConfig·GDB·CMake 포맷 설정 |
+| Neovim | `profiles/macos/nvim/.config/nvim/` | `~/.config/nvim/`에 Stow 연결 | Neovim 0.12 네이티브 LSP, Treesitter `main`, C/C++·Rust·Python 스택 ([상세·키맵](../apps/nvim.md)) |
+| 창·키보드 | `profiles/macos/aerospace/`, `profiles/macos/karabiner/` | 해당 `~/.config/` 폴더에 연결 | [AeroSpace](../apps/aerospace.md) 설정 v2·워크스페이스 1~9, Karabiner 키보드 설정 |
+| 터미널 | `desktop/{ghostty,kitty}/`, `profiles/macos/{ghostty,kitty}/` | 해당 `~/.config/` 폴더에 연결 | 공통 터미널 설정 + macOS 전용 오버레이(`profile.conf`) |
+| CLI·미디어 | `common/{bat,lazygit,lazydocker,yazi}`, `profiles/macos/herdr`, `desktop/mpv` | 각 `~/.config/<도구>/`에 연결 (`herdr`는 `config.toml` 파일만 연결) | bat 테마와 각 도구 설정. [Herdr 키맵](../apps/herdr.md) · [Lazygit 기본 키맵](../apps/lazygit.md) · [Lazydocker 기본 키맵](../apps/lazydocker.md) |
+| 문서 검사 | `profiles/macos/vale/.vale.ini` | `~/.vale.ini`에 연결 | Neovim `nvim-lint`의 `vale` 린터용 기본 설정 파일 |
+| 에이전트 | `common/agents/` | Stow와 `sync-agents` 병합 | 공용 스킬·MCP·사용자 설정. Codex·Claude 런타임 설정은 로컬 실파일 유지 |
+| 설치 목록 | `macos/home/.Brewfile`, `Brewfile.common`, `Brewfile.vscode` | 설치 모듈에서 원본 읽기 (레거시 경로 유지) | GUI 앱·공용 CLI·VS Code 확장 선언 |
+| macOS 시스템 | `scripts/modules/macos_defaults.sh` — 플랫폼 폴더 밖 | `--profile macos` / `--macos` 설치 단계에서 `defaults write` | Dock 자동 숨김, Finder 확장자·숨김 파일·경로바·상태바 표시, 키 반복 `1/15`, 탭 클릭, PNG 스크린샷을 `~/Pictures/Screenshots`에 저장 |
 
 ```bash
-# 설정만 연결: 전체 선택의 충돌을 먼저 검사합니다.
-bash scripts/setup.sh platform macos --dry-run
-bash scripts/setup.sh platform macos
+# 설정만 연결: 4계층 프로필 전체 충돌을 먼저 검사합니다.
+bash scripts/setup.sh profile macos --dry-run
+bash scripts/setup.sh profile macos
 # 일부 패키지만 연결
-bash scripts/setup.sh platform macos --package home --package nvim
+bash scripts/setup.sh profile macos --package shell --package nvim
 ```
 
 에이전트의 관리 키 병합·백업은 [에이전트 설정 관리](../agents/global-management.md)를 따릅니다.
@@ -57,7 +59,7 @@ DGX Spark의 LazyVim 구성과 다릅니다. 두 플랫폼의 공통 키와 재�
 | App Store 앱 | `.Brewfile`의 `mas` 항목으로 설치 | `.Brewfile` | 기존 Apple 계정으로 로그인한 뒤 구입 항목 확인 |
 | VS Code 확장 | 공용 확장과 macOS의 Codex Audio | [Brewfile.vscode](../../platform-configs/macos/home/Brewfile.vscode), [.Brewfile](../../platform-configs/macos/home/.Brewfile) | `--macos` |
 | 전역 npm 도구 | Antigravity Claude Proxy·Bright Data CLI | `Brewfile.common`, `.Brewfile` | Homebrew로 Node.js 준비 |
-| 셸 테마·플러그인 | Oh My Zsh 설치, Powerlevel10k·자동완성·구문 강조·fzf-git 저장소 준비 | `modules/core.sh` | `--core`, 기존 폴더는 건너뜀 |
+| 셸 프롬프트·플러그인 | `--profile macos`: Homebrew로 `starship`, `zsh-autosuggestions`, `zsh-syntax-highlighting` 확인·설치 (레거시 `--macos`는 Oh My Zsh 유지) | `modules/core.sh`, `.Brewfile` | `--profile macos` / `--core` |
 | Neovim | Homebrew로 bob 준비 후 `bob install/use 0.12.0` | `modules/core.sh` | `--core` |
 | Python | pyenv 설치 후 Python `3.11.11`을 글로벌로 선택, uv 설치 | `modules/python.sh` | `--python` |
 | Rust | rustup 설치 후 `stable`을 기본 툴체인으로 선택하고 `rust-analyzer` 컴포넌트 추가 | `modules/rust.sh` | `--rust` |
@@ -70,8 +72,8 @@ DGX Spark의 LazyVim 구성과 다릅니다. 두 플랫폼의 공통 키와 재�
 기능별 키맵과 확인 절차는 [Neovim의 Rust 안내](../apps/nvim.md#rust-rust-analyzer-연결과-사용)를 따릅니다.
 
 ```bash
-bash scripts/install.sh --macos --core --python --rust --dry-run
-bash scripts/install.sh --macos --core --python --rust
+bash scripts/install.sh --profile macos --dry-run
+bash scripts/install.sh --profile macos
 ```
 
 `--macos`는 Stow 연결과 시스템 환경설정까지 적용합니다. VS Code·Sublime Text·Obsidian의
