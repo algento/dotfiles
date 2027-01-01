@@ -8,9 +8,12 @@ die() { printf '[ERROR] %s\n' "$*" >&2; exit 1; }
 usage() {
     cat <<'EOF'
 사용법:
+  bash scripts/setup.sh profile <이름> [--target DIR] [--package NAME] [--dry-run]
   bash scripts/setup.sh platform <이름> [--target DIR] [--package NAME] [--dry-run]
   bash scripts/setup.sh app <이름> --target DIR [--file PATH] [--dry-run]
 
+profile:  macos, linux-desktop, wsl, spark 프로필의 계층(os -> common -> profile -> desktop)을
+          순서대로 홈 구조에 맞춰 연결합니다(--no-folding). 충돌하면 중단합니다.
 platform: macos, ubuntu-arm-2404, spark, wsl의 Stow 패키지를 홈 구조에 맞춰 연결합니다.
           --target 기본값은 HOME입니다. 충돌하면 기존 파일을 보존하고 중단합니다.
 app:      app-configs/<이름>의 파일을 지정한 디렉터리에 복사합니다.
@@ -28,7 +31,7 @@ case "$1" in -h|--help) usage; exit 0 ;; esac
 mode=$1
 name=$2
 shift 2
-[[ "$mode" == platform || "$mode" == app ]] || die "알 수 없는 적용 종류: $mode"
+[[ "$mode" == profile || "$mode" == platform || "$mode" == app ]] || die "알 수 없는 적용 종류: $mode"
 [[ "$name" =~ ^[a-zA-Z0-9][a-zA-Z0-9._-]*$ ]] || die '설정 이름에 경로를 넣을 수 없습니다.'
 target=${HOME:?}
 explicit_target=0
@@ -53,6 +56,68 @@ done
 target="$(cd "$target" && pwd -P)"
 case "$target/" in "$DOTFILES_ROOT/"*) die '설정 원본 저장소 안에는 적용할 수 없습니다.' ;; esac
 
+if [[ "$mode" == profile ]]; then
+    [[ ${#files[@]} -eq 0 ]] || die '--file은 app 적용에서만 사용합니다.'
+    source "$SCRIPT_DIR/lib/profiles.sh"
+    profile_exists "$name" || die "지원되지 않는 프로필입니다: $name"
+    command -v stow >/dev/null || die 'GNU Stow를 먼저 설치해 주세요.'
+
+    layers=()
+    while IFS= read -r layer; do
+        [[ -n "$layer" ]] && layers+=("$layer")
+    done < <(profile_layers "$name")
+
+    # Validate requested package names and build (layer, package) plan.
+    if [[ ${#packages[@]} -gt 0 ]]; then
+        for package in "${packages[@]}"; do
+            [[ "$package" =~ ^[a-zA-Z0-9][a-zA-Z0-9._-]*$ ]] || die "잘못된 패키지: $package"
+        done
+    fi
+
+    plan_layers=()
+    plan_pkgs=()
+    for layer in "${layers[@]}"; do
+        layer_dir="$PLATFORM_CONFIGS_DIR/$layer"
+        [[ -d "$layer_dir" ]] || continue
+        layer_pkgs=()
+        if [[ ${#packages[@]} -eq 0 ]]; then
+            for path in "$layer_dir"/*; do
+                [[ -d "$path" ]] && layer_pkgs+=("$(basename "$path")")
+            done
+        else
+            for package in "${packages[@]}"; do
+                [[ -d "$layer_dir/$package" ]] && layer_pkgs+=("$package")
+            done
+        fi
+        if [[ ${#layer_pkgs[@]} -gt 0 ]]; then
+            plan_layers+=("$layer")
+            plan_pkgs+=("${layer_pkgs[*]}")
+        fi
+    done
+
+    [[ ${#plan_layers[@]} -gt 0 ]] || die "적용할 Stow 패키지가 없습니다: $name"
+
+    # Pass 1: simulate every layer before mutating anything.
+    for i in "${!plan_layers[@]}"; do
+        layer="${plan_layers[$i]}"
+        read -r -a layer_pkgs <<< "${plan_pkgs[$i]}"
+        stow --dir "$PLATFORM_CONFIGS_DIR/$layer" --target "$target" \
+            --no-folding --simulate --verbose=1 --stow "${layer_pkgs[@]}"
+    done
+
+    # Pass 2: apply when not dry-run.
+    if [[ "$dry_run" -eq 0 ]]; then
+        for i in "${!plan_layers[@]}"; do
+            layer="${plan_layers[$i]}"
+            read -r -a layer_pkgs <<< "${plan_pkgs[$i]}"
+            stow --dir "$PLATFORM_CONFIGS_DIR/$layer" --target "$target" \
+                --no-folding --stow "${layer_pkgs[@]}"
+        done
+    fi
+    printf '[OK] profile %s (%s)\n' "$name" "$target"
+    exit 0
+fi
+
 if [[ "$mode" == platform ]]; then
     [[ ${#files[@]} -eq 0 ]] || die '--file은 app 적용에서만 사용합니다.'
     case "$name" in macos|ubuntu-arm-2404|spark|wsl) ;; *) die "Stow 적용이 준비되지 않은 플랫폼: $name" ;; esac
@@ -76,7 +141,7 @@ if [[ "$mode" == platform ]]; then
     exit 0
 fi
 
-[[ ${#packages[@]} -eq 0 ]] || die '--package는 platform 적용에서만 사용합니다.'
+[[ ${#packages[@]} -eq 0 ]] || die '--package는 profile/platform 적용에서만 사용합니다.'
 [[ "$explicit_target" -eq 1 ]] || die 'app 적용에는 --target이 필요합니다.'
 source_dir="$APP_CONFIGS_DIR/$name"
 [[ -d "$source_dir" && ! -L "$source_dir" ]] || die "앱 설정 폴더를 찾을 수 없습니다: $name"

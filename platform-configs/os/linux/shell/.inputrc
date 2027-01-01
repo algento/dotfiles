@@ -1,0 +1,14 @@
+# Case-insensitive completion
+set completion-ignore-case on
+
+# Show completion list immediately when ambiguous
+set show-all-if-ambiguous on
+
+# Cycle through completions with Tab / Shift-Tab (zsh-style)
+TAB: menu-complete
+"\e[Z": menu-complete-backward
+
+# Prefix history search with Up/Down arrows
+"\e[A": history-search-backward
+"\e[B": history-search-forward
+"\C-@": accept-line
