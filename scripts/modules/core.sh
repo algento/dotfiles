@@ -70,17 +70,35 @@ fi
 
 # ==============================================================================
 # 2. Shell Customization
-#    zsh  : Oh My Zsh & Plugins
-#    bash : ble.sh (프롬프트 Starship은 Brewfile, 초기화는 플랫폼 .bashrc)
+#    profile + zsh : pure zsh + Starship + Homebrew plugins (no Oh My Zsh)
+#    legacy  + zsh : Oh My Zsh & Plugins
+#    bash          : ble.sh (프롬프트 Starship은 Brewfile, 초기화는 .bashrc)
 # ==============================================================================
-if [ "$TARGET_SHELL" = "zsh" ]; then
+if [ "$TARGET_SHELL" = "zsh" ] && [ "${USE_PROFILE_LAYOUT:-0}" = "1" ]; then
+    log_info "4계층 프로필 모드(pure zsh): Starship 및 Homebrew Zsh 플러그인을 확인합니다."
+    if has_command brew || [ "$DRY_RUN" = "1" ]; then
+        missing_zsh_pkgs=()
+        for pkg in starship zsh-autosuggestions zsh-syntax-highlighting; do
+            if [ "$DRY_RUN" = "1" ] || ! brew list --formula "$pkg" &>/dev/null; then
+                missing_zsh_pkgs+=("$pkg")
+            fi
+        done
+        if [ "${#missing_zsh_pkgs[@]}" -gt 0 ]; then
+            run_cmd brew install "${missing_zsh_pkgs[@]}"
+        else
+            log_info "starship, zsh-autosuggestions, zsh-syntax-highlighting이 이미 설치되어 있습니다. (건너뜀)"
+        fi
+    else
+        log_warn "Homebrew가 감지되지 않아 starship/zsh 플러그인 설치를 건너뜁니다."
+    fi
+elif [ "$TARGET_SHELL" = "zsh" ]; then
     ZSH_DIR="$HOME/.oh-my-zsh"
     ZSH_CUSTOM="${ZSH_CUSTOM:-$HOME/.oh-my-zsh/custom}"
 
     if [ ! -d "$ZSH_DIR" ]; then
         log_info "Oh My Zsh을 무대화식(non-interactive) 모드로 설치합니다..."
         # CHSH=no: 기본셸 변경 질문 안함, RUNZSH=no: 설치 후 zsh로 바로 스위칭 안함, KEEP_ZSHRC=yes: zshrc 보존
-        run_cmd env CHSH=no RUNZSH=no KEEP_ZSHRC=yes sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" ""
+        run_cmd sh -c 'CHSH=no RUNZSH=no KEEP_ZSHRC=yes sh -c "$(curl -fsSL https://raw.githubusercontent.com/ohmyzsh/ohmyzsh/master/tools/install.sh)" ""'
     else
         log_info "Oh My Zsh가 이미 설치되어 있습니다. (건너뜀)"
     fi

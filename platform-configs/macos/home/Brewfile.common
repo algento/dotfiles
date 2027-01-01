@@ -115,6 +115,8 @@ brew "rbenv"
 brew "rclone"
 # Search tool like grep and The Silver Searcher
 brew "ripgrep"
+# Cross-shell prompt for astronauts
+brew "starship"
 # Organize software neatly under a single directory tree (e.g. /usr/local)
 brew "stow"
 # Easiest, most secure way to use WireGuard and 2FA

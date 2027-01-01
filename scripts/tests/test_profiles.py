@@ -163,6 +163,7 @@ class ProfileSetupAndShellTests(unittest.TestCase):
                 ".config/aerospace/aerospace.toml",
                 ".config/karabiner/karabiner.json",
                 ".config/nvim/init.lua",
+                ".vale.ini",
                 *common_files,
                 *desktop_files,
             ],
@@ -286,6 +287,29 @@ class ProfileSetupAndShellTests(unittest.TestCase):
             check=True,
         )
         self.assertIn(f"nvim|{spark_home}/workspaces/isaac_ros-dev/|function", spark_res.stdout)
+
+    def test_core_module_profile_mode_uses_pure_zsh_without_omz(self):
+        fake_home = self.base / "core-profile-macos"
+        fake_home.mkdir()
+        env = dict(
+            os.environ,
+            HOME=str(fake_home),
+            DRY_RUN="1",
+            USE_PROFILE_LAYOUT="1",
+            OS_TYPE="macOS",
+            PLATFORM="macos",
+            TARGET_SHELL="zsh",
+        )
+        res = subprocess.run(
+            ["/bin/bash", str(REPO_ROOT / "scripts/modules/core.sh")],
+            env=env,
+            text=True,
+            capture_output=True,
+        )
+        self.assertEqual(res.returncode, 0, res.stdout + res.stderr)
+        self.assertIn("brew install starship zsh-autosuggestions zsh-syntax-highlighting", res.stdout)
+        self.assertNotIn("ohmyzsh", res.stdout)
+        self.assertNotIn("powerlevel10k", res.stdout)
 
 
 if __name__ == "__main__":

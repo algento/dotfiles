@@ -12,6 +12,8 @@ brew "herdr"
 brew "pipx"
 brew "python@3.14"
 brew "runpod/runpodctl/runpodctl"
+brew "zsh-autosuggestions"
+brew "zsh-syntax-highlighting"
 
 # AeroSpace is an i3-like tiling window manager for macOS
 cask "nikitabobko/tap/aerospace", trusted: true
