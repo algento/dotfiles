@@ -2,12 +2,6 @@
 
 _brew_prefix="${HOMEBREW_PREFIX:-/opt/homebrew}"
 
-# Conda (miniforge3)
-if [ -d "$HOME/miniforge3" ]; then
-    export CONDA_HOME="$HOME/miniforge3"
-    path_prepend "$CONDA_HOME/bin"
-fi
-
 # C/C++ (Homebrew LLVM, ccache, vcpkg)
 if [ -d "$_brew_prefix/opt/llvm/bin" ]; then
     path_prepend "$_brew_prefix/opt/llvm/bin"

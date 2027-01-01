@@ -10,7 +10,7 @@
 | 설정 | 원본 — `platform-configs/` 기준 | 적용 위치·방법 | 주요 구성 |
 | :--- | :--- | :--- | :--- |
 | 셸 | `os/macos/shell/` (`.zshrc`, `.zshenv`), `common/shell/`, `profiles/macos/shell/` | 홈과 `~/.config/shell/`에 Stow 연결 (`--no-folding`) | 순수 zsh + Homebrew `zsh-autosuggestions`·`zsh-syntax-highlighting`, Catppuccin Mocha 셸 색상, zoxide·fzf 초기화 |
-| 프롬프트 | `common/starship/.config/starship.toml` | `~/.config/starship.toml`에 Stow 연결 | Starship `catppuccin-powerline` 프리셋 |
+| 프롬프트 | `common/starship/.config/starship.toml` | `~/.config/starship.toml`에 Stow 연결 | Starship 미니멀 한 줄 (Catppuccin Mocha) |
 | Git·tmux | `common/git/`, `os/macos/git/`, `common/tmux/`, `profiles/macos/tmux/` | 홈과 `~/.config/{git,tmux}/`에 Stow 연결 | 공통 Git 설정 + macOS `gh` 자격증명, 제외 규칙, 공통 tmux + macOS 클립보드·옵션 |
 | 편집·포맷 | `common/editor/` (`.vimrc`, `.editorconfig`, `.gdbinit`, `.cmake-format.yaml`) | 홈에 Stow 연결 | Vim(Brew fzf 자동 감지)·EditorConfig·GDB·CMake 포맷 설정 |
 | Neovim | `profiles/macos/nvim/.config/nvim/` | `~/.config/nvim/`에 Stow 연결 | Neovim 0.12 네이티브 LSP, Treesitter `main`, C/C++·Rust·Python 스택 ([상세·키맵](../apps/nvim.md)) |
@@ -44,10 +44,7 @@ DGX Spark의 LazyVim 구성과 다릅니다. 두 플랫폼의 공통 키와 재�
 [Yazi 단축키](../apps/yazi.md)는 설치된 `26.9.1` 기본값과 macOS 재정의를 구분합니다.
 `z`는 fzf, `Z`는 zoxide이며, `l`·`m`·`f` 등은 저장소 키맵을 우선합니다.
 
-**설정과 설치의 차이:** 현재 `.zshrc`에는 `~/miniforge3`의 Conda 초기화가 남아 있지만,
-설치 모듈은 pyenv·uv를 구성합니다. 기존 원본의 불일치이며 이번 문서 작업에서 설정 파일은
-수정하지 않았습니다. 2026-12-05의 실제 홈 Stow 시뮬레이션·관리 항목 95개 일치는 확인했지만,
-이는 셸 초기화와 모든 앱의 정상 실행을 보장하는 검사는 아닙니다.
+**Python 환경 전환 (2027-01-01):** macOS의 `~/miniforge3`와 `~/.conda`를 제거하고 `uv` + `pixi` 체계로 정리했습니다. 기존 `conda base`의 에디터·CLI 도구(`ruff`, `black`, `pyright`, `pre-commit`, `cmakelang`)는 `uv tool`로 이관했고, VS Code·`~/.bash_profile`·Starship의 `miniforge`/`conda` 참조를 정리했습니다.
 
 ## Install
 
@@ -61,7 +58,7 @@ DGX Spark의 LazyVim 구성과 다릅니다. 두 플랫폼의 공통 키와 재�
 | 전역 npm 도구 | Antigravity Claude Proxy·Bright Data CLI | `Brewfile.common`, `.Brewfile` | Homebrew로 Node.js 준비 |
 | 셸 프롬프트·플러그인 | `--profile macos`: Homebrew로 `starship`, `zsh-autosuggestions`, `zsh-syntax-highlighting` 확인·설치 (레거시 `--macos`는 Oh My Zsh 유지) | `modules/core.sh`, `.Brewfile` | `--profile macos` / `--core` |
 | Neovim | Homebrew로 bob 준비 후 `bob install/use 0.12.0` | `modules/core.sh` | `--core` |
-| Python | pyenv 설치 후 Python `3.11.11`을 글로벌로 선택, uv 설치 | `modules/python.sh` | `--python` |
+| Python | `uv`(Python `3.11.15`) + `pixi`(Homebrew) 설치 | `modules/python.sh`, `Brewfile.common` | `--python` / `--macos` |
 | Rust | rustup 설치 후 `stable`을 기본 툴체인으로 선택하고 `rust-analyzer` 컴포넌트 추가 | `modules/rust.sh` | `--rust` |
 
 대표 항목만 표에 묶었습니다. 전체 패키지·확장 목록은 위 Brewfile 원본이 기준입니다.

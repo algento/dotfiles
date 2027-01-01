@@ -168,7 +168,6 @@
         "import sys; sys.path.append('path to folder your module is in')"
     ],
     "python.analysis.typeCheckingMode": "basic",
-    "python.defaultInterpreterPath": "~/miniforge3/bin",
     "python.analysis.supportRestructuredText": false,
     "python.analysis.extraPaths": ["${workspaceFolder}"],
     "[python]": {

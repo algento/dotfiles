@@ -16,9 +16,6 @@
           "PackageIdentifier": "AutoHotkey.AutoHotkey"
         },
         {
-          "PackageIdentifier": "CondaForge.Miniforge3"
-        },
-        {
           "PackageIdentifier": "dandavison.delta"
         },
         {

@@ -102,6 +102,8 @@ brew "nvm"
 # 7-Zip (high compression file archiver) implementation
 brew "p7zip"
 # Package compiler and linker metadata toolkit
+# Package management made easy (conda/PyPI)
+brew "pixi"
 brew "pkgconf"
 # Paste PNG into files
 brew "pngpaste"
