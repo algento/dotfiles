@@ -1,14 +1,15 @@
 # DGX Spark
 
 DGX Spark(aarch64, DGX OS 7 · Ubuntu 24.04, Bash) 장비의 구성 요약입니다.
-4계층 프로필(`os/linux → common → profiles/spark`, `desktop/` 제외)이 준비되어 있으며,
-기존 실장비는 2026-12-06에 실측해 레거시 `platform-configs/spark/`로 적용한 상태입니다.
-**4계층 프로필의 실제 DGX Spark 장비 전환은 아직 미확인입니다.**
+4계층 프로필(`os/linux → common → profiles/spark`, `desktop/` 제외)을 2027-01-01 실장비에 적용했습니다.
+Ghostty·kitty는 프로필과 별도로 공용 `desktop/` 설정을 연결합니다
+(`stow -d platform-configs/desktop -t ~ --no-folding ghostty kitty`). Spark 전용 Ghostty 값(단일 인스턴스, 창을 닫아도 상주)은
+저장소 밖 `~/.config/ghostty/local.conf`에 둡니다. 아래 "기존 실측 기록"은 2026-12-06 레거시 구성의 기록입니다.
 명령·로그·문제 해결 과정은 [수동 설정 상세 기록](references/spark-setup.md)에 보존했습니다.
 
 ## Platform config
 
-### 4계층 프로필 기준 (신규 선언 — 실장비 미전환)
+### 4계층 프로필 기준 (2027-01-01 실장비 적용)
 
 | 설정 | 원본 — `platform-configs/` 기준 | 적용 위치·방법 | 주요 구성 |
 | :--- | :--- | :--- | :--- |
