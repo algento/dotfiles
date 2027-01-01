@@ -4,7 +4,7 @@
 # 확인: starship explain / starship timings / starship print-config
 
 palette = 'catppuccin_mocha'
-add_newline = false
+add_newline = true
 
 format = """
 [](red)\
