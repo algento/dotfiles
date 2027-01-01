@@ -1,6 +1,6 @@
 "$schema" = 'https://starship.rs/config-schema.json'
 
-# 공통 미니멀 테마 한 줄 프롬프트 (배경 없는 Catppuccin Mocha 텍스트 색, 기능 모듈 유지)
+# 공통 미니멀 테마 두 줄 프롬프트 (배경 없는 Catppuccin Mocha 텍스트 색, 기능 모듈 유지)
 # 확인: starship explain / starship timings / starship print-config
 
 palette = "catppuccin_mocha"
@@ -29,10 +29,11 @@ $docker_context\
 $cmd_duration\
 $jobs\
 $status\
+$line_break\
 $character"""
 
 [line_break]
-disabled = true
+disabled = false
 
 # SSH 접속 중일 때만 표시
 [username]

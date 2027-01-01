@@ -13,7 +13,7 @@ Ubuntu 배포판 안의 설정·설치 기준입니다. Windows 호스트 구성
 | 설정 | 원본 — `platform-configs/` 기준 | 적용 위치·방법 | 주요 구성 |
 | :--- | :--- | :--- | :--- |
 | 셸 | `os/linux/shell/` (`.bash_profile`, `.bashrc`, `.inputrc`), `common/shell/`, `profiles/wsl/shell/` | 홈과 `~/.config/shell/`에 Stow 연결 (`--no-folding`) | Bash + ble.sh + Starship, WSL `~/.wsl/bin` PATH·`BROWSER`·pyenv 초기화. 장비별 설정은 `~/.config/shell/local.sh` |
-| 프롬프트 | `common/starship/.config/starship.toml` | `~/.config/starship.toml`에 Stow 연결 | Starship 미니멀 한 줄 (Catppuccin Mocha) |
+| 프롬프트 | `common/starship/.config/starship.toml` | `~/.config/starship.toml`에 Stow 연결 | Starship 미니멀 두 줄 (Catppuccin Mocha) |
 | Git·tmux | `common/git/`, `os/linux/git/`, `common/tmux/`, `profiles/wsl/tmux/` | 홈과 `~/.config/{git,tmux}/`에 Stow 연결 | 공통 Git + Linuxbrew `gh` 자격증명 + 로컬 `~/.gitconfig.local`, 공통 tmux + WSL `wl-clipboard` 복사 설정 |
 | Neovim | `os/linux/nvim/.config/nvim/` | `~/.config/nvim/`에 Stow 연결 | LazyVim starter + 동적 `clangd` 감지(`mason = vim.fn.executable("clangd") ~= 1`) |
 | CLI·편집 | `common/{bat,editor,lazygit,lazydocker,yazi,agents}` | 각 `~/.config/<도구>/`·홈에 연결 | GUI 패키지(`desktop/{ghostty,kitty,mpv}`)는 WSL 프로필에서 자동 제외 |

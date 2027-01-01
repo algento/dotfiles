@@ -13,7 +13,7 @@ DGX Spark(aarch64, DGX OS 7 · Ubuntu 24.04, Bash) 장비의 구성 요약입니
 | 설정 | 원본 — `platform-configs/` 기준 | 적용 위치·방법 | 주요 구성 |
 | :--- | :--- | :--- | :--- |
 | 셸 | `os/linux/shell/` (`.bash_profile`, `.bashrc`, `.inputrc`), `common/shell/`, `profiles/spark/shell/` | 홈과 `~/.config/shell/`에 Stow 연결 (`--no-folding`) | Linuxbrew·bob·`~/.local/bin` PATH, `ISAAC_ROS_WS`, ble.sh `--noattach` → zoxide → Starship → `ble-attach` 순서 유지 |
-| 프롬프트 | `common/starship/.config/starship.toml` | `~/.config/starship.toml`에 Stow 연결 | Starship 미니멀 한 줄 (Catppuccin Mocha, 전 플랫폼 통일) |
+| 프롬프트 | `common/starship/.config/starship.toml` | `~/.config/starship.toml`에 Stow 연결 | Starship 미니멀 두 줄 (Catppuccin Mocha, 전 플랫폼 통일) |
 | Git·tmux | `common/git/`, `os/linux/git/`, `common/tmux/` | 홈과 `~/.config/git/`에 Stow 연결 | 공통 Git + Linuxbrew `gh` 자격증명, 공통 tmux (`C-s`, Catppuccin Mocha, TPM) |
 | Neovim | `os/linux/nvim/.config/nvim/` | `~/.config/nvim/`에 Stow 연결 | LazyVim starter + `vim-tmux-navigator` + 동적 `clangd` 감지(arm64 Linuxbrew `llvm` 자동 사용) |
 | CLI·편집 | `common/{bat,editor,lazygit,lazydocker,yazi,agents}` | 각 `~/.config/<도구>/`·홈에 연결 | `bat` Catppuccin Mocha, `.markdownlint-cli2.yaml`, `lazygit`·`lazydocker`·`yazi`·공용 에이전트 설정. GUI 패키지(`desktop/`)는 제외 |
