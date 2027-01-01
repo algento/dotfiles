@@ -124,54 +124,60 @@ class ProfileSetupAndShellTests(unittest.TestCase):
             self.assertEqual(result.stdout.strip().splitlines(), expected)
 
     def test_all_profiles_stow_cleanly_without_folding(self):
+        common_files = [
+            ".config/starship.toml",
+            ".config/shell/env.sh",
+            ".config/shell/aliases.sh",
+            ".config/shell/functions.sh",
+            ".config/shell/fzf.sh",
+            ".config/bat/config",
+            ".config/bat/themes/Catppuccin Mocha.tmTheme",
+            ".config/lazygit/config.yml",
+            ".config/lazydocker/config.yml",
+            ".editorconfig",
+            ".markdownlint-cli2.yaml",
+            ".cmake-format.yaml",
+            ".gdbinit",
+            ".vimrc",
+        ]
+        desktop_files = [
+            ".config/mpv/mpv.conf",
+        ]
         expected_files = {
             "macos": [
                 ".zshenv",
                 ".zshrc",
-                ".config/starship.toml",
-                ".config/shell/env.sh",
-                ".config/shell/aliases.sh",
-                ".config/shell/functions.sh",
-                ".config/shell/fzf.sh",
                 ".config/shell/profile-env.sh",
                 ".config/shell/profile.sh",
+                *common_files,
+                *desktop_files,
             ],
             "linux-desktop": [
                 ".bash_profile",
                 ".bashrc",
                 ".inputrc",
-                ".config/starship.toml",
-                ".config/shell/env.sh",
-                ".config/shell/aliases.sh",
-                ".config/shell/functions.sh",
-                ".config/shell/fzf.sh",
                 ".config/shell/profile-env.sh",
                 ".config/shell/profile.sh",
+                *common_files,
+                *desktop_files,
             ],
             "wsl": [
                 ".bash_profile",
                 ".bashrc",
                 ".inputrc",
-                ".config/starship.toml",
-                ".config/shell/env.sh",
-                ".config/shell/aliases.sh",
-                ".config/shell/functions.sh",
-                ".config/shell/fzf.sh",
                 ".config/shell/profile-env.sh",
                 ".config/shell/profile.sh",
+                *common_files,
             ],
             "spark": [
                 ".bash_profile",
                 ".bashrc",
                 ".inputrc",
-                ".config/starship.toml",
-                ".config/shell/env.sh",
-                ".config/shell/aliases.sh",
-                ".config/shell/functions.sh",
-                ".config/shell/fzf.sh",
                 ".config/shell/profile-env.sh",
+                *common_files,
             ],
         }
+        headless_profiles = {"wsl", "spark"}
         for profile, rel_paths in expected_files.items():
             target = self.base / f"home-{profile}"
             target.mkdir()
@@ -183,6 +189,9 @@ class ProfileSetupAndShellTests(unittest.TestCase):
             for rel in rel_paths:
                 p = target / rel
                 self.assertTrue(p.is_symlink(), f"{profile}: missing symlink {rel}")
+            if profile in headless_profiles:
+                for rel in desktop_files:
+                    self.assertFalse((target / rel).exists(), f"{profile}: unexpected desktop file {rel}")
             # Shared directory must NOT be folded into a symlink so local.sh stays untracked
             shell_dir = target / ".config/shell"
             self.assertTrue(shell_dir.is_dir() and not shell_dir.is_symlink())
