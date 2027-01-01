@@ -1,0 +1,47 @@
+# ble.sh 색상 설정: macOS의 zsh-syntax-highlighting(Catppuccin Mocha)과 같은 색을 쓴다.
+# 트루컬러 터미널(COLORTERM=truecolor)을 전제로 한다.
+# 기준 색: text #cdd6f4, overlay #6c7086, green #a6e3a1, teal #94e2d5,
+#          mauve #cba6f7, red #f38ba8, yellow #f9e2af, peach #fab387
+
+# 기본 글자와 주석
+ble-face syntax_default='fg=#cdd6f4'
+ble-face syntax_comment='fg=#6c7086'
+ble-face syntax_document='fg=#6c7086'
+ble-face syntax_document_begin='fg=#6c7086'
+
+# 명령(alias·builtin·function·파일·작업 모두 초록), 예약어는 보라
+ble-face command_alias='fg=#a6e3a1'
+ble-face command_builtin='fg=#a6e3a1'
+ble-face command_builtin_dot='fg=#a6e3a1,bold'
+ble-face command_function='fg=#a6e3a1'
+ble-face command_file='fg=#a6e3a1'
+ble-face command_jobs='fg=#a6e3a1,bold'
+ble-face command_directory='fg=#fab387,italic'
+ble-face command_keyword='fg=#cba6f7'
+ble-face syntax_command='fg=#a6e3a1'
+ble-face syntax_function_name='fg=#a6e3a1'
+
+# 옵션·문자열·확장
+ble-face argument_option='fg=#94e2d5'
+ble-face syntax_quoted='fg=#f9e2af'
+ble-face syntax_quotation='fg=#f9e2af,bold'
+ble-face syntax_escape='fg=#cba6f7'
+ble-face syntax_expr='fg=#cdd6f4'
+ble-face syntax_glob='fg=#cdd6f4,bold'
+ble-face syntax_brace='fg=#cdd6f4'
+ble-face syntax_tilde='fg=#cba6f7'
+ble-face syntax_history_expansion='fg=#cba6f7'
+ble-face syntax_param_expansion='fg=#cdd6f4'
+ble-face syntax_varname='fg=#cdd6f4'
+
+# 구분자(; | & 등)와 오류
+ble-face syntax_delimiter='fg=#f38ba8'
+ble-face syntax_error='fg=#f38ba8,bold'
+ble-face argument_error='fg=#f38ba8,bold'
+
+# 경로
+ble-face filename_directory='fg=#cdd6f4,underline'
+ble-face filename_directory_sticky='fg=#cdd6f4,underline'
+
+# 자동 제안(zsh-autosuggestions의 #6c7086과 같게)
+ble-face auto_complete='fg=#6c7086'
