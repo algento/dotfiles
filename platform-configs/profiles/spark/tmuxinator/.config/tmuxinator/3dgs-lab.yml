@@ -1,0 +1,15 @@
+# tmuxinator start 3dgs-lab
+# uv 가상환경(.venv)은 셸 창에서 활성화하고, GPU 상태는 별도 창에서 봅니다.
+name: 3dgs-lab
+root: ~/workspaces/3dgs-lab
+
+windows:
+  - editor: nvim
+  - shell:
+      panes:
+        - source .venv/bin/activate
+  - gpu:
+      layout: even-horizontal
+      panes:
+        - watch -n 1 nvidia-smi
+        - btop

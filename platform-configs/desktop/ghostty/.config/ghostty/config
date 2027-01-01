@@ -1,0 +1,62 @@
+# Shared Ghostty configuration (macOS & Linux Desktop)
+# Profile-specific overrides are loaded via optional `profile.conf` and `local.conf`.
+
+# Fonts
+font-family = "JetBrainsMono Nerd Font"
+font-family = "Noto Sans CJK KR"
+font-size = 14
+adjust-cell-width = -6%
+font-feature = ["calt", "liga", "dlig"]
+
+# Cursor
+cursor-style = block
+cursor-style-blink = true
+
+# Window
+window-padding-x = 10,10
+window-padding-y = 6, 6
+window-height = 30
+window-width = 120
+split-divider-color = 547792
+background-opacity = 0.98
+
+# Shell & interaction
+shell-integration = detect
+shell-integration-features = cursor, sudo, no-title
+confirm-close-surface = false
+mouse-scroll-multiplier = 0.7
+mouse-hide-while-typing = true
+
+# Clipboard
+clipboard-read = "allow"
+clipboard-paste-protection = false
+
+# Theme
+window-theme = dark
+theme = Catppuccin Mocha
+
+# Keybinds
+keybind = ctrl+shift+n=new_window
+keybind = ctrl+shift+h=goto_split:left
+keybind = ctrl+shift+l=goto_split:right
+keybind = ctrl+shift+j=goto_split:bottom
+keybind = ctrl+shift+k=goto_split:top
+
+keybind = ctrl+s>h=new_split:left
+keybind = ctrl+s>j=new_split:down
+keybind = ctrl+s>k=new_split:up
+keybind = ctrl+s>l=new_split:right
+keybind = ctrl+s>f=toggle_split_zoom
+
+keybind = ctrl+s>n=next_tab
+keybind = ctrl+s>p=previous_tab
+
+keybind = super+r=reload_config
+keybind = super+ctrl+h=resize_split:left,10
+keybind = super+ctrl+j=resize_split:down,10
+keybind = super+ctrl+k=resize_split:up,10
+keybind = super+ctrl+l=resize_split:right,10
+
+# Profile and machine-local overrides (ignored if missing)
+config-file = ?profile.conf
+config-file = ?local.conf

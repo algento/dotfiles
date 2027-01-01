@@ -1,0 +1,10 @@
+#!/bin/sh
+# 파일·폴더·URL을 Windows의 기본 앱으로 엽니다.
+target=${1:-.}
+case $target in
+    *://*) ;;
+    *) target=$(wslpath -w "$target") || exit 1 ;;
+esac
+# explorer.exe는 성공해도 종료 코드 1을 돌려줍니다.
+explorer.exe "$target"
+exit 0
