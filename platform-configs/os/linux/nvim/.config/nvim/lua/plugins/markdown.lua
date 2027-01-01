@@ -38,6 +38,7 @@ return {
         sign = true,
         icons = { "󰎤 ", "󰎧 ", "󰎪 ", "󰎭 ", "󰎱 ", "󰎳 " },
         border = true,
+        border_virtual = true,
       },
       code = {
         enabled = true,

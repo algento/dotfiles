@@ -13,7 +13,7 @@ return {
         -- signs = false, -- 왼쪽 사인컬럼 표시 여부
         icons = { "󰎤 ", "󰎧 ", "󰎪 ", "󰎭 ", "󰎱 ", "󰎳 " },
         border = true,
-        -- border_virtual = true,
+        border_virtual = true,
         -- position = "inline", -- "inline" | "floating"
       },
       code = {
