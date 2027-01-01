@@ -1,6 +1,6 @@
 "$schema" = 'https://starship.rs/config-schema.json'
 
-# 공통 Catppuccin Powerline 두 줄 프롬프트 (기존 기능 설정 유지: pixi, truncate_to_repo=false, jobs, status, 3초 이상 cmd_duration)
+# 공통 Catppuccin Powerline 두 줄 프롬프트 (기존 기능 설정 유지: pixi, git_state, jobs, status, 3초 이상 cmd_duration)
 # 확인: starship explain / starship timings / starship print-config
 
 palette = 'catppuccin_mocha'
@@ -86,7 +86,6 @@ style = "bg:peach fg:crust"
 format = "[ $path ]($style)"
 truncation_length = 3
 truncation_symbol = "…/"
-truncate_to_repo = false
 
 [directory.substitutions]
 "Documents" = "󰈙 "
