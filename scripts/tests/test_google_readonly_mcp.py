@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 MODULE = runpy.run_path(str(
     Path(__file__).resolve().parents[2]
-    / "platform-configs/macos/agents/.agents/mcp/google-readonly.py"
+    / "platform-configs/common/agents/.agents/mcp/google-readonly.py"
 ))
 SCRIPT = MODULE["register_drive"].__globals__
 

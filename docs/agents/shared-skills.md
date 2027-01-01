@@ -1,13 +1,13 @@
 # 공유 스킬 관리
 
-공용 원본은 [agents 패키지의 스킬 폴더](../../platform-configs/macos/agents/.agents/skills/)에
+공용 원본은 [agents 패키지의 스킬 폴더](../../platform-configs/common/agents/.agents/skills/)에
 둡니다. 외부 설치 도구가 남긴 출처·버전·해시는
-[설치 기록](../../platform-configs/macos/agents/.agents/.skill-lock.json)을 확인합니다.
+[설치 기록](../../platform-configs/common/agents/.agents/.skill-lock.json)을 확인합니다.
 직접 제작한 스킬은 Git 이력과 각 스킬의 메타데이터로 관리합니다.
 
 ## 원본과 연결
 
-`scripts/setup.sh platform macos --package agents`로 `~/.agents/skills`를
+`scripts/setup.sh profile <이름> --package agents`로 `~/.agents/skills`를
 공용 원본에 연결합니다. `sync-agents`는 이 홈 경로의 스킬을 기준으로 Claude의
 `~/.claude/skills/`에 개별 상대 링크를 생성·비교합니다. 같은 이름의 다른 원본이
 있으면 교체하지 않고 충돌로 보고합니다. 비관리 스킬은 보존합니다.

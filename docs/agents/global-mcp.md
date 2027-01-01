@@ -1,7 +1,7 @@
 # MCP 설정
 
-공통 서버 정의는 [servers.json](../../platform-configs/macos/agents/.agents/mcp/servers.json),
-설치 출처와 관측 버전은 [sources.json](../../platform-configs/macos/agents/.agents/mcp/sources.json)에
+공통 서버 정의는 [servers.json](../../platform-configs/common/agents/.agents/mcp/servers.json),
+설치 출처와 관측 버전은 [sources.json](../../platform-configs/common/agents/.agents/mcp/sources.json)에
 둡니다. 적용·백업·복구 명령은 [에이전트 설정 관리](global-management.md)를 따릅니다.
 
 ## 관리 범위
@@ -39,7 +39,7 @@ Zotero의 Antigravity 실행에는 [호환 스크립트](../../scripts/mcp-legac
 
 ## Google Drive와 Gemini Notebook
 
-두 서버는 [공용 실행 파일](../../platform-configs/macos/agents/.agents/mcp/google-readonly.py)로
+두 서버는 [공용 실행 파일](../../platform-configs/common/agents/.agents/mcp/google-readonly.py)로
 Google의 공식 REST API를 호출합니다. 에이전트는 로컬 표준 입출력(stdio)으로 연결하고,
 실행 파일이 Google OAuth 액세스 토큰을 갱신합니다. Codex의 Google Drive 플러그인은
 Docs·Sheets·Slides를 다룰 때 함께 사용할 수 있습니다.

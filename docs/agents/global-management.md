@@ -1,6 +1,6 @@
 # 에이전트 설정 관리
 
-에이전트 설정 원본은 `platform-configs/macos/agents/`에 있습니다.
+에이전트 설정 원본은 `platform-configs/common/agents/`에 있습니다.
 홈 구조의 파일 연결은 Stow가, 기존 사용자 파일에 관리 항목을 병합하는 작업은
 `scripts/sync-agents`가 맡습니다. 명령은 저장소 루트에서 실행합니다.
 
@@ -26,12 +26,12 @@
 
 | 원본 | 역할 |
 | :--- | :--- |
-| [agents 패키지](../../platform-configs/macos/agents/README.md) | 홈에 연결할 파일과 Stow 제외 규칙 |
-| [공용 스킬](../../platform-configs/macos/agents/.agents/skills/) | 공유하는 스킬의 전체 본문과 보조 파일 또는 외부 원본 링크 |
-| [스킬 설치 기록](../../platform-configs/macos/agents/.agents/.skill-lock.json) | 외부 설치 도구가 남긴 출처·커밋·설치 메타데이터 |
-| [MCP 명세](../../platform-configs/macos/agents/.agents/mcp/servers.json) | 서버 실행 정의·적용 에이전트·인증 참조 |
-| [MCP 출처](../../platform-configs/macos/agents/.agents/mcp/sources.json) | 설치 방식·관측 버전·확인 한계 |
-| [사용자 설정 명세](../../platform-configs/macos/agents/.agents/settings/manifest.json) | Codex·Claude에서 병합할 `keys`·`tables` |
+| [agents 패키지](../../platform-configs/common/agents/README.md) | 홈에 연결할 파일과 Stow 제외 규칙 |
+| [공용 스킬](../../platform-configs/common/agents/.agents/skills/) | 공유하는 스킬의 전체 본문과 보조 파일 또는 외부 원본 링크 |
+| [스킬 설치 기록](../../platform-configs/common/agents/.agents/.skill-lock.json) | 외부 설치 도구가 남긴 출처·커밋·설치 메타데이터 |
+| [MCP 명세](../../platform-configs/common/agents/.agents/mcp/servers.json) | 서버 실행 정의·적용 에이전트·인증 참조 |
+| [MCP 출처](../../platform-configs/common/agents/.agents/mcp/sources.json) | 설치 방식·관측 버전·확인 한계 |
+| [사용자 설정 명세](../../platform-configs/common/agents/.agents/settings/manifest.json) | Codex·Claude에서 병합할 `keys`·`tables` |
 
 `sync-agents`가 지원하는 범위는 Codex·Claude Code·Antigravity의 stdio MCP,
 Claude의 공용 스킬별 링크, Codex·Claude의 사용자 설정입니다. Hermes 프로필과
@@ -52,8 +52,8 @@ Codex·Claude의 설정 전체를 Stow로 연결하지 않습니다. 앱이 쓰�
 ## 홈에 원본 연결
 
 ```bash
-bash scripts/setup.sh platform macos --package agents --dry-run
-bash scripts/setup.sh platform macos --package agents
+bash scripts/setup.sh profile macos --package agents --dry-run
+bash scripts/setup.sh profile macos --package agents
 ```
 
 대상 홈 디렉터리는 존재해야 합니다. 기존 실파일이나 다른 원본의 링크와 충돌하면

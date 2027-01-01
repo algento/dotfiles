@@ -46,9 +46,11 @@ fi
 #    (기존 값은 덮어쓰지 않습니다. 전체 병합은 scripts/sync-agents 담당)
 # ------------------------------------------------------------------------------
 if [ "$OS_TYPE" != "macOS" ]; then
-    SRC="$REPO_ROOT/platform-configs/macos/agents/.claude/statusline-command.sh"
+    SRC="$REPO_ROOT/platform-configs/common/agents/.claude/statusline-command.sh"
     DEST="$HOME/.claude/statusline-command.sh"
-    if [ "$(readlink "$DEST" 2>/dev/null)" = "$SRC" ]; then
+    if [ "${USE_PROFILE_LAYOUT:-0}" = "1" ] && [ -L "$DEST" ]; then
+        log_info "Claude 상태줄 링크가 이미 프로필(common/agents)로 연결되어 있습니다. (건너뜀)"
+    elif [ "$(readlink "$DEST" 2>/dev/null)" = "$SRC" ]; then
         log_info "Claude 상태줄 링크가 이미 있습니다. (건너뜀)"
     elif [ -e "$DEST" ] && [ ! -L "$DEST" ]; then
         log_warn "$DEST가 실파일입니다. 내용을 비교·백업한 뒤 직접 바꾸세요. (건너뜀)"

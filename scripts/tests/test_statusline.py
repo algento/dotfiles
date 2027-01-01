@@ -9,7 +9,7 @@ import unittest
 
 
 STATUSLINE = (Path(__file__).resolve().parents[2] /
-              "platform-configs/macos/agents/.claude/statusline-command.sh")
+              "platform-configs/common/agents/.claude/statusline-command.sh")
 
 
 @unittest.skipUnless(shutil.which("jq"), "statusline requires jq")

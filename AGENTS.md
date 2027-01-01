@@ -21,7 +21,7 @@ dotfiles는 세 가지를 보관합니다.
 
 ### 공유 원본 (플랫폼 이름과 다른 경우)
 
-- `platform-configs/macos/agents/`는 macOS 전용이 아니라 **모든 플랫폼의 에이전트 설정 원본**입니다
+- `platform-configs/common/agents/`는 **모든 플랫폼의 에이전트 설정 원본**입니다
   (Claude Code 상태줄 `statusline-command.sh`, MCP·스킬 명세 등). 고치면 다른 플랫폼에도 영향이 갑니다.
 - 플랫폼 폴더 사이에는 같은 파일이 복사되어 있는 경우가 많습니다(예: `spark`는 `macos`를 바탕으로 만듦).
   한쪽을 고칠 때 같은 내용이 다른 플랫폼에도 있는지 확인하고, 함께 바꿀지 사용자에게 묻습니다.
@@ -100,7 +100,7 @@ uv run --script scripts/sync-agents check
 
 ## 플랫폼별 주의
 
-- **macOS:** 기준 설정입니다. zsh + Oh My Zsh·Powerlevel10k, Homebrew는 `/opt/homebrew`입니다.
+- **macOS:** 기준 설정입니다. 순수 zsh + Starship(`catppuccin-powerline`) + Homebrew zsh 플러그인(`zsh-autosuggestions`·`zsh-syntax-highlighting`), Homebrew는 `/opt/homebrew`입니다.
 - **Ubuntu ARM:** 설치는 `scripts/install.sh --ubuntu`. 셸은 `--shell bash|zsh`로 고릅니다.
 - **DGX Spark:** bash 고정(`--shell zsh` 거부), Homebrew는 Linuxbrew입니다. `.bashrc`의 초기화 순서
   (ble.sh `--noattach` → zoxide → starship → `ble-attach`)를 바꾸지 않습니다. Docker·NVIDIA·Tailscale은

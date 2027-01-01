@@ -1,4 +1,4 @@
-# platform-configs/macos/agents — AI 에이전트 설정 (stow 패키지)
+# platform-configs/common/agents — AI 에이전트 설정 (stow 패키지)
 
 여러 AI 에이전트(Claude Code / Codex / Gemini·Antigravity)의 **재현 가능한 설정만** dotfiles로
 버전 관리하고, 인증 토큰·세션 히스토리·캐시 등 민감/런타임 데이터는 **원천 제외**한다.
@@ -15,8 +15,8 @@
 ## 적용
 
 ```bash
-# 저장소 루트에서 실행
-bash scripts/setup.sh platform macos --package agents
+# 저장소 루트에서 실행 (프로필별 예시: macos, linux-desktop, wsl, spark)
+bash scripts/setup.sh profile macos --package agents
 ```
 
 `~/.claude`·`~/.codex`·`~/.gemini`는 이미 런타임 파일이 있는 실디렉토리이므로, stow는

@@ -145,7 +145,7 @@ Docker·NVIDIA용 보조 스크립트와 `scripts/legacy/`, `backup/`은 개별 
 ## 에이전트 설정
 
 에이전트의 공용 스킬·MCP 명세·이식 가능한 사용자 설정은
-`platform-configs/macos/agents/`에서 관리합니다.
+`platform-configs/common/agents/`에서 관리합니다.
 
 ```bash
 uv run --script scripts/sync-agents check

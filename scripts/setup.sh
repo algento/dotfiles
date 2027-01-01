@@ -97,12 +97,49 @@ if [[ "$mode" == profile ]]; then
 
     [[ ${#plan_layers[@]} -gt 0 ]] || die "적용할 Stow 패키지가 없습니다: $name"
 
+    # Run stow for a layer. Most packages use --no-folding so shared dirs
+    # (e.g. ~/.config/shell, ~/.config/git) stay real directories across layers;
+    # 'agents' allows folding because .agents/skills/ contains external absolute
+    # symlinks (which GNU Stow rejects when traversing with --no-folding).
+    run_profile_layer() {
+        local layer=$1
+        local mode_flag=$2
+        shift 2
+        local normal_pkgs=()
+        local folding_pkgs=()
+        local pkg
+        for pkg in "$@"; do
+            if [[ "$pkg" == "agents" ]]; then
+                folding_pkgs+=("$pkg")
+            else
+                normal_pkgs+=("$pkg")
+            fi
+        done
+        if [[ ${#normal_pkgs[@]} -gt 0 ]]; then
+            if [[ "$mode_flag" == "simulate" ]]; then
+                stow --dir "$PLATFORM_CONFIGS_DIR/$layer" --target "$target" \
+                    --no-folding --simulate --verbose=1 --stow "${normal_pkgs[@]}"
+            else
+                stow --dir "$PLATFORM_CONFIGS_DIR/$layer" --target "$target" \
+                    --no-folding --stow "${normal_pkgs[@]}"
+            fi
+        fi
+        if [[ ${#folding_pkgs[@]} -gt 0 ]]; then
+            if [[ "$mode_flag" == "simulate" ]]; then
+                stow --dir "$PLATFORM_CONFIGS_DIR/$layer" --target "$target" \
+                    --simulate --verbose=1 --stow "${folding_pkgs[@]}"
+            else
+                stow --dir "$PLATFORM_CONFIGS_DIR/$layer" --target "$target" \
+                    --stow "${folding_pkgs[@]}"
+            fi
+        fi
+    }
+
     # Pass 1: simulate every layer before mutating anything.
     for i in "${!plan_layers[@]}"; do
         layer="${plan_layers[$i]}"
         read -r -a layer_pkgs <<< "${plan_pkgs[$i]}"
-        stow --dir "$PLATFORM_CONFIGS_DIR/$layer" --target "$target" \
-            --no-folding --simulate --verbose=1 --stow "${layer_pkgs[@]}"
+        run_profile_layer "$layer" simulate "${layer_pkgs[@]}"
     done
 
     # Pass 2: apply when not dry-run.
@@ -110,8 +147,7 @@ if [[ "$mode" == profile ]]; then
         for i in "${!plan_layers[@]}"; do
             layer="${plan_layers[$i]}"
             read -r -a layer_pkgs <<< "${plan_pkgs[$i]}"
-            stow --dir "$PLATFORM_CONFIGS_DIR/$layer" --target "$target" \
-                --no-folding --stow "${layer_pkgs[@]}"
+            run_profile_layer "$layer" apply "${layer_pkgs[@]}"
         done
     fi
     printf '[OK] profile %s (%s)\n' "$name" "$target"
