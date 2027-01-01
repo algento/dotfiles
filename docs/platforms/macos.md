@@ -10,7 +10,7 @@
 | 설정 | 원본 — `platform-configs/` 기준 | 적용 위치·방법 | 주요 구성 |
 | :--- | :--- | :--- | :--- |
 | 셸 | `os/macos/shell/` (`.zshrc`, `.zshenv`), `common/shell/`, `profiles/macos/shell/` | 홈과 `~/.config/shell/`에 Stow 연결 (`--no-folding`) | 순수 zsh + Homebrew `zsh-autosuggestions`·`zsh-syntax-highlighting`, Catppuccin Mocha 셸 색상, zoxide·fzf 초기화 |
-| 프롬프트 | `common/starship/.config/starship.toml` | `~/.config/starship.toml`에 Stow 연결 | Starship 미니멀 두 줄 (Catppuccin Mocha) |
+| 프롬프트 | `common/starship/.config/starship.toml` | `~/.config/starship.toml`에 Stow 연결 | Starship `catppuccin-powerline` 두 줄 (Catppuccin Mocha, `pixi`·`git_state` 등 유지) |
 | Git·tmux | `common/git/`, `os/macos/git/`, `common/tmux/`, `profiles/macos/tmux/` | 홈과 `~/.config/{git,tmux}/`에 Stow 연결 | 공통 Git 설정 + macOS `gh` 자격증명, 제외 규칙, 공통 tmux + macOS 클립보드·옵션 |
 | 편집·포맷 | `common/editor/` (`.vimrc`, `.editorconfig`, `.gdbinit`, `.cmake-format.yaml`) | 홈에 Stow 연결 | Vim(Brew fzf 자동 감지)·EditorConfig·GDB·CMake 포맷 설정 |
 | Neovim | `profiles/macos/nvim/.config/nvim/` | `~/.config/nvim/`에 Stow 연결 | Neovim 0.12 네이티브 LSP, Treesitter `main`, C/C++·Rust·Python 스택 ([상세·키맵](../apps/nvim.md)) |

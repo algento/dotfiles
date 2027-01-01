@@ -1,135 +1,185 @@
 "$schema" = 'https://starship.rs/config-schema.json'
 
-# 공통 미니멀 테마 두 줄 프롬프트 (배경 없는 Catppuccin Mocha 텍스트 색, 기능 모듈 유지)
+# 공통 Catppuccin Powerline 두 줄 프롬프트 (기존 기능 설정 유지: pixi, truncate_to_repo=false, jobs, status, 3초 이상 cmd_duration)
 # 확인: starship explain / starship timings / starship print-config
 
-palette = "catppuccin_mocha"
+palette = 'catppuccin_mocha'
 add_newline = false
 
 format = """
+[](red)\
+$os\
 $username\
 $hostname\
+[](bg:peach fg:red)\
 $directory\
+[](bg:yellow fg:peach)\
 $git_branch\
 $git_state\
 $git_status\
-$python\
-$pixi\
-$nodejs\
-$bun\
-$rust\
-$golang\
+[](fg:yellow bg:green)\
 $c\
 $cmake\
+$rust\
+$golang\
+$nodejs\
+$bun\
+$php\
 $java\
 $kotlin\
-$php\
 $haskell\
+$python\
+[](fg:green bg:sapphire)\
+$pixi\
 $docker_context\
+[](fg:sapphire bg:lavender)\
+$time\
+[ ](fg:lavender)\
 $cmd_duration\
 $jobs\
 $status\
 $line_break\
 $character"""
 
-[line_break]
+[os]
 disabled = false
+style = "bg:red fg:crust"
 
-# SSH 접속 중일 때만 표시
+[os.symbols]
+Windows = " "
+Ubuntu = "󰕈 "
+SUSE = " "
+Raspbian = "󰐿 "
+Mint = "󰣭 "
+Macos = "󰀵 "
+Manjaro = " "
+Linux = "󰌽 "
+Gentoo = "󰣨 "
+Fedora = "󰣛 "
+Alpine = " "
+Amazon = " "
+Android = " "
+AOSC = " "
+Arch = "󰣇 "
+Artix = "󰣇 "
+CachyOS = " "
+CentOS = " "
+Debian = "󰣚 "
+Redhat = "󱄛 "
+RedHatEnterprise = "󱄛 "
+Void = " "
+
+# 로컬에서는 사용자명만, SSH 접속 시에는 @호스트까지 간결하게 표시
 [username]
-show_always = false
-style_user = "bold peach"
-style_root = "bold red"
-format = "[$user]($style)@"
+show_always = true
+style_user = "bg:red fg:crust"
+style_root = "bg:red fg:crust"
+format = '[$user]($style)'
 
 [hostname]
 ssh_only = true
-style = "bold green"
-format = "[$ssh_symbol$hostname]($style) "
+style = "bg:red fg:crust"
+format = '[@$hostname]($style)'
 
 [directory]
-style = "bold sapphire"
+style = "bg:peach fg:crust"
+format = "[ $path ]($style)"
 truncation_length = 3
 truncation_symbol = "…/"
 truncate_to_repo = false
-read_only_style = "red"
+
+[directory.substitutions]
+"Documents" = "󰈙 "
+"Downloads" = " "
+"Music" = "󰝚 "
+"Pictures" = " "
+"Developer" = "󰲋 "
 
 [git_branch]
-symbol = " "
-style = "bold mauve"
-format = "[$symbol$branch(:$remote_branch)]($style) "
+symbol = ""
+style = "bg:yellow"
+format = '[[ $symbol $branch ](fg:crust bg:yellow)]($style)'
 
 [git_state]
-style = "bold yellow"
+style = "bg:yellow"
+format = '[[ \($state( $progress_current/$progress_total)\) ](fg:crust bg:yellow)]($style)'
 
 [git_status]
-style = "bold red"
+style = "bg:yellow"
+format = '[[($all_status$ahead_behind )](fg:crust bg:yellow)]($style)'
 
 [package]
 disabled = true
 
-[python]
-symbol = " "
-style = "yellow"
-format = "[${symbol}${pyenv_prefix}(${version} )(\\($virtualenv\\) )]($style)"
-
-[pixi]
-symbol = "🧚 "
-style = "teal"
-format = "[$symbol($version )(\\($environment\\) )]($style)"
-
 [nodejs]
-symbol = " "
-style = "green"
-format = "[$symbol($version )]($style)"
+symbol = ""
+style = "bg:green"
+format = '[[ $symbol( $version) ](fg:crust bg:green)]($style)'
 
 [bun]
-symbol = " "
-style = "green"
-format = "[$symbol($version )]($style)"
-
-[rust]
-symbol = " "
-style = "peach"
-format = "[$symbol($version )]($style)"
-
-[golang]
-symbol = " "
-style = "sky"
-format = "[$symbol($version )]($style)"
+symbol = ""
+style = "bg:green"
+format = '[[ $symbol( $version) ](fg:crust bg:green)]($style)'
 
 [c]
 symbol = " "
-style = "blue"
-format = "[$symbol($version )]($style)"
+style = "bg:green"
+format = '[[ $symbol( $version) ](fg:crust bg:green)]($style)'
 
 [cmake]
-style = "blue"
+style = "bg:green"
+format = '[[ $symbol( $version) ](fg:crust bg:green)]($style)'
+
+[rust]
+symbol = ""
+style = "bg:green"
+format = '[[ $symbol( $version) ](fg:crust bg:green)]($style)'
+
+[golang]
+symbol = ""
+style = "bg:green"
+format = '[[ $symbol( $version) ](fg:crust bg:green)]($style)'
+
+[php]
+symbol = ""
+style = "bg:green"
+format = '[[ $symbol( $version) ](fg:crust bg:green)]($style)'
 
 [java]
 symbol = " "
-style = "peach"
-format = "[$symbol($version )]($style)"
+style = "bg:green"
+format = '[[ $symbol( $version) ](fg:crust bg:green)]($style)'
 
 [kotlin]
-symbol = " "
-style = "mauve"
-format = "[$symbol($version )]($style)"
-
-[php]
-symbol = " "
-style = "lavender"
-format = "[$symbol($version )]($style)"
+symbol = ""
+style = "bg:green"
+format = '[[ $symbol( $version) ](fg:crust bg:green)]($style)'
 
 [haskell]
-symbol = " "
-style = "mauve"
-format = "[$symbol($version )]($style)"
+symbol = ""
+style = "bg:green"
+format = '[[ $symbol( $version) ](fg:crust bg:green)]($style)'
+
+[python]
+symbol = ""
+style = "bg:green"
+format = '[[ $symbol( $version)(\(#$virtualenv\)) ](fg:crust bg:green)]($style)'
+
+[pixi]
+symbol = "🧚"
+style = "bg:sapphire"
+format = '[[ $symbol( $version)(\($environment\)) ](fg:crust bg:sapphire)]($style)'
 
 [docker_context]
-symbol = " "
-style = "sapphire"
-format = "[$symbol$context]($style) "
+symbol = ""
+style = "bg:sapphire"
+format = '[[ $symbol( $context) ](fg:crust bg:sapphire)]($style)'
+
+[time]
+disabled = false
+time_format = "%R"
+style = "bg:lavender"
+format = '[[  $time ](fg:crust bg:lavender)]($style)'
 
 [cmd_duration]
 min_time = 3000
@@ -139,20 +189,23 @@ format = "took [$duration]($style) "
 [jobs]
 style = "bold blue"
 
-# 직전 명령이 실패한 경우에만 종료 코드 표시
 [status]
 disabled = false
 symbol = "✘ "
 style = "bold red"
 format = "[$symbol$status]($style) "
 
+[line_break]
+disabled = false
+
 [character]
-success_symbol = "[❯](bold green)"
-error_symbol = "[❯](bold red)"
-vimcmd_symbol = "[❮](bold green)"
-vimcmd_replace_one_symbol = "[❮](bold lavender)"
-vimcmd_replace_symbol = "[❮](bold lavender)"
-vimcmd_visual_symbol = "[❮](bold yellow)"
+disabled = false
+success_symbol = '[❯](bold fg:green)'
+error_symbol = '[❯](bold fg:red)'
+vimcmd_symbol = '[❮](bold fg:green)'
+vimcmd_replace_one_symbol = '[❮](bold fg:lavender)'
+vimcmd_replace_symbol = '[❮](bold fg:lavender)'
+vimcmd_visual_symbol = '[❮](bold fg:yellow)'
 
 [palettes.catppuccin_mocha]
 rosewater = "#f5e0dc"
