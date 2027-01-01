@@ -7,11 +7,16 @@ macOS·Ubuntu의 홈 설정과 앱별 설정을 보관하고, 셸 스크립트�
 
 ```text
 dotfiles/
-├── platform-configs/       # 플랫폼별 홈 디렉터리 설정
-│   ├── macos/             # home·nvim·agents 등의 Stow 패키지
-│   ├── ubuntu-arm-2404/   # Ubuntu 홈 설정의 Stow 패키지
-│   ├── windows11/         # Windows 설정 보관본
-│   └── spark/             # DGX Spark 홈 설정의 Stow 패키지
+├── platform-configs/       # 홈 디렉터리 설정 (GNU Stow)
+│   ├── os/                # OS 핵심 기반 (macos: zsh, linux: bash + .inputrc + git)
+│   ├── common/            # 전 플랫폼 공통 CLI (shell, starship, git, tmux, yazi, bat, lazygit, lazydocker, editor)
+│   ├── profiles/          # 장비·역할 특화 오버레이 (macos, linux-desktop, wsl, spark)
+│   ├── desktop/           # 데스크탑 공통 GUI (ghostty, kitty, mpv)
+│   ├── macos/             # (기존 호환) macOS 패키지 및 공용 agents 원본
+│   ├── ubuntu-arm-2404/   # (기존 호환) Ubuntu 패키지
+│   ├── wsl/               # (기존 호환) WSL 추가분
+│   ├── spark/             # (기존 호환) DGX Spark 패키지
+│   └── windows11/         # Windows 설정 보관본
 ├── app-configs/            # 별도 대상에 적용할 앱 설정과 프로젝트 템플릿
 │   ├── hermes/
 │   ├── vscode/
@@ -55,20 +60,16 @@ Obsidian 볼트 설정, C++·Python 프로젝트 템플릿처럼 적용 위치�
 설치된 도구의 설정만 연결하려면 Bash와 GNU Stow가 필요합니다. 저장소 루트에서 실행합니다.
 
 ```bash
-# 먼저 변경 사항과 충돌을 확인합니다.
+# 권장: 4계층 프로필(os -> common -> profile -> desktop)로 확인·적용합니다.
+bash scripts/setup.sh profile macos --dry-run
+bash scripts/setup.sh profile macos
+bash scripts/setup.sh profile linux-desktop --dry-run
+bash scripts/setup.sh profile wsl --dry-run
+bash scripts/setup.sh profile spark --dry-run
+
+# 기존 플랫폼 폴더 단위 적용(하위 호환)
 bash scripts/setup.sh platform macos --dry-run
-
-# macOS의 전체 Stow 패키지를 홈에 연결합니다.
-bash scripts/setup.sh platform macos
-
-# 특정 패키지만 적용할 수도 있습니다. --package는 여러 번 지정할 수 있습니다.
 bash scripts/setup.sh platform macos --package home --package nvim
-
-# Ubuntu 홈 설정을 적용합니다.
-bash scripts/setup.sh platform ubuntu-arm-2404 --dry-run
-
-# DGX Spark 홈 설정을 적용합니다.
-bash scripts/setup.sh platform spark --dry-run
 ```
 
 `--target DIR`을 지정하면 홈 대신 미리 만든 디렉터리에 적용합니다. 모든 패키지의 충돌을
@@ -121,13 +122,17 @@ bash scripts/setup.sh app cpp --target /tmp/my-cpp-project
 
 ```bash
 bash scripts/install.sh --help
+# 권장: 4계층 프로필 기준 설치 계획 확인·실행
+bash scripts/install.sh --profile macos --dry-run
+bash scripts/install.sh --profile linux-desktop --dry-run
+bash scripts/install.sh --profile wsl --dry-run
+bash scripts/install.sh --profile spark --dry-run
+
+# 기존 옵션별 실행
 bash scripts/install.sh --macos --core --python --rust --dry-run
-bash scripts/install.sh --macos --core --python --rust
 # Ubuntu GNOME Desktop: 개발 환경, 데스크톱 앱, 터미널, 창 관리
 bash scripts/ubuntu/install-24.04.sh --dry-run
 bash scripts/ubuntu/install-26.04.sh --dry-run
-# Ubuntu/WSL: --macos 대신 --ubuntu 사용, 기본 셸은 --shell bash|zsh로 선택
-# DGX Spark: bash 고정, Spark Brewfile 사용 (docs/platforms/spark.md)
 ```
 
 `--macos`·`--ubuntu` 설치 단계는 `setup.sh platform`을 통해 홈 설정도 연결합니다.

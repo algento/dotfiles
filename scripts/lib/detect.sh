@@ -3,7 +3,7 @@
 # Supports environment overrides (DOT_UNAME_S, DOT_UNAME_M, OS_RELEASE_FILE,
 # DGX_RELEASE_FILE, PROC_VERSION_FILE) for deterministic isolated testing.
 
-detect_os() {
+dot_detect_os() {
     local uname_s="${DOT_UNAME_S:-$(uname -s)}"
     case "$uname_s" in
         Darwin) printf '%s\n' macos ;;
@@ -12,7 +12,7 @@ detect_os() {
     esac
 }
 
-detect_arch() {
+dot_detect_arch() {
     local uname_m="${DOT_UNAME_M:-$(uname -m)}"
     case "$uname_m" in
         arm64|aarch64)  printf '%s\n' arm64 ;;
@@ -21,8 +21,8 @@ detect_arch() {
     esac
 }
 
-detect_is_wsl() {
-    local os="${1:-$(detect_os)}"
+dot_detect_is_wsl() {
+    local os="${1:-$(dot_detect_os)}"
     if [[ "$os" != linux ]]; then
         printf '0\n'
         return 0
@@ -39,8 +39,8 @@ detect_is_wsl() {
     printf '0\n'
 }
 
-detect_distro() {
-    local os="${1:-$(detect_os)}"
+dot_detect_distro() {
+    local os="${1:-$(dot_detect_os)}"
     if [[ "$os" == macos ]]; then
         printf 'darwin\n'
         return 0
@@ -62,8 +62,8 @@ detect_distro() {
     printf 'unknown\n'
 }
 
-detect_os_version() {
-    local os="${1:-$(detect_os)}"
+dot_detect_os_version() {
+    local os="${1:-$(dot_detect_os)}"
     if [[ -n "${DOT_OS_VERSION_OVERRIDE:-}" ]]; then
         printf '%s\n' "$DOT_OS_VERSION_OVERRIDE"
         return 0
@@ -88,9 +88,9 @@ detect_os_version() {
     printf 'unknown\n'
 }
 
-detect_has_desktop() {
-    local os="${1:-$(detect_os)}"
-    local is_wsl="${2:-$(detect_is_wsl "$os")}"
+dot_detect_has_desktop() {
+    local os="${1:-$(dot_detect_os)}"
+    local is_wsl="${2:-$(dot_detect_is_wsl "$os")}"
     if [[ "$os" == macos ]]; then
         printf '1\n'
         return 0
@@ -106,10 +106,10 @@ detect_has_desktop() {
     printf '0\n'
 }
 
-detect_profile() {
-    local os="${1:-$(detect_os)}"
-    local distro="${2:-$(detect_distro "$os")}"
-    local is_wsl="${3:-$(detect_is_wsl "$os")}"
+dot_detect_profile() {
+    local os="${1:-$(dot_detect_os)}"
+    local distro="${2:-$(dot_detect_distro "$os")}"
+    local is_wsl="${3:-$(dot_detect_is_wsl "$os")}"
     if [[ "$os" == macos ]]; then
         printf 'macos\n'
         return 0
@@ -130,12 +130,12 @@ detect_profile() {
 }
 
 detect_environment() {
-    DOT_OS="$(detect_os)"
-    DOT_ARCH="$(detect_arch)"
-    DOT_IS_WSL="$(detect_is_wsl "$DOT_OS")"
-    DOT_DISTRO="$(detect_distro "$DOT_OS")"
-    DOT_OS_VERSION="$(detect_os_version "$DOT_OS")"
-    DOT_HAS_DESKTOP="$(detect_has_desktop "$DOT_OS" "$DOT_IS_WSL")"
-    DOT_PROFILE="$(detect_profile "$DOT_OS" "$DOT_DISTRO" "$DOT_IS_WSL")"
+    DOT_OS="$(dot_detect_os)"
+    DOT_ARCH="$(dot_detect_arch)"
+    DOT_IS_WSL="$(dot_detect_is_wsl "$DOT_OS")"
+    DOT_DISTRO="$(dot_detect_distro "$DOT_OS")"
+    DOT_OS_VERSION="$(dot_detect_os_version "$DOT_OS")"
+    DOT_HAS_DESKTOP="$(dot_detect_has_desktop "$DOT_OS" "$DOT_IS_WSL")"
+    DOT_PROFILE="$(dot_detect_profile "$DOT_OS" "$DOT_DISTRO" "$DOT_IS_WSL")"
     export DOT_OS DOT_ARCH DOT_IS_WSL DOT_DISTRO DOT_OS_VERSION DOT_HAS_DESKTOP DOT_PROFILE
 }

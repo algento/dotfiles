@@ -4,6 +4,13 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 source "$SCRIPT_DIR/lib/utils.sh"
 source "$SCRIPT_DIR/lib/paths.sh"
+
+if [[ "${USE_PROFILE_LAYOUT:-0}" == 1 && -n "${DOT_PROFILE:-}" ]]; then
+    profile_args=(profile "$DOT_PROFILE" --target "$HOME")
+    [[ "${DRY_RUN:-0}" != 1 ]] || profile_args+=(--dry-run)
+    exec bash "$SCRIPT_DIR/setup.sh" "${profile_args[@]}"
+fi
+
 platform="$(platform_for_os "$OS_TYPE")"
 args=(platform "$platform" --target "$HOME")
 [[ "${DRY_RUN:-0}" != 1 ]] || args+=(--dry-run)

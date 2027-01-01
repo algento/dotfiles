@@ -11,6 +11,8 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # Source utility functions
 source "$SCRIPT_DIR/lib/paths.sh"
+source "$SCRIPT_DIR/lib/detect.sh"
+source "$SCRIPT_DIR/lib/profiles.sh"
 if [ -f "$SCRIPT_DIR/lib/utils.sh" ]; then
     source "$SCRIPT_DIR/lib/utils.sh"
 else
@@ -29,6 +31,7 @@ show_help() {
 옵션:
   -h, --help      도움말 메시지를 출력하고 종료합니다.
   -d, --dry-run   실제 설치 명령을 실행하지 않고 예상 수행 동작만 출력합니다.
+  --profile NAME  4계층 프로필(macos, linux-desktop, wsl, spark) 기준으로 설치·연결합니다.
   --core          기본 셸(--shell), git, tmux, nvim 공통 도구를 설치합니다.
   --shell NAME    Ubuntu 기본 셸을 bash 또는 zsh로 지정합니다 (--core와 함께 사용).
                   DGX Spark는 bash로 고정이며, macOS는 zsh로 고정입니다.
@@ -64,6 +67,7 @@ INSTALL_TERMINALS=0
 INSTALL_TILING=0
 export UBUNTU_DESKTOP=0
 HAS_FLAG=0
+REQUESTED_PROFILE=""
 REQUESTED_SHELL=""
 REQUESTED_UBUNTU_VERSION=""
 
@@ -77,6 +81,13 @@ while [[ $# -gt 0 ]]; do
         -d|--dry-run)
             export DRY_RUN=1
             shift
+            ;;
+        --profile)
+            [[ $# -ge 2 ]] || error_exit "--profile 값이 필요합니다 (macos, linux-desktop, wsl, spark)."
+            profile_exists "$2" || error_exit "지원하지 않는 프로필입니다: $2 (macos, linux-desktop, wsl, spark)"
+            REQUESTED_PROFILE="$2"
+            HAS_FLAG=1
+            shift 2
             ;;
         --core)
             INSTALL_CORE=1
@@ -147,6 +158,43 @@ done
 
 # Perform Pre-flight Check (OS & Shell Check)
 pre_flight_check
+detect_environment
+
+if [ -n "$REQUESTED_PROFILE" ]; then
+    export DOT_PROFILE="$REQUESTED_PROFILE"
+    export USE_PROFILE_LAYOUT=1
+    case "$REQUESTED_PROFILE" in
+        macos)
+            INSTALL_MACOS=1
+            INSTALL_CORE=1
+            INSTALL_PYTHON=1
+            INSTALL_RUST=1
+            ;;
+        linux-desktop)
+            export UBUNTU_DESKTOP=1
+            INSTALL_UBUNTU=1
+            INSTALL_CORE=1
+            INSTALL_PYTHON=1
+            INSTALL_RUST=1
+            INSTALL_TILING=1
+            INSTALL_FONTS=1
+            REQUESTED_SHELL="${REQUESTED_SHELL:-bash}"
+            ;;
+        wsl)
+            INSTALL_UBUNTU=1
+            INSTALL_CORE=1
+            INSTALL_PYTHON=1
+            INSTALL_RUST=1
+            REQUESTED_SHELL="${REQUESTED_SHELL:-bash}"
+            ;;
+        spark)
+            INSTALL_UBUNTU=1
+            INSTALL_CORE=1
+            INSTALL_RUST=1
+            REQUESTED_SHELL="bash"
+            ;;
+    esac
+fi
 
 if [ -n "$REQUESTED_UBUNTU_VERSION" ] && [ "$UBUNTU_VERSION" != "$REQUESTED_UBUNTU_VERSION" ]; then
     error_exit "이 설치 스크립트는 Ubuntu $REQUESTED_UBUNTU_VERSION 전용입니다. 현재: ${UBUNTU_VERSION:-$OS_TYPE}"
@@ -155,7 +203,7 @@ fi
 # 플랫폼(설정 모음) 결정: macOS → macos, Ubuntu → spark 또는 ubuntu-arm-2404
 PLATFORM="$(platform_for_os "$OS_TYPE")"
 export PLATFORM
-log_info "플랫폼: ${PLATFORM}"
+log_info "플랫폼: ${PLATFORM} (환경: os=${DOT_OS} arch=${DOT_ARCH} distro=${DOT_DISTRO} version=${DOT_OS_VERSION} profile=${DOT_PROFILE})"
 if [ "$UBUNTU_DESKTOP" = "1" ] && { [ "$PLATFORM" != "ubuntu-arm-2404" ] || [ "$IS_WSL" = "1" ]; }; then
     error_exit "Ubuntu GNOME 데스크톱 프로필은 일반 Ubuntu Desktop에서 실행하세요."
 fi

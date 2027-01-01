@@ -9,7 +9,7 @@ dotfiles는 세 가지를 보관합니다.
 
 | 종류 | 위치 | 성격 |
 | :--- | :--- | :--- |
-| 플랫폼 홈 설정 | `platform-configs/<플랫폼>/<패키지>/` | GNU Stow로 홈에 심볼릭 링크. **저장소를 고치면 그 장비의 설정이 바로 바뀝니다** |
+| 플랫폼 홈 설정 | `platform-configs/{os,common,profiles,desktop}/` (신규 4계층) 및 `platform-configs/<플랫폼>/<패키지>/` (기존 호환) | GNU Stow로 홈에 심볼릭 링크. **저장소를 고치면 그 장비의 설정이 바로 바뀝니다** |
 | 앱 설정 백업 | `app-configs/` (Hermes, VS Code, Sublime, Obsidian, C++·Python 템플릿) | 홈 구조가 아닌 별도 대상에 복사·적용하는 설정의 보관본 |
 | 컨테이너·원격 환경 파일 | `scripts/dockerfile_runpod_*` 등 | RunPod 같은 원격 GPU 환경용 Dockerfile과 설치 스크립트 |
 
@@ -40,9 +40,9 @@ dotfiles는 세 가지를 보관합니다.
 
 ## 작업 절차
 
-1. 현재 장비를 확인합니다(`scripts/lib/paths.sh`의 플랫폼 판별, DGX Spark는 `/etc/dgx-release`).
+1. 현재 장비를 확인합니다(`scripts/lib/detect.sh`의 환경 감지 및 `scripts/lib/paths.sh`의 플랫폼 판별, DGX Spark는 `/etc/dgx-release`).
 2. 원본을 `platform-configs/` 또는 `app-configs/`에서 수정합니다. 홈의 링크 대상을 직접 고치지 않습니다.
-3. 적용합니다(`bash scripts/setup.sh platform <이름> [--package 이름] --dry-run` 후 실행).
+3. 적용합니다(`bash scripts/setup.sh profile <이름> --dry-run` 또는 `platform <이름> --dry-run` 후 실행).
 4. 실제로 동작하는지 검증합니다. 확인하지 못한 것은 "미확인"으로 적습니다.
 5. 해당 플랫폼 문서(`docs/platforms/<플랫폼>.md`)와 작업 로그를 갱신합니다.
 6. 요청이 있으면 커밋합니다.

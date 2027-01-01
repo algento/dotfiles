@@ -19,14 +19,19 @@ Spark의 긴 명령·문제 해결 과정은 [상세 기록](references/spark-se
 | WSL | `platform-configs/wsl/`(추가분) | Ubuntu 설정 공유에 WSL 전용 설정을 Stow로 추가 | [WSL](wsl.md) |
 | DGX Spark | `platform-configs/spark/` | Stow 지원, 설치는 수동 | [DGX Spark](spark.md) |
 
-`setup.sh platform`이 직접 받는 이름은 `macos`·`ubuntu-arm-2404`·`spark`·`wsl`입니다.
+`setup.sh profile`은 4계층(`os → common → profile → desktop`) 조합으로 `macos`·`linux-desktop`·`wsl`·`spark`를 적용합니다(`--no-folding`).
+기존 `setup.sh platform`이 직접 받는 이름은 `macos`·`ubuntu-arm-2404`·`spark`·`wsl`입니다.
 플랫폼 폴더가 있다는 사실만으로 자동 적용을 지원하는 것은 아닙니다.
 `windows11`의 Stow 적용은 아직 구현되어 있지 않습니다.
 
 ## 공통 적용 방식
 
 ```bash
-# 설정 연결만 확인·적용합니다.
+# 권장: 4계층 프로필 기준 확인·적용
+bash scripts/setup.sh profile macos --dry-run
+bash scripts/setup.sh profile spark --dry-run
+
+# 기존 플랫폼 폴더 기준 확인·적용
 bash scripts/setup.sh platform macos --dry-run
 bash scripts/setup.sh platform macos --package home
 
