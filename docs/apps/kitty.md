@@ -1,15 +1,15 @@
 # Kitty
 
-- **원본 경로:** `platform-configs/macos/kitty/.config/kitty/kitty.conf`
+- **원본 경로:** `platform-configs/desktop/kitty/.config/kitty/` (공용), `platform-configs/profiles/macos/kitty/.config/kitty/profile.conf` (macOS 전용)
 - **적용 위치:** `~/.config/kitty/` (GNU Stow `kitty` 패키지)
 
 ---
 
 ## 1. 주요 설정 요약
 
-- **폰트:** `JetBrainsMono Nerd Font` 14pt, 자간 보정 `cell_width 94%` (Ghostty의 `-6%`와 동일)
+- **폰트:** 14pt. macOS는 영문 `JetBrainsMono Nerd Font Mono`, 한글 `Noto Sans CJK KR`, 아이콘 `Dotfiles Icons`(`scripts/build-icon-font`로 만든 1.2배 글꼴). 그 외는 `JetBrainsMono Nerd Font`, 자간 보정 `cell_width 94%` (Ghostty의 `-6%`와 동일)
 - **테마·창:** Catppuccin Mocha(`current-theme.conf`), 초기 크기 `120x30`, 패딩 `10 6`, 배경 투명도 `0.98` + 블러 `20`, 닫기 확인 없음
-- **레이아웃·탭:** `enabled_layouts splits,stack`, Powerline slanted 탭 바, 비활성 패널 투명도 `0.8`
+- **레이아웃·탭:** `enabled_layouts splits,stack`, 창 위쪽의 Powerline slanted 탭 바(제목 `프로그램|폴더`, 오른쪽에 CPU·GPU·메모리·시간, `tab_bar.py`), 비활성 패널 투명도 `0.8`
 - **셸·클립보드:** `/bin/zsh`, `shell_integration enabled no-title`, 클립보드 쓰기 허용
 
 ---
