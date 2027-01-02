@@ -7,8 +7,8 @@ source "$SCRIPT_DIR/lib/utils.sh"
 source "$SCRIPT_DIR/lib/paths.sh"
 
 case "$UBUNTU_VERSION" in
-    24.04) terminal=kitty ;;
-    26.04) terminal=ghostty ;;
+    24.04) terminal_packages=() ;;
+    26.04) terminal_packages=(ghostty) ;;
     *) error_exit "Ubuntu Desktop 패키지는 24.04·26.04에서 지원합니다." ;;
 esac
 
@@ -39,7 +39,7 @@ if [ "${1:-}" = "configure-apps" ]; then
 fi
 
 run_cmd sudo apt-get update
-run_cmd sudo apt-get install -y "$terminal" ibus-hangul fonts-noto-cjk fonts-firacode \
+run_cmd sudo apt-get install -y "${terminal_packages[@]}" ibus-hangul fonts-noto-cjk fonts-firacode \
     fontconfig wl-clipboard python3-gi python3-venv xz-utils
 
 # 기존 설치가 있으면 그 배포 방식을 유지합니다.

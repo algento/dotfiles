@@ -127,6 +127,9 @@ fi
 if [ "${UBUNTU_DESKTOP:-0}" = "1" ]; then
     # Zotero 공식 tarball은 Homebrew가 현재 CPU에 맞게 선택합니다.
     run_cmd brew bundle --no-upgrade --file="$PLATFORM_CONFIGS_DIR/ubuntu-arm-2404/Brewfile.desktop"
+    if [ "$UBUNTU_VERSION" = "24.04" ]; then
+        run_cmd bash "$SCRIPT_DIR/modules/terminals.sh" kitty-brew
+    fi
 fi
 
 # ==============================================================================

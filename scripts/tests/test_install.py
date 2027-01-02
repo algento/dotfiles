@@ -8,7 +8,7 @@ import shutil
 import subprocess
 import tempfile
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 INSTALL = Path(__file__).resolve().parents[1] / "install.sh"
 UBUNTU_INSTALLERS = INSTALL.parent / "ubuntu"
@@ -182,18 +182,75 @@ class UbuntuDesktopInstallTests(unittest.TestCase):
         return result
 
     def test_release_entry_points_select_extension_and_common_modules(self):
-        for version, uuid, terminal in (("24.04", "forge@jmmaranan.com", "kitty"),
-                                        ("26.04", "o-tiling@oliwebd.github.com", "ghostty")):
+        for version, uuid, apt_terminal in (("24.04", "forge@jmmaranan.com", ""),
+                                            ("26.04", "o-tiling@oliwebd.github.com", "ghostty ")):
             with self.subTest(version=version):
                 result = self.run_script(UBUNTU_INSTALLERS / f"install-{version}.sh", version)
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertIn(uuid, result.stdout)
                 for module in ("brew", "core", "python", "rust", "fonts", "ubuntu_desktop"):
                     self.assertIn(f"modules/{module}.sh", result.stdout)
-                self.assertRegex(result.stdout, rf"apt-get install -y {terminal} ibus-hangul")
+                self.assertIn(f"apt-get install -y {apt_terminal}ibus-hangul", result.stdout)
                 self.assertNotIn("modules/terminals.sh", result.stdout)
+                self.assertNotIn("apt-get install -y kitty", result.stdout)
                 self.assertIn("snap install obsidian --classic", result.stdout)
                 self.assertIn(f"gnome-settings.py {version}", result.stdout)
+
+    def test_kitty_only_dry_run_leaves_ghostty_and_home_untouched(self):
+        self.env["DRY_RUN"] = "1"
+        for command in ("curl", "dpkg-query"):
+            self.stub(command, 'echo "unexpected command" >&2; exit 99')
+        result = self.run_script(MODULES / "terminals.sh", "24.04", "kitty", dry_run=False)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn("kitty latest", result.stdout)
+        self.assertIn("Would execute:", result.stdout)
+        self.assertNotIn("Ghostty", result.stdout)
+        self.assertFalse((self.home / ".local").exists())
+
+    def test_brew_kitty_installs_then_upgrades_and_relinks_the_desktop_entry(self):
+        prefix = self.bin / "brew-prefix"
+        app = prefix / "Caskroom/kitty/0.51.1"
+        (app / "bin").mkdir(parents=True)
+        (prefix / "bin").mkdir()
+        icon = app / "share/icons/hicolor/256x256/apps/kitty.png"
+        icon.parent.mkdir(parents=True)
+        icon.write_bytes(b"test icon")
+        applications = app / "share/applications"
+        applications.mkdir()
+        for entry in ("kitty", "kitty-open"):
+            (applications / f"{entry}.desktop").write_text(
+                "[Desktop Entry]\nExec=kitty +open %U\nTryExec=kitty\nIcon=kitty\n")
+        local_bin = self.home / ".local/bin"
+        local_bin.mkdir(parents=True)
+        for name in ("kitty", "kitten"):
+            executable = app / "bin" / name
+            executable.touch(mode=0o755)
+            (prefix / "bin" / name).symlink_to(executable)
+            (local_bin / name).symlink_to(self.home / ".local/kitty.app/bin" / name)
+        calls = self.bin / "brew-calls"
+        self.env.update(BREW_TEST_CALLS=str(calls), BREW_TEST_PREFIX=str(prefix))
+        self.stub("brew", '''printf '%s\n' "$*" >> "$BREW_TEST_CALLS"
+case "$*" in
+    update) ;;
+    'list --cask kitty') test -e "$BREW_TEST_PREFIX/installed" ;;
+    'install --cask kitty') touch "$BREW_TEST_PREFIX/installed" ;;
+    'upgrade --cask kitty') test -e "$BREW_TEST_PREFIX/installed" ;;
+    --prefix) printf '%s\n' "$BREW_TEST_PREFIX" ;;
+    *) exit 2 ;;
+esac''')
+        for _ in range(2):
+            result = self.run_script(MODULES / "terminals.sh", "24.04", "kitty-brew", dry_run=False)
+            self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(calls.read_text().splitlines(), [
+            "update", "list --cask kitty", "install --cask kitty", "--prefix",
+            "update", "list --cask kitty", "upgrade --cask kitty", "--prefix",
+        ])
+        desktop = (self.home / ".local/share/applications/kitty.desktop").read_text()
+        self.assertIn(f'Exec="{prefix}/bin/kitty" +open %U', desktop)
+        self.assertIn(f"TryExec={prefix}/bin/kitty", desktop)
+        self.assertEqual((local_bin / "kitty").readlink(), prefix / "bin/kitty")
+        self.assertEqual((self.home / ".local/share/icons/hicolor/256x256/apps/kitty.png").read_bytes(),
+                         b"test icon")
 
     def test_desktop_uses_ubuntu_brewfiles_and_managed_python(self):
         self.stub("brew", 'echo "unexpected command" >&2; exit 99')
@@ -207,6 +264,10 @@ class UbuntuDesktopInstallTests(unittest.TestCase):
                 self.assertIn("ubuntu-arm-2404/Brewfile.desktop", result.stdout)
                 self.assertIn("Brewfile.vscode", result.stdout)
                 self.assertNotIn("Brewfile.common", result.stdout)
+                if version == "24.04":
+                    self.assertIn("modules/terminals.sh kitty-brew", result.stdout)
+                else:
+                    self.assertNotIn("modules/terminals.sh kitty-brew", result.stdout)
                 result = self.run_script(MODULES / "python.sh", version, dry_run=False)
                 self.assertEqual(result.returncode, 0, result.stderr)
                 self.assertIn("uv python install 3.11.15", result.stdout)
@@ -299,6 +360,34 @@ class UbuntuGnomeSettingsTests(unittest.TestCase):
         for _ in range(2):
             self.settings["add_binding"](preferences, "focus-left", "<Alt>h")
         preferences.set_strv.assert_called_once_with("focus-left", ["<Super>h", "<Alt>h"])
+
+    def test_kitty_launcher_uses_the_upstream_binary_without_local_bin_on_path(self):
+        gio = Mock()
+        gio.Settings.new.return_value.get_strv.return_value = []
+        launcher = gio.Settings.new_with_path.return_value
+        with tempfile.TemporaryDirectory(prefix="dotfiles kitty ") as home:
+            executable = Path(home) / ".local/kitty.app/bin/kitty"
+            executable.parent.mkdir(parents=True)
+            executable.touch(mode=0o755)
+            with patch.dict(os.environ, {"HOME": home, "PATH": "/usr/bin:/bin",
+                                         "HOMEBREW_PREFIX": home + "/no-homebrew"}):
+                self.settings["configure_launchers"](gio, "kitty")
+        launcher.set_string.assert_any_call("command", f"'{executable}'")
+
+    def test_kitty_launcher_prefers_homebrew_over_the_direct_install(self):
+        gio = Mock()
+        gio.Settings.new.return_value.get_strv.return_value = []
+        launcher = gio.Settings.new_with_path.return_value
+        with tempfile.TemporaryDirectory(prefix="dotfiles-kitty-brew-test-") as home:
+            prefix = Path(home) / "brew"
+            brewed_kitty = prefix / "bin/kitty"
+            direct_kitty = Path(home) / ".local/kitty.app/bin/kitty"
+            for executable in (brewed_kitty, direct_kitty):
+                executable.parent.mkdir(parents=True)
+                executable.touch(mode=0o755)
+            with patch.dict(os.environ, {"HOME": home, "HOMEBREW_PREFIX": str(prefix)}):
+                self.settings["configure_launchers"](gio, "kitty")
+        launcher.set_string.assert_any_call("command", str(brewed_kitty))
 
     def test_hangul_append_preserves_the_current_input_sources(self):
         gio = Mock()

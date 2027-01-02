@@ -32,7 +32,7 @@
 | 설치 대상 | 24.04 Desktop | 26.04 Desktop |
 | :--- | :--- | :--- |
 | 창 관리 | [Forge](https://extensions.gnome.org/extension/4481/forge/) | [O-Tiling](https://extensions.gnome.org/extension/9875/o-tiling/) |
-| 터미널 | Ubuntu apt의 [kitty](https://packages.ubuntu.com/noble/kitty) | Ubuntu apt의 [Ghostty](https://discourse.ubuntu.com/t/ghostty-comes-to-ubuntu/80740) |
+| 터미널 | [Homebrew Kitty cask](https://formulae.brew.sh/cask/kitty) | Ubuntu apt의 [Ghostty](https://discourse.ubuntu.com/t/ghostty-comes-to-ubuntu/80740) |
 | 한글·클립보드·글꼴 | `ibus-hangul`, `wl-clipboard`, Noto CJK, Fira Code, JetBrainsMono Nerd Font | 동일 |
 | 개발 기반 | apt로 Git·tmux·Stow·clangd·CMake·Ninja 등 설치. Linuxbrew로 bob·herdr·Yazi·fzf·ripgrep·Codex CLI·Claude Code 등 설치. bob으로 Neovim 0.12.0 선택 | 동일 |
 | 언어 런타임 | uv 관리 Python 3.11.15. Rust stable, `rust-analyzer`, `rust-src` | 동일 |
@@ -47,6 +47,20 @@ bash scripts/ubuntu/install-24.04.sh --shell zsh
 bash scripts/ubuntu/install-26.04.sh --dry-run
 bash scripts/ubuntu/install-26.04.sh --shell zsh
 ```
+
+Ubuntu 24.04 데스크톱을 설치하거나 다시 적용하면 Homebrew가 패키지 목록을 갱신한 뒤
+공식 Kitty cask를 설치하거나 갱신합니다. 앱 목록과 `Alt+t`는 Homebrew 실행 경로를 사용합니다.
+이전에 dotfiles가 만든 Kitty 링크도 이 경로로 옮깁니다.
+
+기존 설치를 Homebrew로 전환하려면 일반 사용자로 실행합니다.
+
+```bash
+DRY_RUN=1 bash scripts/modules/terminals.sh kitty-brew
+bash scripts/modules/terminals.sh kitty-brew
+/usr/bin/python3 scripts/ubuntu/gnome-settings.py 24.04
+```
+
+전환 뒤 Kitty만 갱신하려면 `brew update && brew upgrade --cask kitty`를 실행합니다.
 
 새 타일링 확장을 설치할 때는 GNOME 대화상자에서 **설치**를 선택합니다. 스크립트는
 `/etc/skel/.bashrc`와 일치하는 기본 홈 파일을 비교·백업한 뒤 Stow로 연결합니다. 사용자가 수정한

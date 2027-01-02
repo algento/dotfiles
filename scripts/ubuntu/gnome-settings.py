@@ -3,6 +3,8 @@
 
 import os
 from pathlib import Path
+import shlex
+import shutil
 import sys
 
 
@@ -74,6 +76,10 @@ def configure_launchers(gio, terminal):
     paths = media.get_strv("custom-keybindings")
     reserved = {gio.Settings.new_with_path(CUSTOM_KEY, path).get_string("binding")
                 for path in paths if not path.startswith(f"{CUSTOM_PATH}dotfiles-")}
+    brew = shutil.which("brew")
+    default_prefix = Path(brew).parent.parent if brew else Path("/home/linuxbrew/.linuxbrew")
+    brew_kitty = Path(os.environ.get("HOMEBREW_PREFIX", default_prefix)) / "bin/kitty"
+    user_kitty = Path.home() / ".local/kitty.app/bin/kitty"
     for command, letter, name in ((terminal, "t", "Terminal"),
                                   ("obsidian", "o", "Obsidian"), ("code", "v", "VS Code")):
         path = f"{CUSTOM_PATH}dotfiles-{letter}/"
@@ -83,7 +89,12 @@ def configure_launchers(gio, terminal):
             continue
         launcher = gio.Settings.new_with_path(CUSTOM_KEY, path)
         snap_command = f"/snap/bin/{command}"
-        executable = snap_command if os.access(snap_command, os.X_OK) else command
+        if command == "kitty" and os.access(brew_kitty, os.X_OK):
+            executable = shlex.quote(str(brew_kitty))
+        elif command == "kitty" and os.access(user_kitty, os.X_OK):
+            executable = shlex.quote(str(user_kitty))
+        else:
+            executable = snap_command if os.access(snap_command, os.X_OK) else command
         launcher.set_string("name", name)
         launcher.set_string("command", executable)
         launcher.set_string("binding", shortcut)

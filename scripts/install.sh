@@ -312,7 +312,7 @@ if [ "$INSTALL_RUST" = "1" ]; then
     run_cmd bash "$SCRIPT_DIR/modules/rust.sh"
 fi
 
-# 4.1 GUI 터미널 (opt-in)
+# 4.1 GUI 터미널
 if [ "$INSTALL_TERMINALS" = "1" ]; then
     run_cmd bash "$SCRIPT_DIR/modules/terminals.sh"
 fi
