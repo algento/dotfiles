@@ -11,7 +11,7 @@
 
 - **Prefix:** `Ctrl+s` (기본 `Ctrl+b` 대신 사용)
 - **인덱스:** 창(`base-index`)과 패널(`pane-base-index`) 모두 `1`부터 시작, 삭제 시 자동 재정렬(`renumber-windows on`)
-- **상태줄:** 상단 배치(`status-position top`), Catppuccin Mocha(`rounded`), 투명 배경(`bg=default`), 5초 갱신 — 왼쪽 세션명, 오른쪽 디렉터리·날짜시각·CPU·RAM
+- **상태줄:** 상단 배치(`status-position top`), Catppuccin Mocha(`rounded`), 투명 배경(`bg=default`), 5초 갱신 — 왼쪽 세션명, 오른쪽 디렉터리·날짜시각·CPU·GPU·RAM (GPU는 `~/.config/tmux/gpu.sh`, 값을 읽을 수 있는 장비만)
 - **기타:** 마우스 켜짐(`mouse on`), 복사 모드 vi 키(`mode-keys vi`), `allow-passthrough on`(이미지 미리보기용), 기본 셸 `/bin/zsh`
 
 ---
