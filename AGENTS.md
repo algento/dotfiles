@@ -100,7 +100,7 @@ uv run --script scripts/sync-agents check
 
 ## 플랫폼별 주의
 
-- **macOS:** 기준 설정입니다. 순수 zsh + Starship(`catppuccin-powerline` 두 줄, Catppuccin Mocha) + Homebrew zsh 플러그인(`zsh-autosuggestions`·`zsh-syntax-highlighting`), Homebrew는 `/opt/homebrew`입니다.
+- **macOS:** 기준 설정입니다. 순수 zsh + Starship(배경색 없는 두 줄, 글자색으로 구분, Catppuccin Mocha) + Homebrew zsh 플러그인(`zsh-autosuggestions`·`zsh-syntax-highlighting`), Homebrew는 `/opt/homebrew`입니다.
 - **Ubuntu ARM:** 설치는 `scripts/install.sh --ubuntu`. 셸은 `--shell bash|zsh`로 고릅니다.
 - **DGX Spark:** bash 고정(`--shell zsh` 거부), Homebrew는 Linuxbrew입니다. `.bashrc`의 초기화 순서
   (ble.sh `--noattach` → zoxide → starship → `ble-attach`)를 바꾸지 않습니다. Docker·NVIDIA·Tailscale은

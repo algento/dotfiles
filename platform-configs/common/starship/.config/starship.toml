@@ -1,23 +1,19 @@
 "$schema" = 'https://starship.rs/config-schema.json'
 
-# 공통 Catppuccin Powerline 두 줄 프롬프트 (기존 기능 설정 유지: pixi, git_state, jobs, status, 3초 이상 cmd_duration)
+# 공통 Catppuccin 두 줄 프롬프트, 배경색 없이 글자색으로 정보 구분 (기존 기능 설정 유지: pixi, git_state, jobs, status, 3초 이상 cmd_duration)
 # 확인: starship explain / starship timings / starship print-config
 
 palette = 'catppuccin_mocha'
 add_newline = true
 
 format = """
-[](red)\
 $os\
 $username\
 $hostname\
-[](bg:peach fg:red)\
 $directory\
-[](bg:yellow fg:peach)\
 $git_branch\
 $git_state\
 $git_status\
-[](fg:yellow bg:green)\
 $c\
 $cmake\
 $rust\
@@ -29,12 +25,11 @@ $java\
 $kotlin\
 $haskell\
 $python\
-[](fg:green bg:sapphire)\
 $pixi\
 $docker_context\
-[](fg:sapphire bg:lavender)\
 $time\
-[ ](fg:lavender)\
+$shell\
+[ ](fg:lavender)\
 $cmd_duration\
 $jobs\
 $status\
@@ -43,7 +38,7 @@ $character"""
 
 [os]
 disabled = false
-style = "bg:red fg:crust"
+style = "fg:red"
 
 [os.symbols]
 Windows = " "
@@ -72,18 +67,18 @@ Void = " "
 # 로컬에서는 사용자명만, SSH 접속 시에는 @호스트까지 간결하게 표시
 [username]
 show_always = true
-style_user = "bg:red fg:crust"
-style_root = "bg:red fg:crust"
+style_user = "fg:red"
+style_root = "fg:red"
 format = '[$user]($style)'
 
 [hostname]
 ssh_only = true
-style = "bg:red fg:crust"
+style = "fg:red"
 format = '[@$hostname]($style)'
 
 [directory]
-style = "bg:peach fg:crust"
-format = "[ $path ]($style)"
+style = "fg:peach"
+format = "[ $path]($style)"
 truncation_length = 3
 truncation_symbol = "…/"
 
@@ -96,89 +91,94 @@ truncation_symbol = "…/"
 
 [git_branch]
 symbol = ""
-style = "bg:yellow"
-format = '[[ $symbol $branch ](fg:crust bg:yellow)]($style)'
+style = "fg:yellow"
+format = '[ $symbol $branch]($style)'
 
 [git_state]
-style = "bg:yellow"
-format = '[[ \($state( $progress_current/$progress_total)\) ](fg:crust bg:yellow)]($style)'
+style = "fg:yellow"
+format = '[ \($state( $progress_current/$progress_total)\)]($style)'
 
 [git_status]
-style = "bg:yellow"
-format = '[[($all_status$ahead_behind )](fg:crust bg:yellow)]($style)'
+style = "fg:yellow"
+format = '[( $all_status$ahead_behind)]($style)'
 
 [package]
 disabled = true
 
 [nodejs]
 symbol = ""
-style = "bg:green"
-format = '[[ $symbol( $version) ](fg:crust bg:green)]($style)'
+style = "fg:green"
+format = '[ $symbol( $version)]($style)'
 
 [bun]
 symbol = ""
-style = "bg:green"
-format = '[[ $symbol( $version) ](fg:crust bg:green)]($style)'
+style = "fg:green"
+format = '[ $symbol( $version)]($style)'
 
 [c]
 symbol = " "
-style = "bg:green"
-format = '[[ $symbol( $version) ](fg:crust bg:green)]($style)'
+style = "fg:green"
+format = '[ $symbol( $version)]($style)'
 
 [cmake]
-style = "bg:green"
-format = '[[ $symbol( $version) ](fg:crust bg:green)]($style)'
+style = "fg:green"
+format = '[ $symbol( $version)]($style)'
 
 [rust]
 symbol = ""
-style = "bg:green"
-format = '[[ $symbol( $version) ](fg:crust bg:green)]($style)'
+style = "fg:green"
+format = '[ $symbol( $version)]($style)'
 
 [golang]
 symbol = ""
-style = "bg:green"
-format = '[[ $symbol( $version) ](fg:crust bg:green)]($style)'
+style = "fg:green"
+format = '[ $symbol( $version)]($style)'
 
 [php]
 symbol = ""
-style = "bg:green"
-format = '[[ $symbol( $version) ](fg:crust bg:green)]($style)'
+style = "fg:green"
+format = '[ $symbol( $version)]($style)'
 
 [java]
 symbol = " "
-style = "bg:green"
-format = '[[ $symbol( $version) ](fg:crust bg:green)]($style)'
+style = "fg:green"
+format = '[ $symbol( $version)]($style)'
 
 [kotlin]
 symbol = ""
-style = "bg:green"
-format = '[[ $symbol( $version) ](fg:crust bg:green)]($style)'
+style = "fg:green"
+format = '[ $symbol( $version)]($style)'
 
 [haskell]
 symbol = ""
-style = "bg:green"
-format = '[[ $symbol( $version) ](fg:crust bg:green)]($style)'
+style = "fg:green"
+format = '[ $symbol( $version)]($style)'
 
 [python]
 symbol = ""
-style = "bg:green"
-format = '[[ $symbol( $version)(\(#$virtualenv\)) ](fg:crust bg:green)]($style)'
+style = "fg:green"
+format = '[ $symbol( $version)(\(#$virtualenv\))]($style)'
 
 [pixi]
 symbol = "🧚"
-style = "bg:sapphire"
-format = '[[ $symbol( $version)(\($environment\)) ](fg:crust bg:sapphire)]($style)'
+style = "fg:sapphire"
+format = '[ $symbol( $version)(\($environment\))]($style)'
 
 [docker_context]
 symbol = ""
-style = "bg:sapphire"
-format = '[[ $symbol( $context) ](fg:crust bg:sapphire)]($style)'
+style = "fg:sapphire"
+format = '[ $symbol( $context)]($style)'
 
 [time]
 disabled = false
 time_format = "%R"
-style = "bg:lavender"
-format = '[[  $time ](fg:crust bg:lavender)]($style)'
+style = "fg:lavender"
+format = '[  $time]($style)'
+
+[shell]
+disabled = false
+style = "fg:subtext0"
+format = '[  $indicator]($style)'
 
 [cmd_duration]
 min_time = 3000
