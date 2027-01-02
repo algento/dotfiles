@@ -12,6 +12,7 @@ dotfiles/
 │   ├── common/            # 전 플랫폼 공통 CLI (shell, starship, git, tmux, yazi, bat, lazygit, lazydocker, editor)
 │   ├── profiles/          # 장비·역할 특화 오버레이 (macos, linux-desktop, wsl, spark)
 │   ├── desktop/           # 데스크탑 공통 GUI (ghostty, kitty, mpv)
+│   ├── packages/          # 플랫폼별 Homebrew 설치 목록(Brewfile). 홈에 연결하지 않음
 │   ├── macos/             # (기존 호환) macOS 패키지 및 공용 agents 원본
 │   ├── ubuntu-arm-2404/   # (기존 호환) Ubuntu 패키지
 │   ├── wsl/               # (기존 호환) WSL 추가분

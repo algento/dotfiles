@@ -152,6 +152,7 @@ class ProfileSetupAndShellTests(unittest.TestCase):
         ]
         expected_files = {
             "macos": [
+                ".bashrc",
                 ".zshenv",
                 ".zshrc",
                 ".config/git/os.gitconfig",

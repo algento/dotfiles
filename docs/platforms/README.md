@@ -21,6 +21,7 @@ Spark의 긴 명령·문제 해결 과정은 [상세 기록](references/spark-se
 
 `setup.sh profile`은 4계층(`os → common → profile → desktop`) 조합으로 `macos`·`linux-desktop`·`wsl`·`spark`를 적용합니다(`--no-folding`).
 기존 `setup.sh platform`이 직접 받는 이름은 `macos`·`ubuntu-arm-2404`·`spark`·`wsl`입니다.
+Homebrew 설치 목록은 `platform-configs/packages/`에 모았고, 홈에 연결하지 않고 설치 모듈이 직접 읽습니다.
 플랫폼 폴더가 있다는 사실만으로 자동 적용을 지원하는 것은 아닙니다.
 `windows11`의 Stow 적용은 아직 구현되어 있지 않습니다.
 

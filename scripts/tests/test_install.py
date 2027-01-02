@@ -260,8 +260,8 @@ esac''')
             with self.subTest(version=version):
                 result = self.run_script(MODULES / "brew.sh", version, dry_run=False)
                 self.assertEqual(result.returncode, 0, result.stderr)
-                self.assertIn("ubuntu-arm-2404/home/.Brewfile", result.stdout)
-                self.assertIn("ubuntu-arm-2404/Brewfile.desktop", result.stdout)
+                self.assertIn("packages/Brewfile.ubuntu\n", result.stdout)
+                self.assertIn("packages/Brewfile.ubuntu-desktop", result.stdout)
                 self.assertIn("Brewfile.vscode", result.stdout)
                 self.assertNotIn("Brewfile.common", result.stdout)
                 if version == "24.04":

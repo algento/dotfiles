@@ -11,7 +11,7 @@
 | Neovim·Yazi·Lazygit | `platform-configs/ubuntu-arm-2404/`의 각 패키지 | `~/.config/`에 Stow로 연결합니다. Neovim은 apt의 clangd와 rustup의 rust-analyzer를 사용할 수 있습니다. |
 | 터미널 | `kitty/`·`ghostty/`의 사용자 설정 | `~/.config/`에 Stow로 연결합니다. 두 터미널 설정을 보관하며, 데스크톱 bootstrap은 버전에 맞는 터미널을 설치합니다. |
 | GNOME과 한글 입력 | [gnome-settings.py](../../scripts/ubuntu/gnome-settings.py) | 로그인한 사용자에게 한글 입력 소스, 창 단축키, 앱 실행 키 및 워크스페이스를 설정합니다. |
-| VS Code | [settings.json](../../app-configs/vscode/settings.json) 및 [공유 확장 목록](../../platform-configs/macos/home/Brewfile.vscode) | zsh를 선택했고 사용자 설정 파일이 없으면 `${XDG_CONFIG_HOME:-$HOME/.config}/Code/User/settings.json`에 복사합니다. Bash에서는 VS Code의 자동 프로필 선택을 사용합니다. |
+| VS Code | [settings.json](../../app-configs/vscode/settings.json) 및 [공유 확장 목록](../../platform-configs/packages/Brewfile.vscode) | zsh를 선택했고 사용자 설정 파일이 없으면 `${XDG_CONFIG_HOME:-$HOME/.config}/Code/User/settings.json`에 복사합니다. Bash에서는 VS Code의 자동 프로필 선택을 사용합니다. |
 | Obsidian | [CSS 스니펫](../../app-configs/obsidian/snippets/) | 기존 vault의 `.obsidian/snippets/`에 없는 파일만 복사합니다. 기본 vault는 `~/Github/docs/obsidian-sync`이며 실행할 때 `OBSIDIAN_VAULT=/경로`로 지정할 수 있습니다. 복사 후 Obsidian의 테마 설정에서 원하는 스니펫을 활성화합니다. |
 
 ### GNOME 단축키
@@ -67,8 +67,8 @@ bash scripts/modules/terminals.sh kitty-brew
 홈 파일과 충돌하면 Stow가 중단되므로 내용을 비교하고 백업한 뒤 다시 실행합니다.
 로그인 셸을 변경했다면 로그아웃 후 다시 로그인합니다.
 
-Linuxbrew에서 설치할 항목은 [Ubuntu CLI Brewfile](../../platform-configs/ubuntu-arm-2404/home/.Brewfile)과
-[데스크톱 Brewfile](../../platform-configs/ubuntu-arm-2404/Brewfile.desktop)에서 줄 앞에 `#`을 붙여 조절합니다.
+Linuxbrew에서 설치할 항목은 [Ubuntu CLI Brewfile](../../platform-configs/packages/Brewfile.ubuntu)과
+[데스크톱 Brewfile](../../platform-configs/packages/Brewfile.ubuntu-desktop)에서 줄 앞에 `#`을 붙여 조절합니다.
 기존 설치에서 확장만 추가하려면 `bash scripts/install.sh --tiling`을 실행합니다.
 설치한 확장에 데스크톱 단축키 설정만 다시 적용하려면 GNOME 사용자 세션에서
 `/usr/bin/python3 scripts/ubuntu/gnome-settings.py 24.04` 또는 `26.04`를 지정해 실행합니다.

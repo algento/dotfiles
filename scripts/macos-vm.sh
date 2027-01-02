@@ -71,7 +71,7 @@ case "${1:-}" in
             done |
             COPYFILE_DISABLE=1 tar --null -T - -czf - |
             vm_ssh "mkdir -p $VM_REPO && tar -xzf - -C $VM_REPO &&
-                    sed -i '' '/^mas /d' $VM_REPO/platform-configs/macos/home/.Brewfile"
+                    sed -i '' '/^mas /d' $VM_REPO/platform-configs/packages/Brewfile.macos"
         printf '[OK] VM에 복사했습니다: ~/%s\n' "$VM_REPO"
         ;;
     check)
@@ -83,7 +83,7 @@ failed=0
 report() { if [ "$2" = 0 ]; then echo "[OK] $1"; else echo "[FAIL] $1"; failed=1; fi; }
 login() { env -i HOME="$HOME" USER="$USER" TERM=xterm-256color SHELL=/bin/zsh /bin/zsh -lic "$1" 2>/dev/null; }
 
-/opt/homebrew/bin/brew bundle check --verbose --file=platform-configs/macos/home/.Brewfile
+/opt/homebrew/bin/brew bundle check --verbose --file=platform-configs/packages/Brewfile.macos
 report 'Brewfile 패키지' $?
 for name in brew stow nvim tmux starship uv pixi cargo node claude codex; do
     login "command -v $name" >/dev/null; report "로그인 셸에서 $name 찾기" $?

@@ -101,7 +101,7 @@ bash scripts/setup.sh platform spark --package home --package starship
 | ble.sh | `~/.local/share/blesh/` | 외부 저장소를 clone·make하여 설치. 로드는 `home` 패키지의 `.bashrc` | 수동 설치 |
 | bob | `~/.local/share/bob/`, `/usr/local/bin/nvim` | Neovim `0.12.0` 선택. `/usr/local/bin/nvim`은 bob 실행 파일로의 링크 | 수동 구성 |
 | GitHub 인증 | `~/.config/gh/hosts.yml` | gh 토큰은 **평문 파일**에 저장(아래 보안 참고). git의 credential helper 설정은 `home` 패키지의 `.gitconfig` | 미관리 |
-| Neovim LSP 서버(clangd·rust-analyzer) | `/home/linuxbrew/.linuxbrew/bin/clangd`(brew `llvm` 23.1.8), `~/.cargo/bin/rust-analyzer`(rustup 컴포넌트 1.100.1) | Mason에 arm64용 clangd가 없어 `.Brewfile`의 `llvm`을 쓰고 `lua/plugins/lsp.lua`에서 `clangd = { mason = false }`로 직접 활성화. rust-analyzer는 `rust.sh`의 `rustup component add rust-analyzer`. C++·Rust 버퍼에서 서버 연결 확인 | 스크립트 관리 |
+| Neovim LSP 서버(clangd·rust-analyzer) | `/home/linuxbrew/.linuxbrew/bin/clangd`(brew `llvm` 23.1.8), `~/.cargo/bin/rust-analyzer`(rustup 컴포넌트 1.100.1) | Mason에 arm64용 clangd가 없어 `Brewfile.spark`의 `llvm`을 쓰고 `lua/plugins/lsp.lua`에서 `clangd = { mason = false }`로 직접 활성화. rust-analyzer는 `rust.sh`의 `rustup component add rust-analyzer`. C++·Rust 버퍼에서 서버 연결 확인 | 스크립트 관리 |
 | tmux 플러그인(TPM) | `~/.tmux/plugins/` | `core.sh`가 TPM을 clone하고 `post_setup.sh`가 플러그인을 설치(수동은 tmux에서 `C-s I`) | 스크립트 관리 |
 | btop·lazydocker | `~/.config/btop/`, `~/.config/lazydocker/` | btop은 자동 생성 설정, lazydocker는 장비에 있는 설정 | 미관리 |
 | Isaac ROS | `~/workspaces/isaac_ros-dev/` | 경로는 `.bashrc`의 `ISAAC_ROS_WS` | 수동 구성 |
@@ -164,7 +164,7 @@ bash scripts/setup.sh platform spark --package home --package starship
 
 | 단계 | Spark 동작 | 다른 Ubuntu와의 차이 |
 | :--- | :--- | :--- |
-| `brew.sh` | [Spark Brewfile](../../platform-configs/spark/home/.Brewfile) 동기화. VS Code 설치 건너뜀 | 공용 `Brewfile.common` 대신 사용. brew `docker`·`tailscale`은 DGX OS 시스템 패키지와 겹치므로 제외 |
+| `brew.sh` | [Spark Brewfile](../../platform-configs/packages/Brewfile.spark) 동기화. VS Code 설치 건너뜀 | 공용 `Brewfile.common` 대신 사용. brew `docker`·`tailscale`은 DGX OS 시스템 패키지와 겹치므로 제외 |
 | `core.sh` | apt로 git·curl·build-essential, 로그인 셸이 bash인지 확인, ble.sh 빌드·설치(없을 때), bob Neovim `0.12.0`(활성 표시 `Used`·`(active)` 모두 인식), TPM clone(없을 때) | zsh·`chsh zsh`·Oh My Zsh·zsh 플러그인 없음. tmux·stow는 Brewfile로 설치 |
 | `dotfiles.sh` | `--profile spark`: `setup.sh profile spark` (기본은 `setup.sh platform spark`) | 기존 파일과 충돌하면 중단 |
 | `post_setup.sh` | dotfiles 다음에 실행. tmux 플러그인 설치(`TPM install_plugins`), `bat cache --build`, Claude Code 상태줄 링크(`~/.claude/statusline-command.sh`)와 `settings.json`에 없는 `theme`·`statusLine`·`permissions.defaultMode`만 추가 | 기존 값은 덮어쓰지 않음. macOS는 agents 패키지가 담당하므로 Claude 단계 제외. 전체 병합은 `sync-agents` |

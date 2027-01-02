@@ -10,7 +10,7 @@
 
 | 설정 | 원본 — `platform-configs/` 기준 | 적용 위치·방법 | 주요 구성 |
 | :--- | :--- | :--- | :--- |
-| 셸 | `os/macos/shell/` (`.zshrc`, `.zshenv`), `common/shell/`, `profiles/macos/shell/` | 홈과 `~/.config/shell/`에 Stow 연결 (`--no-folding`) | 순수 zsh + Homebrew `zsh-autosuggestions`·`zsh-syntax-highlighting`, Catppuccin Mocha 셸 색상, zoxide·fzf 초기화 |
+| 셸 | `os/macos/shell/` (`.zshrc`, `.zshenv`, `.bashrc`), `common/shell/`, `profiles/macos/shell/` | 홈과 `~/.config/shell/`에 Stow 연결 (`--no-folding`) | 순수 zsh + Homebrew `zsh-autosuggestions`·`zsh-syntax-highlighting`, Catppuccin Mocha 셸 색상, zoxide·fzf 초기화 |
 | 프롬프트 | `common/starship/.config/starship.toml` | `~/.config/starship.toml`에 Stow 연결 | Starship 배경색 없는 두 줄, 글자색으로 구분 (Catppuccin Mocha, `pixi`·`git_state` 등 유지) |
 | Git·tmux | `common/git/`, `os/macos/git/`, `common/tmux/`, `profiles/macos/tmux/` | 홈과 `~/.config/{git,tmux}/`에 Stow 연결 | 공통 Git 설정 + macOS `gh` 자격증명, 제외 규칙, 공통 tmux + macOS 클립보드·옵션 |
 | 편집·포맷 | `common/editor/` (`.vimrc`, `.editorconfig`, `.gdbinit`, `.cmake-format.yaml`) | 홈에 Stow 연결 | Vim(Brew fzf 자동 감지)·EditorConfig·GDB·CMake 포맷 설정 |
@@ -20,7 +20,7 @@
 | CLI·미디어 | `common/{bat,lazygit,lazydocker,yazi}`, `profiles/macos/herdr`, `desktop/mpv` | 각 `~/.config/<도구>/`에 연결 (`herdr`는 `config.toml` 파일만 연결) | bat 테마와 각 도구 설정. [Herdr 키맵](../apps/herdr.md) · [Lazygit 기본 키맵](../apps/lazygit.md) · [Lazydocker 기본 키맵](../apps/lazydocker.md) |
 | 문서 검사 | `profiles/macos/vale/.vale.ini` | `~/.vale.ini`에 연결 | Neovim `nvim-lint`의 `vale` 린터용 기본 설정 파일 |
 | 에이전트 | `common/agents/` | Stow와 `sync-agents` 병합 | 공용 스킬·MCP·사용자 설정. Codex·Claude 런타임 설정은 로컬 실파일 유지 |
-| 설치 목록 | `macos/home/.Brewfile`, `Brewfile.common`, `Brewfile.vscode` | 설치 모듈에서 원본 읽기 (레거시 경로 유지) | GUI 앱·공용 CLI·VS Code 확장 선언 |
+| 설치 목록 | `packages/Brewfile.macos`, `Brewfile.common`, `Brewfile.vscode` | 설치 모듈에서 원본 읽기 (홈에 연결하지 않음) | GUI 앱·공용 CLI·VS Code 확장 선언 |
 | macOS 시스템 | `scripts/modules/macos_defaults.sh` — 플랫폼 폴더 밖 | `--profile macos` / `--macos` 설치 단계에서 `defaults write` | Dock 자동 숨김, Finder 확장자·숨김 파일·경로바·상태바 표시, 키 반복 `1/15`, 탭 클릭, PNG 스크린샷을 `~/Pictures/Screenshots`에 저장 |
 
 ```bash
@@ -52,12 +52,12 @@ DGX Spark의 LazyVim 구성과 다릅니다. 두 플랫폼의 공통 키와 재�
 | 설치 대상 | 설치 방법·버전 | 선언·실행 위치 | 적용 조건 |
 | :--- | :--- | :--- | :--- |
 | Homebrew | 없으면 공식 설치 스크립트 실행 | `modules/brew.sh` | `--macos` |
-| 개발 CLI | `brew bundle`: Git·tmux·Stow, C/C++ 도구, 검색·파일·컨테이너·언어 도구 등 | [Brewfile.common](../../platform-configs/macos/home/Brewfile.common) | `.Brewfile`이 포함 |
-| GUI 앱·폰트 | `brew bundle`: AeroSpace·Ghostty·Karabiner·VS Code·Docker Desktop·에이전트 앱·연구 도구·폰트 등 | [.Brewfile](../../platform-configs/macos/home/.Brewfile) | `--macos` |
-| App Store 앱 | `.Brewfile`의 `mas` 항목으로 설치 | `.Brewfile` | 기존 Apple 계정으로 로그인한 뒤 구입 항목 확인 |
-| VS Code 확장 | 공용 확장과 macOS의 Codex Audio | [Brewfile.vscode](../../platform-configs/macos/home/Brewfile.vscode), [.Brewfile](../../platform-configs/macos/home/.Brewfile) | `--macos` |
-| 전역 npm 도구 | Antigravity Claude Proxy·Bright Data CLI | `Brewfile.common`, `.Brewfile` | Homebrew로 Node.js 준비 |
-| 셸 프롬프트·플러그인 | `--profile macos`: Homebrew로 `starship`, `zsh-autosuggestions`, `zsh-syntax-highlighting` 확인·설치 (레거시 `--macos`는 Oh My Zsh 유지) | `modules/core.sh`, `.Brewfile` | `--profile macos` / `--core` |
+| 개발 CLI | `brew bundle`: Git·tmux·Stow, C/C++ 도구, 검색·파일·컨테이너·언어 도구 등 | [Brewfile.common](../../platform-configs/packages/Brewfile.common) | `Brewfile.macos`이 포함 |
+| GUI 앱·폰트 | `brew bundle`: AeroSpace·Ghostty·Karabiner·VS Code·Docker Desktop·에이전트 앱·연구 도구·폰트 등 | [Brewfile.macos](../../platform-configs/packages/Brewfile.macos) | `--macos` |
+| App Store 앱 | `Brewfile.macos`의 `mas` 항목으로 설치 | `Brewfile.macos` | 기존 Apple 계정으로 로그인한 뒤 구입 항목 확인 |
+| VS Code 확장 | 공용 확장과 macOS의 Codex Audio | [Brewfile.vscode](../../platform-configs/packages/Brewfile.vscode), [Brewfile.macos](../../platform-configs/packages/Brewfile.macos) | `--macos` |
+| 전역 npm 도구 | Antigravity Claude Proxy·Bright Data CLI | `Brewfile.common`, `Brewfile.macos` | Homebrew로 Node.js 준비 |
+| 셸 프롬프트·플러그인 | `--profile macos`: Homebrew로 `starship`, `zsh-autosuggestions`, `zsh-syntax-highlighting` 확인·설치 (레거시 `--macos`는 Oh My Zsh 유지) | `modules/core.sh`, `Brewfile.macos` | `--profile macos` / `--core` |
 | Neovim | Homebrew로 bob 준비 후 `bob install/use 0.12.0` | `modules/core.sh` | `--core` |
 | Python | `uv`(Python `3.11.15`) + `pixi`(Homebrew) 설치 | `modules/python.sh`, `Brewfile.common` | `--python` / `--macos` |
 | Rust | rustup 설치 후 `stable`을 기본 툴체인으로 선택하고 `rust-analyzer` 컴포넌트 추가 | `modules/rust.sh` | `--rust` |
@@ -96,7 +96,7 @@ bootstrap은 Brewfile 설치 오류를 경고로 보고하고 다음 단계로 �
 설치 후 아래 명령으로 선언한 패키지의 설치 상태를 확인합니다.
 
 ```bash
-brew bundle check --verbose --file=platform-configs/macos/home/.Brewfile
+brew bundle check --verbose --file=platform-configs/packages/Brewfile.macos
 ```
 
 ### 가상머신으로 설치 시험

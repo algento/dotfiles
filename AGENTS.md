@@ -9,7 +9,7 @@ dotfiles는 세 가지를 보관합니다.
 
 | 종류 | 위치 | 성격 |
 | :--- | :--- | :--- |
-| 플랫폼 홈 설정 | `platform-configs/{os,common,profiles,desktop}/` (신규 4계층) 및 `platform-configs/<플랫폼>/<패키지>/` (기존 호환) | GNU Stow로 홈에 심볼릭 링크. **저장소를 고치면 그 장비의 설정이 바로 바뀝니다** |
+| 플랫폼 홈 설정 | `platform-configs/{os,common,profiles,desktop}/` (신규 4계층) 및 `platform-configs/<플랫폼>/<패키지>/` (기존 호환) | GNU Stow로 홈에 심볼릭 링크(`platform-configs/packages/`의 Brewfile은 제외). **저장소를 고치면 그 장비의 설정이 바로 바뀝니다** |
 | 앱 설정 백업 | `app-configs/` (Hermes, VS Code, Sublime, Obsidian, C++·Python 템플릿) | 홈 구조가 아닌 별도 대상에 복사·적용하는 설정의 보관본 |
 | 컨테이너·원격 환경 파일 | `scripts/dockerfile_runpod_*` 등 | RunPod 같은 원격 GPU 환경용 Dockerfile과 설치 스크립트 |
 

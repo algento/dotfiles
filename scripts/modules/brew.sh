@@ -86,13 +86,13 @@ fi
 # ==============================================================================
 BREWFILE_PATH=""
 if [ "$OS_TYPE" = "macOS" ]; then
-    # macOS uses full configuration (.Brewfile)
-    BREWFILE_PATH="$PLATFORM_CONFIGS_DIR/macos/home/.Brewfile"
+    # macOS uses full configuration (Brewfile.macos)
+    BREWFILE_PATH="$PLATFORM_CONFIGS_DIR/packages/Brewfile.macos"
 elif [ "$PLATFORM" = "spark" ]; then
     # DGX Spark: 원격 CLI 위주. Docker·NVIDIA 런타임·Tailscale은 DGX OS 시스템 패키지를 사용
-    BREWFILE_PATH="$PLATFORM_CONFIGS_DIR/spark/home/.Brewfile"
+    BREWFILE_PATH="$PLATFORM_CONFIGS_DIR/packages/Brewfile.spark"
 elif [ "$OS_TYPE" = "Ubuntu" ]; then
-    BREWFILE_PATH="$PLATFORM_CONFIGS_DIR/ubuntu-arm-2404/home/.Brewfile"
+    BREWFILE_PATH="$PLATFORM_CONFIGS_DIR/packages/Brewfile.ubuntu"
 fi
 
 if [ -f "$BREWFILE_PATH" ]; then
@@ -126,7 +126,7 @@ fi
 
 if [ "${UBUNTU_DESKTOP:-0}" = "1" ]; then
     # Zotero 공식 tarball은 Homebrew가 현재 CPU에 맞게 선택합니다.
-    run_cmd brew bundle --no-upgrade --file="$PLATFORM_CONFIGS_DIR/ubuntu-arm-2404/Brewfile.desktop"
+    run_cmd brew bundle --no-upgrade --file="$PLATFORM_CONFIGS_DIR/packages/Brewfile.ubuntu-desktop"
     if [ "$UBUNTU_VERSION" = "24.04" ]; then
         run_cmd bash "$SCRIPT_DIR/modules/terminals.sh" kitty-brew
     fi
@@ -154,7 +154,7 @@ elif [ "$OS_TYPE" = "Ubuntu" ]; then
     
     # Sync VS Code extensions if code is now available
     if has_command code || [ "$DRY_RUN" = "1" ]; then
-        VSCODE_BREWFILE_PATH="$PLATFORM_CONFIGS_DIR/macos/home/Brewfile.vscode"
+        VSCODE_BREWFILE_PATH="$PLATFORM_CONFIGS_DIR/packages/Brewfile.vscode"
         if [ -f "$VSCODE_BREWFILE_PATH" ]; then
             log_info "VS Code 환경이 감지되어 익스텐션 동기화를 진행합니다: $VSCODE_BREWFILE_PATH"
             bundle_status=0
