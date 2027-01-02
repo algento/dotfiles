@@ -23,7 +23,13 @@ class WslTests(unittest.TestCase):
         version.write_text(proc_version)
         release = self.base / "os-release"
         release.write_text("ID=ubuntu\nVERSION_ID=24.04\n")
+        # macOS에서 실행해도 Linux로 판별하게 합니다.
+        uname = self.base / "bin/uname"
+        uname.parent.mkdir(exist_ok=True)
+        uname.write_text("#!/bin/sh\necho Linux\n")
+        uname.chmod(0o755)
         env = dict(os.environ, HOME=str(self.home), PROC_VERSION_FILE=str(version),
+                   PATH=f"{uname.parent}:{os.environ['PATH']}",
                    OS_RELEASE_FILE=str(release), DGX_RELEASE_FILE=str(self.base / "none"),
                    UBUNTU_DESKTOP="0", DRY_RUN="0")
         result = subprocess.run(["bash", str(ROOT / "scripts/modules/dotfiles.sh")],
