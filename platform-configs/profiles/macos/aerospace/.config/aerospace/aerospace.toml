@@ -62,7 +62,7 @@ outer.top = 5
 [mode.main.binding]
 
 # App Shortcuts
-alt-t = 'exec-and-forget open -a /Applications/Ghostty.app'
+alt-t = 'exec-and-forget open -a /Applications/kitty.app'
 alt-o = 'exec-and-forget open -a /Applications/Obsidian.app'
 alt-v = 'exec-and-forget open -a /Applications/Visual Studio Code.app'
 

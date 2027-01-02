@@ -12,6 +12,7 @@
                                         "bundle_identifiers": [
                                             "^com\\.apple\\.Terminal$",
                                             "^com\\.mitchellh\\.ghostty$",
+                                            "^net\\.kovidgoyal\\.kitty$",
                                             "^com\\.microsoft\\.VSCode$",
                                             "md\\.obsidian$"
                                         ],

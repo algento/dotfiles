@@ -33,7 +33,7 @@
 | `⌥/` | `tiles`로 전환. 이미 `tiles`이면 가로·세로 방향 전환 |
 | `⌥,` | `accordion`으로 전환. 이미 `accordion`이면 가로·세로 방향 전환 |
 | `⌥⇧f` | 포커스한 창의 AeroSpace 전체화면 토글 |
-| `⌥t` / `⌥o` / `⌥v` | Ghostty / Obsidian / VS Code 열기 |
+| `⌥t` / `⌥o` / `⌥v` | kitty / Obsidian / VS Code 열기 |
 | `⌥r` | Resize 모드 진입 |
 | `⌥⇧;` | Service 모드 진입 |
 | `⌥⇧r` | 설정 다시 불러오기 |
