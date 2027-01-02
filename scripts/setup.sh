@@ -147,6 +147,13 @@ if [[ "$mode" == profile ]]; then
         for i in "${!plan_layers[@]}"; do
             layer="${plan_layers[$i]}"
             read -r -a layer_pkgs <<< "${plan_pkgs[$i]}"
+            # 에이전트가 쓰는 인증·기록이 저장소에 쌓이지 않도록, 홈 바로 아래
+            # 폴더(.claude 등)는 통째로 연결하지 않고 실제 폴더로 만듭니다.
+            if [[ " ${layer_pkgs[*]} " == *" agents "* ]]; then
+                for path in "$PLATFORM_CONFIGS_DIR/$layer"/agents/.[!.]*/; do
+                    [[ ! -d "$path" ]] || mkdir -p "$target/$(basename "$path")"
+                done
+            fi
             run_profile_layer "$layer" apply "${layer_pkgs[@]}"
         done
     fi

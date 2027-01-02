@@ -11,7 +11,7 @@ brew "googleworkspace-cli"
 brew "herdr"
 brew "pipx"
 brew "python@3.14"
-brew "runpod/runpodctl/runpodctl"
+brew "runpod/runpodctl/runpodctl", trusted: true
 brew "zsh-autosuggestions"
 brew "zsh-syntax-highlighting"
 

@@ -41,8 +41,6 @@ brew "fzf"
 brew "gcc"
 # Reports from gcov test coverage program
 brew "gcovr"
-# Interact with Google Gemini AI models from the command-line
-brew "gemini-cli"
 # GitHub command-line tool
 brew "gh"
 # Distributed revision control system

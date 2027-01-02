@@ -26,6 +26,7 @@ dotfiles/
 │   └── python/
 ├── scripts/                # 플랫폼·앱 설치 및 설정 자동화
 │   ├── install.sh          # 패키지·런타임 설치 진입점
+│   ├── macos-vm.sh         # Tart VM에서 macOS 설치 시험
 │   ├── setup.sh            # 저장된 설정만 적용하는 진입점
 │   ├── modules/            # 설치 단계별 구현
 │   ├── lib/                # 경로 탐색과 공용 함수

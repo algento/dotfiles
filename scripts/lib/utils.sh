@@ -121,6 +121,26 @@ run_cmd() {
       fi
 }
 
+# Function to load Homebrew into current script context
+load_brew_env() {
+    if [ -f "/opt/homebrew/bin/brew" ]; then
+        eval "$(/opt/homebrew/bin/brew shellenv)"
+    elif [ -f "/usr/local/bin/brew" ]; then
+        eval "$(/usr/local/bin/brew shellenv)"
+    elif [ -f "/home/linuxbrew/.linuxbrew/bin/brew" ]; then
+        eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+    fi
+}
+
+# 뒤따르는 비대화형 명령(sudo -n)이 쓸 수 있도록 관리자 인증을 미리 받습니다.
+ensure_sudo() {
+    [ "${DRY_RUN:-0}" != "1" ] || return 0
+    sudo -n -v 2>/dev/null && return 0
+    [ -t 0 ] || error_exit "관리자 암호가 필요합니다. 터미널에서 직접 실행하세요."
+    log_info "관리자 암호를 입력하세요."
+    sudo -v || error_exit "관리자 인증에 실패했습니다."
+}
+
 # Auto-detect OS on sourcing if not already set
 if [ -z "${OS_TYPE:-}" ]; then
     detect_os

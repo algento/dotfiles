@@ -27,4 +27,6 @@ path_prepend "$HOME/bin"
 path_prepend "$HOME/.local/bin"
 path_prepend "$HOME/.cargo/bin"
 path_append "$HOME/.local/share/bob/nvim-bin"
+# macOS에서 bob을 새로 설치하면 이 경로를 씁니다.
+path_append "$HOME/Library/Application Support/bob/nvim-bin"
 export PATH

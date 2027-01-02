@@ -4,6 +4,7 @@ import runpy
 from pathlib import Path
 import platform
 import re
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -79,6 +80,72 @@ class InstallSelectionTests(unittest.TestCase):
         out = self.run_install("--terminals", spark=True)
         self.assertIn("modules/terminals.sh", out)
         self.assertNotIn("modules/post_setup.sh", out)
+
+
+class BrewPathTests(unittest.TestCase):
+    """새 장비에서 brew 모듈이 만든 경로를 뒤 모듈이 물려받는지 확인합니다."""
+
+    @unittest.skipUnless(platform.system() == "Darwin" and Path("/opt/homebrew/bin/brew").exists(),
+                         "Apple Silicon Homebrew 필요")
+    def test_modules_after_brew_inherit_the_homebrew_path(self):
+        with tempfile.TemporaryDirectory(prefix="dotfiles-brew-path-") as temp:
+            scripts = Path(temp) / "scripts"
+            shutil.copytree(INSTALL.parent / "lib", scripts / "lib")
+            shutil.copy(INSTALL, scripts / "install.sh")
+            (scripts / "modules").mkdir()
+            for module in MODULES.glob("*.sh"):
+                (scripts / "modules" / module.name).write_text("exit 0\n")
+            (scripts / "modules/dotfiles.sh").write_text('echo "PATH=$PATH"\n')
+            env = dict(os.environ, HOME=temp, PATH="/usr/bin:/bin:/usr/sbin:/sbin")
+            result = subprocess.run(["/bin/bash", str(scripts / "install.sh"), "--profile", "macos"],
+                                    env=env, text=True, capture_output=True, stdin=subprocess.DEVNULL)
+            self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertIn("PATH=/opt/homebrew/bin:", result.stdout)
+
+
+class EnsureSudoTests(unittest.TestCase):
+    """Homebrew 비대화형 설치 전에 관리자 인증을 확보하는지 확인합니다."""
+
+    def run_ensure(self, sudo, *, tty=False, dry_run=False):
+        with tempfile.TemporaryDirectory(prefix="dotfiles-sudo-") as temp:
+            log = Path(temp) / "calls"
+            stub = Path(temp) / "sudo"
+            stub.write_text(f'#!/bin/bash\necho "$*" >> "{log}"\n{sudo}\n')
+            stub.chmod(0o755)
+            env = dict(os.environ, PATH=f"{temp}:{os.environ['PATH']}", DRY_RUN="1" if dry_run else "0")
+            master = slave = None
+            if tty:
+                master, slave = os.openpty()
+            try:
+                result = subprocess.run(
+                    ["/bin/bash", "-c", 'source "$1"; ensure_sudo', "_", str(INSTALL.parent / "lib/utils.sh")],
+                    env=env, text=True, capture_output=True, stdin=slave if tty else subprocess.DEVNULL)
+            finally:
+                for fd in (master, slave):
+                    if fd is not None:
+                        os.close(fd)
+            return result, log.read_text().splitlines() if log.exists() else []
+
+    def test_existing_authentication_is_reused(self):
+        result, calls = self.run_ensure("exit 0")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(calls, ["-n -v"])
+
+    def test_without_a_terminal_it_stops_with_guidance(self):
+        result, calls = self.run_ensure("exit 1")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("터미널에서 직접 실행", result.stdout + result.stderr)
+        self.assertEqual(calls, ["-n -v"])
+
+    def test_terminal_prompts_for_the_password(self):
+        result, calls = self.run_ensure('[ "$1" != "-n" ]', tty=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(calls, ["-n -v", "-v"])
+
+    def test_dry_run_never_calls_sudo(self):
+        result, calls = self.run_ensure("exit 1", dry_run=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(calls, [])
 
 
 class UbuntuDesktopInstallTests(unittest.TestCase):

@@ -229,6 +229,28 @@ class ProfileSetupAndShellTests(unittest.TestCase):
             # Repeat apply must be idempotent
             self.run_profile_setup(profile, target)
 
+    def test_agent_homes_stay_real_directories_on_a_clean_home(self):
+        target = self.base / "clean-agents"
+        target.mkdir()
+        self.run_profile_setup("macos", target, "--dry-run")
+        self.assertEqual(list(target.iterdir()), [])
+        for _ in range(2):
+            self.run_profile_setup("macos", target)
+            for name in (".agents", ".claude", ".gemini"):
+                self.assertTrue((target / name).is_dir(), name)
+                self.assertFalse((target / name).is_symlink(), name)
+            self.assertTrue((target / ".claude/statusline-command.sh").is_symlink())
+
+    def test_bob_path_on_macos_is_added(self):
+        home = self.base / "bob-home"
+        nvim_bin = home / "Library/Application Support/bob/nvim-bin"
+        nvim_bin.mkdir(parents=True)
+        env_sh = REPO_ROOT / "platform-configs/common/shell/.config/shell/env.sh"
+        result = subprocess.run(["/bin/sh", "-c", '. "$1"; printf %s "$PATH"', "_", str(env_sh)],
+                                env={"HOME": str(home), "PATH": "/usr/bin:/bin"},
+                                text=True, capture_output=True, check=True)
+        self.assertIn(str(nvim_bin), result.stdout.split(":"))
+
     def test_shell_syntax_and_runtime_smoke(self):
         # Syntax checks for bash and zsh files
         bash_files = [

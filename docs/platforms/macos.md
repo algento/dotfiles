@@ -3,7 +3,8 @@
 설정은 4계층 프로필(`os/macos → common → profiles/macos → desktop`)과 `scripts/setup.sh profile macos`,
 설치는 `scripts/install.sh --profile macos`를 기준으로 정리했습니다.
 설치 표는 저장소의 설치 선언입니다. 2026-12-22에 Apple Silicon Mac의 패키지와 앱 목록을 대조했고,
-2027-01-01에 4계층 프로필 전환과 셸·에이전트 연결을 실측 검증했습니다. 클린 macOS에서의 재설치는 미확인입니다.
+2027-01-01에 4계층 프로필 전환과 셸·에이전트 연결을 실측 검증했습니다. 2027-01-02에는
+깨끗한 macOS 26.6.2 가상머신에서 설치와 재실행을 확인했습니다([가상머신으로 설치 시험](#가상머신으로-설치-시험)).
 
 ## Platform config
 
@@ -68,10 +69,26 @@ DGX Spark의 LazyVim 구성과 다릅니다. 두 플랫폼의 공통 키와 재�
 설정되어 있습니다. 실제 Rust 버퍼 연결·진단·디버깅은 이번 점검에서 미확인입니다.
 기능별 키맵과 확인 절차는 [Neovim의 Rust 안내](../apps/nvim.md#rust-rust-analyzer-연결과-사용)를 따릅니다.
 
+### 새 Mac에서 시작하기
+
+새 Mac에는 `git`이 없으므로 Apple 명령줄 도구를 먼저 설치한 뒤 저장소를 받습니다.
+
+```bash
+xcode-select --install   # 설치 창에서 완료할 때까지 기다립니다
+git clone https://github.com/algento/dotfiles.git ~/Github/dev-env/dotfiles
+cd ~/Github/dev-env/dotfiles
+```
+
+App Store 앱까지 설치하려면 App Store에 먼저 로그인합니다. 그다음 미리보기와 설치를 실행합니다.
+
 ```bash
 bash scripts/install.sh --profile macos --dry-run
 bash scripts/install.sh --profile macos
 ```
+
+- Homebrew를 설치하기 전에 관리자 암호를 묻습니다. SSH 명령 실행처럼 암호를 입력할 터미널이 없으면 안내를 출력하고 멈춥니다.
+- MacTeX처럼 설치 프로그램을 쓰는 앱에서 암호를 다시 물을 수 있습니다.
+- 앱을 설치하는 동안 `Installing ...` 뒤로 한동안 출력이 없을 수 있습니다. MacTeX는 특히 오래 걸립니다.
 
 `--macos`는 Stow 연결과 시스템 환경설정까지 적용합니다. VS Code·Sublime Text·Obsidian의
 개별 설정을 가져오려면 [앱 설정 적용 안내](../../README.md)를 따릅니다.
@@ -81,6 +98,49 @@ bootstrap은 Brewfile 설치 오류를 경고로 보고하고 다음 단계로 �
 ```bash
 brew bundle check --verbose --file=platform-configs/macos/home/.Brewfile
 ```
+
+### 가상머신으로 설치 시험
+
+설치 스크립트를 고친 뒤에는 [Tart](https://tart.run) 가상머신에서 처음부터 시험할 수 있습니다. Apple Silicon Mac이
+필요하고, 전체 설치에 VM 디스크를 약 90GB 씁니다. 명령은 [`scripts/macos-vm.sh`](../../scripts/macos-vm.sh)에 모았습니다.
+
+```bash
+brew install --cask tart
+bash scripts/macos-vm.sh create   # Apple 공식 이미지로 보존용 VM 생성
+bash scripts/macos-vm.sh setup    # 창에서 아래 첫 설정을 마치고 시스템 종료
+bash scripts/macos-vm.sh clone    # 시험용 VM으로 복제
+bash scripts/macos-vm.sh start    # 시험용 VM 실행 (이 터미널은 그대로 둡니다)
+
+# 다른 터미널에서
+bash scripts/macos-vm.sh key      # 시험 전용 SSH 키 등록
+bash scripts/macos-vm.sh push     # 커밋하지 않은 수정까지 현재 작업 폴더를 복사
+```
+
+첫 설정에서는 Apple 계정을 건너뛰고, 계정 이름을 `tester`로 만들고, FileVault를 끕니다. 바탕화면이 나오면
+시스템 설정 → 일반 → 공유에서 원격 로그인을 켭니다. 암호는 이 VM에서만 쓸 값으로 정합니다.
+
+설치는 암호를 입력해야 하므로 **VM 창의 터미널**에서 실행합니다.
+
+```bash
+cd ~/Github/dev-env/dotfiles && caffeinate -is script -q ~/install.log bash scripts/install.sh --profile macos; echo "exit=$?"
+```
+
+`exit=0`이 나오면 한 번 더 실행해 재실행도 통과하는지 보고, 이 Mac에서 결과를 확인합니다.
+
+```bash
+bash scripts/macos-vm.sh check
+```
+
+처음부터 다시 시험할 때는 시험용 VM을 `tart delete dotfiles-macos-run`으로 지우고 `clone`부터 반복합니다.
+
+| VM에서 확인하지 못하는 항목 | 이유 |
+| :--- | :--- |
+| App Store 앱 | VM에서는 App Store 로그인이 실패할 수 있어 `push`가 `mas` 항목을 뺍니다. |
+| Docker 컨테이너 실행 | macOS 게스트는 중첩 가상화를 지원하지 않는 것으로 알려져 있습니다. 앱 설치까지만 확인합니다. |
+| Karabiner 키 입력, 앱 로그인·권한 | 실제 Mac에서 확인합니다. |
+
+Tart가 제공하는 기성 이미지는 암호 없이 `sudo`가 되고 Gatekeeper가 꺼져 있어 새 Mac과 조건이 다릅니다.
+그래서 Apple 공식 이미지를 씁니다.
 
 ### 클린 설치 후 복구 항목
 

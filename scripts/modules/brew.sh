@@ -24,17 +24,6 @@ if [ "$OS_TYPE" != "macOS" ] && [ "$OS_TYPE" != "Ubuntu" ]; then
     exit 0
 fi
 
-# Function to load Homebrew into current script context
-load_brew_env() {
-    if [ -f "/opt/homebrew/bin/brew" ]; then
-        eval "$(/opt/homebrew/bin/brew shellenv)"
-    elif [ -f "/usr/local/bin/brew" ]; then
-        eval "$(/usr/local/bin/brew shellenv)"
-    elif [ -f "/home/linuxbrew/.linuxbrew/bin/brew" ]; then
-        eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
-    fi
-}
-
 # Load current context environment if already installed
 load_brew_env
 
@@ -68,6 +57,11 @@ if ! has_command brew; then
         run_cmd sudo apt install -y build-essential procps curl file git
     fi
     
+    # 비대화형 Homebrew 설치기는 암호를 묻지 않으므로 먼저 인증합니다.
+    if [ "$OS_TYPE" = "macOS" ]; then
+        ensure_sudo
+    fi
+
     # Run the Homebrew installation non-interactively
     run_cmd env NONINTERACTIVE=1 /bin/bash -c '
         installer="$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)" || exit

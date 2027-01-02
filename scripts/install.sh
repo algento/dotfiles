@@ -275,6 +275,8 @@ fi
 # 1. OS-specific / Common Package Manager Setup
 if { [ "$INSTALL_MACOS" = "1" ] && [ "$OS_TYPE" = "macOS" ]; } || { [ "$INSTALL_UBUNTU" = "1" ] && [ "$OS_TYPE" = "Ubuntu" ]; }; then
     run_cmd bash "$SCRIPT_DIR/modules/brew.sh"
+    # 방금 설치한 Homebrew의 경로를 뒤 모듈(stow, bat 등)이 물려받게 합니다.
+    load_brew_env
 fi
 
 # 2. Core Development Environment (shell, bob-nvim)
