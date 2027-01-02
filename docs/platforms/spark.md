@@ -26,6 +26,30 @@ bash scripts/setup.sh profile spark --dry-run
 bash scripts/setup.sh profile spark
 ```
 
+#### 저장소를 갱신한 뒤 다시 적용
+
+이미 연결된 파일은 `git pull`만으로 바뀝니다. 새로 추가된 파일은 아래 명령으로 연결합니다. kitty는 프로필에 포함되지 않아 따로 연결합니다.
+
+```bash
+git pull
+bash scripts/setup.sh profile spark --dry-run                    # 충돌 확인
+bash scripts/setup.sh profile spark
+stow -n -v -d platform-configs/desktop -t ~ --no-folding kitty   # 충돌 확인
+stow -d platform-configs/desktop -t ~ --no-folding kitty
+tmux source-file ~/.tmux.conf                                    # tmux가 켜져 있을 때
+```
+
+kitty와 bash는 새로 열어야 반영됩니다.
+
+#### 여러 줄 명령 입력 (`.blerc`)
+
+| 키 | 동작 |
+| :--- | :--- |
+| `Enter` | 완성된 명령은 실행, 덜 끝난 명령(`for`, 닫지 않은 따옴표)은 줄바꿈 |
+| `Alt+Enter` | 항상 줄바꿈 |
+
+ble.sh 기본 실행 키인 `C-j`는 tmux의 `vim-tmux-navigator`가 패널 이동으로 가로채므로 쓰지 않습니다.
+
 #### 기존 레거시 Spark 장비에서 4계층으로 전환하는 절차
 
 1. 저장소를 최신화합니다: `git pull`
