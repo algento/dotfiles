@@ -15,7 +15,7 @@
 | 편집·포맷 | `common/editor/` (`.vimrc`, `.editorconfig`, `.gdbinit`, `.cmake-format.yaml`) | 홈에 Stow 연결 | Vim(Brew fzf 자동 감지)·EditorConfig·GDB·CMake 포맷 설정 |
 | Neovim | `profiles/macos/nvim/.config/nvim/` | `~/.config/nvim/`에 Stow 연결 | Neovim 0.12 네이티브 LSP, Treesitter `main`, C/C++·Rust·Python 스택 ([상세·키맵](../apps/nvim.md)) |
 | 창·키보드 | `profiles/macos/aerospace/`, `profiles/macos/karabiner/` | 해당 `~/.config/` 폴더에 연결 | [AeroSpace](../apps/aerospace.md) 설정 v2·워크스페이스 1~9, Karabiner 키보드 설정 |
-| 터미널 | `desktop/{ghostty,kitty}/`, `profiles/macos/{ghostty,kitty}/` | 해당 `~/.config/` 폴더에 연결 | 공통 터미널 설정 + macOS 전용 오버레이(`profile.conf`) |
+| 터미널 | `desktop/{ghostty,kitty}/`, `profiles/macos/{ghostty,kitty}/` | 해당 `~/.config/` 폴더에 연결 | 공통 터미널 설정 + macOS 전용 오버레이(`profile.conf`). kitty 탭 막대 오른쪽에 CPU·GPU·메모리·시간 표시(`tab_bar.py`, 5초 갱신) |
 | CLI·미디어 | `common/{bat,lazygit,lazydocker,yazi}`, `profiles/macos/herdr`, `desktop/mpv` | 각 `~/.config/<도구>/`에 연결 (`herdr`는 `config.toml` 파일만 연결) | bat 테마와 각 도구 설정. [Herdr 키맵](../apps/herdr.md) · [Lazygit 기본 키맵](../apps/lazygit.md) · [Lazydocker 기본 키맵](../apps/lazydocker.md) |
 | 문서 검사 | `profiles/macos/vale/.vale.ini` | `~/.vale.ini`에 연결 | Neovim `nvim-lint`의 `vale` 린터용 기본 설정 파일 |
 | 에이전트 | `common/agents/` | Stow와 `sync-agents` 병합 | 공용 스킬·MCP·사용자 설정. Codex·Claude 런타임 설정은 로컬 실파일 유지 |
